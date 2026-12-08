@@ -5,7 +5,7 @@ function cleanNet(){clearTimeout(joinTO);if(conn){try{conn.close()}catch(e){}}if
 const PCFG={debug:0,config:{iceServers:[
   {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},
   {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]}};
-const ERRS={'network':'Sem conexão com o servidor das salas. Confere a internet e tenta de novo','server-error':'O servidor das salas tá fora agora. Tenta de novo daqui a pouco','socket-error':'A conexão caiu. Tenta de novo','socket-closed':'A conexão caiu. Tenta de novo','peer-unavailable':'Sala não encontrada. Confere o código e se o azul tá com a sala aberta','browser-incompatible':'Esse navegador não aceita jogo online. Abre no Chrome','webrtc':'A internet de um de vocês bloqueou a conexão. Tenta trocar Wi-Fi por 4G'};
+const ERRS={'network':'Sem conexão com o servidor das salas. Confere a internet e tenta de novo','server-error':'Não consegui falar com o servidor das salas. Abre o jogo no Chrome (não no visualizador do WhatsApp) e tenta de novo','socket-error':'A conexão caiu. Tenta de novo','socket-closed':'A conexão caiu. Tenta de novo','peer-unavailable':'Sala não encontrada. Confere o código e se o azul tá com a sala aberta','browser-incompatible':'Esse navegador não aceita jogo online. Abre no Chrome','webrtc':'A internet de um de vocês bloqueou a conexão. Tenta trocar Wi-Fi por 4G'};
 const errTxt=e=>ERRS[e.type]||('Erro: '+e.type);
 function code4(){const s='ABCDEFGHJKLMNPQRSTUVWXYZ';let c='';for(let i=0;i<4;i++)c+=s[Math.random()*s.length|0];return c}
 function hostRoom(){
@@ -23,11 +23,11 @@ function joinRoom(){
   if(code.length!==4){$('jSt').textContent='O código tem 4 letras';return}
   if(!window.Peer){$('jSt').textContent='O jogo não carregou a parte do online. Fecha e abre de novo';return}
   cleanNet();$('jSt').textContent='Procurando a sala...';
-  peer=new Peer(PCFG);
+  peer=new Peer(PFX+'g-'+code4()+code4(),PCFG); // id próprio: não depende de pedir id pro servidor (falhava em alguns navegadores)
   peer.on('open',()=>{$('jSt').textContent='Achando o azul...';conn=peer.connect(PFX+code,{reliable:true});
     conn.on('open',()=>{clearTimeout(joinTO);startGame('guest')});
     conn.on('data',onData);conn.on('close',lost)});
-  peer.on('error',e=>{$('jSt').textContent=errTxt(e)});
+  peer.on('error',e=>{if(e.type==='unavailable-id'){joinRoom();return}$('jSt').textContent=errTxt(e)});
   joinTO=setTimeout(()=>{if(mode!=='guest')$('jSt').textContent='Não conectou. A internet de um de vocês pode estar bloqueando: tenta um no Wi-Fi e o outro no 4G, ou os dois no mesmo Wi-Fi'},20000);
 }
 function onData(d){
