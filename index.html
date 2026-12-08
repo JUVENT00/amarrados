@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
-<div id="wrap"><canvas id="c"></canvas></div>
+<div id="wrap"><canvas id="c"></canvas><canvas id="g3"></canvas></div>
 <div id="flash"></div>
 <div id="hud"><span><i class="ic" data-i="mt" data-s="2"></i><b id="hH">0m</b></span><span><b id="hT">00:00</b></span><span><i class="ic" data-i="fish" data-s="2"></i><b id="hF">0</b></span></div>
 <div id="banner"></div>
@@ -29,7 +29,7 @@
   <button class="big px pBlue" id="mHost">CRIAR SALA<small>você é o azul</small></button>
   <button class="big px pPink" id="mJoin">ENTRAR NA SALA<small>você é o rosa</small></button>
   <button class="big px" id="mSolo">TREINAR SOZINHO<small>controla os dois e troca</small></button>
-  <button class="mini px pDark" id="mLite">MODO LEVE: OFF</button>
+  <button class="mini px pDark" id="mLite">VISUAL: 3D</button>
   <div class="help"><i class="ic" data-i="L" data-s="1"></i><i class="ic" data-i="R" data-s="1"></i> andar &nbsp; <i class="ic" data-i="up" data-s="1"></i> pular &nbsp; <i class="ic" data-i="grab" data-s="1"></i> segurar no chão ou na parede<br>pendurado: <i class="ic" data-i="L" data-s="1"></i><i class="ic" data-i="R" data-s="1"></i> balança · segura <i class="ic" data-i="up" data-s="1"></i> sobe na corda</div>
 </div>
 
@@ -56,6 +56,7 @@
   <button class="mini px pDark" id="mB">MENU</button>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="js/config.js"></script>
 <script src="js/icones.js"></script>
@@ -66,6 +67,7 @@
 <script src="js/online.js"></script>
 <script src="js/telas.js"></script>
 <script src="js/render.js"></script>
+<script src="js/render3d.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -13,13 +13,14 @@ Jogo 2D co-op em pixel art: dois pinguins (azul e rosa) presos por uma corda sub
 - `js/controles.js`: toque e teclado. O pulo usa contador `jc` pra não perder toque rápido.
 - `js/online.js`: PeerJS (sala com código de 4 letras). Cada jogador simula o **próprio** pinguim e manda posição a 30Hz; o outro é interpolado.
 - `js/telas.js`: menu, vitória, botões das telas.
-- `js/render.js`: desenho por frame (céu, montanha, fase, corda, pinguins, neve).
+- `js/render.js`: visual **2D leve** (pixel art em canvas). Também tem `zoneTick()` (banner das zonas, flash).
+- `js/render3d.js`: visual **3D (2.5D)** com Three.js r149: modelos 3D, câmera de lado seguindo os pinguins, resolução baixa pixelada (`Q3`). A física continua 2D; o 3D só desenha. O botão do menu troca entre 3D e 2D leve (`lite`).
 - `js/main.js`: inicia e roda o loop (passo fixo 1/60).
 
 Os scripts são clássicos (não módulos) e compartilham variáveis globais, então a **ordem no index.html importa**.
 
 ## Regras
-- Mantém leve: sem bibliotecas novas, sem 3D, resolução interna 180x320.
+- Mantém leve: além de Three.js e PeerJS, sem bibliotecas novas. O 3D roda em resolução baixa e o 2D leve tem que continuar funcionando pro celular fraco.
 - Visual em pixel art, sem emoji e sem cara de template.
 - Texturas novas vão em `texturas/`.
 - Fala com o Juvent em português, direto e curto. Ele não programa: explica o que mudou, não o código.

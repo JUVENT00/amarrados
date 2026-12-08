@@ -8,8 +8,7 @@ function showMsg(t,s,again){$('mT').innerHTML=t;$('mS').innerHTML=s+(mode==='gue
 $('mHost').onclick=()=>{unlock();hide('sMenu');show('sLobby');hostRoom()};
 $('mJoin').onclick=()=>{unlock();hide('sMenu');show('sJoin');$('jSt').textContent='';setTimeout(()=>$('jCode').focus(),50)};
 $('mSolo').onclick=()=>{unlock();startGame('solo')};
-$('mLite').onclick=()=>{lite=!lite;try{localStorage.setItem('amarrados-lite',lite?'1':'0')}catch(e){}$('mLite').textContent='MODO LEVE: '+(lite?'ON':'OFF')};
-$('mLite').textContent='MODO LEVE: '+(lite?'ON':'OFF');
+$('mLite').onclick=()=>{lite=!lite;try{localStorage.setItem('amarrados-lite',lite?'1':'0')}catch(e){}setVisual()};
 $('lBack').onclick=toMenu;$('jBack').onclick=toMenu;$('mB').onclick=toMenu;$('bMenu').onclick=toMenu;
 $('lCopy').onclick=()=>{try{navigator.clipboard.writeText($('lCode').textContent)}catch(e){}};
 $('jGo').onclick=()=>{unlock();joinRoom()};

@@ -11,7 +11,7 @@ function render(dt){
   const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,mix('#3a2370','#06041a',prog));g.addColorStop(1,mix('#f39ac8','#3a2a80',prog));
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   const sa=Math.max(0,Math.min(1,(prog-.25)*1.6));
-  if(sa>0){STARS.forEach(s=>{ctx.globalAlpha=sa*(lite?.8:.5+.5*Math.sin(tNow*2+s.p));ctx.fillStyle='#fff';ctx.fillRect(s.x,s.y,1,1)});
+  if(sa>0){STARS.forEach(s=>{ctx.globalAlpha=sa*(.5+.5*Math.sin(tNow*2+s.p));ctx.fillStyle='#fff';ctx.fillRect(s.x,s.y,1,1)});
     ctx.globalAlpha=sa;ctx.fillStyle='#fff3d6';ctx.beginPath();ctx.arc(140,52,9,0,7);ctx.fill();ctx.fillStyle=mix('#3a2370','#06041a',prog);ctx.beginPath();ctx.arc(144,49,8,0,7);ctx.fill();ctx.globalAlpha=1}
   ctx.drawImage(mt,0,Math.round(H-170+(camBottom-camY)*.05));
   ctx.drawImage(lvl,0,cy,W,H,0,0,W,H);
@@ -32,9 +32,11 @@ function render(dt){
   PL.forEach(p=>{const x=Math.round(p.x+4-6),y=Math.round(p.y+p.h-12-cy);ctx.drawImage(SPRITES[p.i][frameOf(p)][p.face>0?0:1],x,y);
     if(p.i===me&&Math.floor(tNow*3)%2){ctx.fillStyle='#fff';ctx.fillRect(x+4,y-5,5,1);ctx.fillRect(x+5,y-4,3,1);ctx.fillRect(x+6,y-3,1,1)}});
   // neve
-  if(!lite)SNOW.forEach(s=>{s.y+=s.v*dt;s.x+=Math.sin(tNow+s.o)*6*dt;if(s.y>H){s.y=-2;s.x=Math.random()*W}ctx.fillStyle='#ffffffcc';ctx.fillRect(Math.round(s.x),Math.round(s.y),s.s,s.s)});
+  SNOW.forEach(s=>{s.y+=s.v*dt;s.x+=Math.sin(tNow+s.o)*6*dt;if(s.y>H){s.y=-2;s.x=Math.random()*W}ctx.fillStyle='#ffffffcc';ctx.fillRect(Math.round(s.x),Math.round(s.y),s.s,s.s)});
+  return zoneTick(dt);
+}
+function zoneTick(dt){
   if(flash>0){flash=Math.max(0,flash-dt*2.5)}$('flash').style.opacity=flash*.8;
-  // zona
   const hRows=Math.floor(((ROWS-1)*T-Math.max(A.y+A.h,B.y+B.h)*.5-Math.min(A.y+A.h,B.y+B.h)*.5)/T);
   const z=Math.min(3,Math.floor(Math.max(0,hRows)/TARGET*4));
   if(mode!=='none'&&z>shownZone){shownZone=z;banner(ZN[z],'ZONA '+(z+1))}
