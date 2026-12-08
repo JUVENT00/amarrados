@@ -5,9 +5,10 @@ function toMenu(){if(mode==='host')send({t:'bye'});cleanNet();mode='none';$('ctl
 function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function showWin(s){const g=FISH.filter(f=>f.got).length;showMsg('VOCÊS CHEGARAM<br>NO TOPO!','Tempo: '+fmt(s)+'<br>Peixes: '+g+'/'+FISH.length,mode!=='guest')}
 function showMsg(t,s,again){$('mT').innerHTML=t;$('mS').innerHTML=s+(mode==='guest'&&!again&&won?'<br><br>Esperando o azul reiniciar':'');$('mA').style.display=again?'block':'none';show('sMsg')}
-$('mHost').onclick=()=>{unlock();hide('sMenu');show('sLobby');hostRoom()};
-$('mJoin').onclick=()=>{unlock();hide('sMenu');show('sJoin');$('jSt').textContent='';setTimeout(()=>$('jCode').focus(),50)};
-$('mSolo').onclick=()=>{unlock();startGame('solo')};
+function deitar(){try{const d=document.documentElement,p=d.requestFullscreen?d.requestFullscreen():null;if(p)p.then(()=>{if(screen.orientation&&screen.orientation.lock)return screen.orientation.lock('landscape')}).catch(()=>{})}catch(e){}}
+$('mHost').onclick=()=>{unlock();deitar();hide('sMenu');show('sLobby');hostRoom()};
+$('mJoin').onclick=()=>{unlock();deitar();hide('sMenu');show('sJoin');$('jSt').textContent='';setTimeout(()=>$('jCode').focus(),50)};
+$('mSolo').onclick=()=>{unlock();deitar();startGame('solo')};
 $('mLite').onclick=()=>{lite=!lite;try{localStorage.setItem('amarrados-lite',lite?'1':'0')}catch(e){}setVisual()};
 $('lBack').onclick=toMenu;$('jBack').onclick=toMenu;$('mB').onclick=toMenu;$('bMenu').onclick=toMenu;
 $('lCopy').onclick=()=>{try{navigator.clipboard.writeText($('lCode').textContent)}catch(e){}};

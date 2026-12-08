@@ -36,3 +36,4 @@ input{font-family:inherit;font-size:24px;width:200px;text-align:center;letter-sp
 #bSw{right:14px;bottom:116px;width:64px;height:58px;display:none}
 #bMenu{position:absolute;top:max(48px,calc(env(safe-area-inset-top) + 38px));right:12px;pointer-events:auto;font-size:7px;padding:8px 10px}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}
+@media (orientation:landscape) and (max-height:520px){.scr{gap:7px;padding:10px;overflow-y:auto}.big{padding:9px 10px;font-size:10px}.logo{font-size:18px}#art,.help{display:none}.code{font-size:26px;margin:2px 0}#bSw{bottom:auto;top:max(90px,calc(env(safe-area-inset-top) + 80px))}}

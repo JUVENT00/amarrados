@@ -12,6 +12,8 @@ function setVisual(){
   $('mLite').textContent='VISUAL: '+(use3d?'3D':'2D LEVE');
 }
 
+function resize3d(){if(!R3)return;R3.rd.setSize(W*Q3,H*Q3,false);R3.cam.aspect=W/H;R3.cam.updateProjectionMatrix()}
+
 function pxTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
   const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;return t}
 
@@ -114,9 +116,10 @@ function render3d(dt){
   tNow+=dt;
   const S=R3,maxCam=ROWS*T-H,prog=Math.max(0,Math.min(1,1-camY/maxCam)),yc=-(camY+H/2)/10;
   if(S.yc0===null)S.yc0=-(camBottom+H/2)/10;
-  const mxp=((A.x+B.x)/2+4)/10;S.cx=S.cx===undefined?mxp:S.cx+(Math.max(6.3,Math.min(11.7,mxp))-S.cx)*Math.min(1,dt*4);
-  const pm=Math.max(-((A.y+B.y)/2+9)/10+2.6,-(ROWS-1)+8.5);S.cy=S.cy===undefined||Math.abs(S.cy-pm)>30?pm:S.cy+(pm-S.cy)*Math.min(1,dt*5);
-  S.cam.position.set(S.cx+1.5,S.cy+5.5,28);S.cam.lookAt(S.cx,S.cy,0);
+  const land=W>H,D=land?19:28,half=Math.tan(Math.PI/9)*D*W/H,lo=Math.min(half-.6,9),hi=Math.max(18.6-half,9);
+  const mxp=((A.x+B.x)/2+4)/10;S.cx=S.cx===undefined?mxp:S.cx+(Math.max(lo,Math.min(hi,mxp))-S.cx)*Math.min(1,dt*4);
+  const pm=Math.max(-((A.y+B.y)/2+9)/10+(land?1.4:2.6),-(ROWS-1)+(land?5.2:8.5));S.cy=S.cy===undefined||Math.abs(S.cy-pm)>30?pm:S.cy+(pm-S.cy)*Math.min(1,dt*5);
+  S.cam.position.set(S.cx+1.5,S.cy+(land?4:5.5),D);S.cam.lookAt(S.cx,S.cy,0);
   S.sc.background.set(mix('#c27ab8','#140c3a',prog));S.sc.fog.color.copy(S.sc.background);
   S.sun.position.set(S.cx+7,S.cy+18,24);S.sun.target.position.set(S.cx,S.cy,0);
   S.mg.position.y=yc-38-(yc-S.yc0)*.12;

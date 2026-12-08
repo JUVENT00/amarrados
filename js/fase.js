@@ -52,7 +52,7 @@ const SOLID=t=>t==='#',ONEWAY=t=>t==='='||t==='I'||t==='B';
 // ===== DESENHO DA FASE (pré-renderizada, leve) =====
 let lvl,mt;
 function prerender(){
-  lvl=document.createElement('canvas');lvl.width=W;lvl.height=ROWS*T;const g=lvl.getContext('2d');
+  lvl=document.createElement('canvas');lvl.width=COLS*T;lvl.height=ROWS*T;const g=lvl.getContext('2d');
   const R=rng(777),px=(x,y,c)=>{g.fillStyle=c;g.fillRect(x,y,1,1)},rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
     const t=MAP[r][c],x=c*T,y=r*T;
@@ -77,11 +77,11 @@ function prerender(){
       for(let k=0;k<2;k++){const bx=x+k*5;for(let j=0;j<6;j++){const hw=j>>1;rect(bx+2-hw,y+4+j,1+hw*2,1,j<1?'#ffffff':'#d6e2ff');px(bx+2+hw,y+4+j,'#8fa6d9')}}
     }
   }
-  mt=document.createElement('canvas');mt.width=W;mt.height=170;const m=mt.getContext('2d');
+  mt=document.createElement('canvas');mt.width=320;mt.height=170;const m=mt.getContext('2d');
   const layer=(col,snow,base,amp,n,seed)=>{
     const Rm=rng(seed),pts=[];
-    for(let i=0;i<=n*2;i++)pts.push([i*W/(n*2),i%2?base-amp*(.55+.45*Rm()):base-amp*.18*Rm()]);
-    m.fillStyle=col;m.beginPath();m.moveTo(0,170);pts.forEach(p=>m.lineTo(p[0],p[1]));m.lineTo(W,170);m.fill();
+    for(let i=0;i<=n*2;i++)pts.push([i*320/(n*2),i%2?base-amp*(.55+.45*Rm()):base-amp*.18*Rm()]);
+    m.fillStyle=col;m.beginPath();m.moveTo(0,170);pts.forEach(p=>m.lineTo(p[0],p[1]));m.lineTo(320,170);m.fill();
     m.fillStyle=snow;
     for(let i=1;i<pts.length-1;i+=2){const[a,b]=pts[i],[lx,ly]=pts[i-1],[rx,ry]=pts[i+1],f=.3;
       m.beginPath();m.moveTo(a,b);m.lineTo(a+(rx-a)*f,b+(ry-b)*f);m.lineTo(a+(rx-a)*f*.4,b+(ry-b)*f*.75);m.lineTo(a,b+(ry-b)*f*.95);m.lineTo(a+(lx-a)*f*.5,b+(ly-b)*f*.7);m.lineTo(a+(lx-a)*f,b+(ly-b)*f);m.fill()}
