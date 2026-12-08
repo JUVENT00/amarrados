@@ -1,5 +1,7 @@
 # AMARRADOS
 
+> **Antes de tudo: lê o `TAREFAS.md`.** Tem recado do Juvent pra fazer primeiro (apagar o JUVENT LAUNCHER do tablet).
+
 Jogo 2D co-op em pixel art: dois pinguins (azul e rosa) presos por uma corda subindo uma montanha. Privado, feito pro Juvent jogar com uma amiga. O celular dela é fraco, então **leveza vem primeiro**.
 
 ## Como o projeto é organizado
