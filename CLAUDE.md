@@ -11,6 +11,7 @@ Jogo 2D co-op em pixel art: dois pinguins (azul e rosa) presos por uma corda sub
 - `js/fisica.js`: sprites dos pinguins, colisão, andar/pular/segurar, corda (`solveRope`), checkpoints, `sim()`.
 - `js/som.js`: sons por WebAudio.
 - `js/controles.js`: toque e teclado. O pulo usa contador `jc` pra não perder toque rápido.
+- `vendor/`: Three.js e PeerJS guardados dentro do projeto (não depende de CDN).
 - `js/online.js`: PeerJS (sala com código de 4 letras). Cada jogador simula o **próprio** pinguim e manda posição a 30Hz; o outro é interpolado.
 - `js/telas.js`: menu, vitória, botões das telas.
 - `js/render.js`: visual **2D leve** (pixel art em canvas). Também tem `zoneTick()` (banner das zonas, flash).

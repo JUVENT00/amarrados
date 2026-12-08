@@ -2,13 +2,18 @@
 let peer=null,conn=null,joinTO=null;
 function send(o){if(conn&&conn.open){try{conn.send(o)}catch(e){}}}
 function cleanNet(){clearTimeout(joinTO);if(conn){try{conn.close()}catch(e){}}if(peer){try{peer.destroy()}catch(e){}}conn=peer=null;remClimb=false}
+const PCFG={debug:0,config:{iceServers:[
+  {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},
+  {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]}};
+const ERRS={'network':'Sem conexão com o servidor das salas. Confere a internet e tenta de novo','server-error':'O servidor das salas tá fora agora. Tenta de novo daqui a pouco','socket-error':'A conexão caiu. Tenta de novo','socket-closed':'A conexão caiu. Tenta de novo','peer-unavailable':'Sala não encontrada. Confere o código e se o azul tá com a sala aberta','browser-incompatible':'Esse navegador não aceita jogo online. Abre no Chrome','webrtc':'A internet de um de vocês bloqueou a conexão. Tenta trocar Wi-Fi por 4G'};
+const errTxt=e=>ERRS[e.type]||('Erro: '+e.type);
 function code4(){const s='ABCDEFGHJKLMNPQRSTUVWXYZ';let c='';for(let i=0;i<4;i++)c+=s[Math.random()*s.length|0];return c}
 function hostRoom(){
-  if(!window.Peer){$('lSt').textContent='Sem internet pra criar sala';return}
+  if(!window.Peer){$('lSt').textContent='O jogo não carregou a parte do online. Fecha e abre de novo';return}
   const code=code4();$('lCode').textContent='····';$('lSt').textContent='Criando sala';$('lSt').classList.add('dots');
-  peer=new Peer(PFX+code,{debug:0});
+  peer=new Peer(PFX+code,PCFG);
   peer.on('open',()=>{$('lCode').textContent=code;$('lSt').textContent='Manda o código pra ela e espera ela entrar'});
-  peer.on('error',e=>{if(e.type==='unavailable-id'){try{peer.destroy()}catch(_){}hostRoom()}else{$('lSt').classList.remove('dots');$('lSt').textContent='Erro: '+e.type}});
+  peer.on('error',e=>{if(e.type==='unavailable-id'){try{peer.destroy()}catch(_){}hostRoom()}else{$('lSt').classList.remove('dots');$('lSt').textContent=errTxt(e)}});
   peer.on('connection',c=>{if(conn&&conn.open){c.close();return}conn=c;
     c.on('open',()=>{startGame('host');send({t:'hello',f:FISH.map(f=>f.got?1:0),cp})});
     c.on('data',onData);c.on('close',lost)});
@@ -16,14 +21,14 @@ function hostRoom(){
 function joinRoom(){
   const code=$('jCode').value.trim().toUpperCase();
   if(code.length!==4){$('jSt').textContent='O código tem 4 letras';return}
-  if(!window.Peer){$('jSt').textContent='Sem internet pra entrar';return}
+  if(!window.Peer){$('jSt').textContent='O jogo não carregou a parte do online. Fecha e abre de novo';return}
   cleanNet();$('jSt').textContent='Procurando a sala...';
-  peer=new Peer({debug:0});
-  peer.on('open',()=>{conn=peer.connect(PFX+code);
+  peer=new Peer(PCFG);
+  peer.on('open',()=>{$('jSt').textContent='Achando o azul...';conn=peer.connect(PFX+code,{reliable:true});
     conn.on('open',()=>{clearTimeout(joinTO);startGame('guest')});
     conn.on('data',onData);conn.on('close',lost)});
-  peer.on('error',e=>{$('jSt').textContent=e.type==='peer-unavailable'?'Sala não encontrada':'Erro: '+e.type});
-  joinTO=setTimeout(()=>{if(mode!=='guest')$('jSt').textContent='Demorou demais. Confere o código'},14000);
+  peer.on('error',e=>{$('jSt').textContent=errTxt(e)});
+  joinTO=setTimeout(()=>{if(mode!=='guest')$('jSt').textContent='Não conectou. A internet de um de vocês pode estar bloqueando: tenta um no Wi-Fi e o outro no 4G, ou os dois no mesmo Wi-Fi'},20000);
 }
 function onData(d){
   if(!d||!d.t)return;
