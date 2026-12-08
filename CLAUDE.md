@@ -16,6 +16,7 @@ Jogo 2D co-op em pixel art: dois pinguins (azul e rosa) presos por uma corda sub
 - `js/telas.js`: menu, vitória, botões das telas.
 - `js/render.js`: visual **2D leve** (pixel art em canvas). Também tem `zoneTick()` (banner das zonas, flash).
 - `js/render3d.js`: visual **3D (2.5D)** com Three.js r149: modelos 3D, câmera de lado seguindo os pinguins, resolução baixa pixelada (`Q3`). A física continua 2D; o 3D só desenha. O botão do menu troca entre 3D e 2D leve (`lite`).
+- `manifest.webmanifest`, `sw.js`, `icones/`: deixam o jogo instalável como app (pelo link do GitHub Pages).
 - `js/main.js`: inicia e roda o loop (passo fixo 1/60).
 
 Os scripts são clássicos (não módulos) e compartilham variáveis globais, então a **ordem no index.html importa**.
