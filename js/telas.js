@@ -20,7 +20,7 @@ function abreCena(s){
     $('ctl').style.display='block';$('hud').style.display='flex';$('bSw').style.display=mode==='solo'?'flex':'none';resetGame();tocar('montanha');
     setTimeout(()=>{if(scene==='climb')banner('SEGURA O AZUL PRA AGARRAR','juntos até o topo')},700)}
 }
-function goScene(s){if(mode==='host'||mode==='guest')send({t:'go',s});startScene(s)}
+function goScene(s){MSEED=1+Math.floor(Math.random()*1e6);if(mode==='host'||mode==='guest')send({t:'go',s,sd:MSEED});startScene(s)}
 const online=()=>(mode==='host'||mode==='guest')&&conn&&conn.open;
 function toHub(){if(mode==='solo'||online())goScene('hub');else toMenu()}
 function toMenu(){trocaTela(()=>{scene='menu';$('lCopy').style.display='';semControles();ALLSCR.forEach(hide);

@@ -6,10 +6,10 @@ const STATIONS=[
   {id:'climb',nome:'AMARRADOS',sub:'subam a montanha amarrados',ok:true,x:168},
   {id:'loja',nome:'LOJINHA',sub:'roupinhas grátis',ok:true,x:338},
   {id:'fish',nome:'PESCA NO GELO',sub:'quem pesca mais em 60s',ok:true,x:742},
-  {id:'snow',nome:'GUERRA DE NEVE',sub:'em breve',ok:false,x:915},
-  {id:'race',nome:'CORRIDA NO GELO',sub:'em breve',ok:false,x:1085},
-  {id:'dance',nome:'PISTA DE DANÇA',sub:'em breve',ok:false,x:1255},
-  {id:'car',nome:'CORRIDA DE CARRO',sub:'em breve',ok:false,x:1418}];
+  {id:'snow',nome:'GUERRA DE NEVE',sub:'acerta a dupla com bola de neve',ok:true,x:915},
+  {id:'race',nome:'CORRIDA NO GELO',sub:'patina até a chegada',ok:true,x:1085},
+  {id:'dance',nome:'PISTA DE DANÇA',sub:'acerta as setas no ritmo',ok:true,x:1255},
+  {id:'car',nome:'CORRIDA DE CARRO',sub:'desvia e pega os peixes',ok:true,x:1418}];
 const SPAWN=520;
 let hubNear=null,MW=null;
 const HP=[{x:SPAWN-14,y:0,z:0,vz:0,face:1,mv:0,t:0},{x:SPAWN+14,y:0,z:0,vz:0,face:-1,mv:0,t:0}]; // 0 azul, 1 rosa
@@ -146,7 +146,7 @@ function desForte(g,LT,noite){const x0=868,x1=962;
   pRect(g,909,LT-16,12,16,CP.s4);pRect(g,910,LT-15,10,15,'#5d6fb0');pRect(g,909,LT-17,12,1,CP.s3);
   MW_FX.bandeiras.push({x:874,y:LT-56,h:12,c:[CP.red1]},{x:956,y:LT-56,h:12,c:[CP.blu1]});
   for(let i=0;i<4;i++)for(let j=0;j<4-i;j++)pOval(g,972+j*5+i*2.5,LT-3-i*4,2,2,CP.s0),pPix(g,973+j*5+i*2.5,LT-2-i*4,CP.s3);
-  placa(g,915,LT-62,'GUERRA DE NEVE',CP.red2,'EM BREVE')}
+  placa(g,915,LT-62,'GUERRA DE NEVE',CP.red2)}
 // CORRIDA NO GELO: pista de gelo com cerquinha e portal xadrez
 function desPista(g,LT,noite){
   const S=shp(150,16);sRect(S,0,4,150,12,11);g.drawImage(sBake(S),1012,LT-14);for(let i=0;i<9;i++)pRect(g,1018+i*15,LT-9+(i%2)*3,8,1,CP.i0);
@@ -155,7 +155,7 @@ function desPista(g,LT,noite){
   for(let i=0;i<48;i++)for(let j=0;j<6;j++)pPix(g,1062+i,LT-46+j,((i>>1)+(j>>1))%2?CP.out:CP.s0);pRect(g,1061,LT-47,50,1,CP.s0);
   MW_FX.bandeiras.push({x:1061,y:LT-58,h:10,c:[CP.y1]},{x:1109,y:LT-58,h:10,c:[CP.p1]});
   [[1040,LT-1],[1132,LT-1],[1150,LT+0]].forEach(([x,y])=>{pRect(g,x,y-5,3,5,CP.y2);pRect(g,x-1,y-1,5,1,CP.y3);pRect(g,x,y-3,3,1,CP.s0)});
-  placa(g,1085,LT-36,'CORRIDA NO GELO',CP.blu3,'EM BREVE')}
+  placa(g,1085,LT-36,'CORRIDA NO GELO',CP.blu3)}
 // PISTA DE DANÇA: iglu disco com luzinhas e globo
 function desDisco(g,LT,noite){
   const S=shp(96,42);sOval(S,48,42,47,40,15);g.drawImage(sBake(S),1207,LT-42);
@@ -166,7 +166,7 @@ function desDisco(g,LT,noite){
   for(let i=0;i<18;i++){const a=Math.PI*(.1+.8*i/17),r=46;MW_FX.piscas.push({x:Math.round(1255-Math.cos(a)*r*.98),y:Math.round(LT-2-Math.sin(a)*r*.86),c:[CP.pk1,CP.y1,CP.i1,CP.p0,CP.vi0][i%5],p:i})}
   // caixas de som
   [[1196,LT],[1306,LT]].forEach(([x,y])=>{pRect(g,x,y-14,10,14,CP.g3);pRect(g,x+1,y-13,8,12,CP.out);pOval(g,x+5,y-9,3,3,CP.g2);pOval(g,x+5,y-4,2,1,CP.g2);pRect(g,x,y-15,10,1,CP.s0)});
-  placa(g,1255,LT-72,'PISTA DE DANÇA',CP.vi2,'EM BREVE')}
+  placa(g,1255,LT-72,'PISTA DE DANÇA',CP.vi2)}
 // CORRIDA DE CARRO: garagem com portão de enrolar, pneus e um carrinho
 function desGaragem(g,LT,noite){const x=1370,w=96,wy=LT-40;
   paredeLisa(g,x,wy,w,40,CP.g0,CP.g1,CP.g2);pRect(g,x-3,wy-5,w+6,5,CP.g2);pRect(g,x-3,wy-5,w+6,1,CP.g1);pRect(g,x-4,wy-8,w+8,3,CP.s0);pRect(g,x-3,wy-9,w+6,1,CP.s1);
@@ -178,7 +178,7 @@ function desGaragem(g,LT,noite){const x=1370,w=96,wy=LT-40;
   // carrinho vermelho
   const cx=1338,cy=LT-2;pRect(g,cx,cy-10,26,7,CP.red1);pRect(g,cx+5,cy-15,14,6,CP.red1);pRect(g,cx+7,cy-14,4,4,CP.i1);pRect(g,cx+13,cy-14,5,4,CP.i1);pRect(g,cx,cy-10,26,1,CP.red0);pRect(g,cx,cy-4,26,1,CP.red2);
   pRect(g,cx+24,cy-8,2,2,CP.y1);pRect(g,cx+5,cy-16,14,1,CP.s0);[cx+5,cx+20].forEach(x=>{pOval(g,x,cy-2,3,3,CP.out);pPix(g,x,cy-2,CP.g1)});
-  placa(g,1418,LT-60,'CORRIDA DE CARRO',CP.g3,'EM BREVE')}
+  placa(g,1418,LT-60,'CORRIDA DE CARRO',CP.g3)}
 
 // ---------- neve da frente ----------
 function camadaFrente(){const w=Math.ceil(W+WW*1.15)+40,[c,g]=mkC(w,24);const R=rng(77);

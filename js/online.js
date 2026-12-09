@@ -47,7 +47,8 @@ function onData(d){
   if(d.t==='s'){const o=mode==='guest'?A:B,a=d.p;o.tx=a[0];o.ty=a[1];o.rvx=a[2];o.rvy=a[3];o.face=a[4]&1?1:-1;o.rg=!!(a[4]&2);o.anch=!!(a[4]&4);o.rt=performance.now();if(!o.has){o.x=o.tx;o.y=o.ty}o.has=true;remClimb=!!d.c;if(mode==='guest'&&d.tm!=null)timer=d.tm/10}
   else if(d.t==='cos')gotCos(d.c);
   else if(d.t==='h')gotHub(d.p);
-  else if(d.t==='go')startScene(d.s);
+  else if(d.t==='go'){if(d.sd)MSEED=d.sd;startScene(d.s)}
+  else if(d.t==='g'){if(scene===d.c&&MINI[d.c]&&MINI[d.c].net)MINI[d.c].net(d)}
   else if(d.t==='fs')gotFs(d);
   else if(d.t==='hello'){d.f.forEach((v,i)=>{if(FISH[i])FISH[i].got=!!v});cp=d.cp}
   else if(d.t==='e'){if(SFX[d.k])SFX[d.k]();

@@ -66,7 +66,7 @@ function checks(p){
   const c0=Math.floor(p.x/T),c1=Math.floor((p.x+p.w-.01)/T),r0=Math.floor(p.y/T),r1=Math.floor((p.y+p.h-.01)/T);
   for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)if(tileAt(c,r)==='^'&&p.y+p.h>r*T+5){respawn();flash=1;evt('hit',p.i,cp);return}
   const cx=p.x+4,cy=p.y+4.5;
-  FISH.forEach((f,i)=>{if(!f.got&&Math.abs(cx-f.x)<7&&Math.abs(cy-f.y)<8){f.got=true;evt('fish',p.i,i)}});
+  FISH.forEach((f,i)=>{if(!f.got&&Math.abs(cx-f.x)<7&&Math.abs(cy-f.y)<8){f.got=true;p.feliz=.7;evt('fish',p.i,i)}});
   for(let i=cp+1;i<CPS.length;i++){const c=CPS[i];if(p.ground&&Math.abs(cx-c.x)<16&&Math.abs(p.y+p.h-c.y)<2){cp=i;evt('cp',p.i,i)}}
 }
 const GRIP={l:0,r:0,j:0,g:1};

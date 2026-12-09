@@ -112,3 +112,21 @@ button[disabled]{opacity:.5}
   .orow{flex-direction:column;align-items:flex-start;gap:6px}
 }
 @media (orientation:landscape) and (max-height:520px){.mTopo{gap:6px}.tit{font-size:12px;margin-bottom:0}.opc{gap:6px}.orow{padding:6px 8px}.mBtns .big{padding:11px 14px;font-size:11px}#mJogar{font-size:14px;padding:12px 14px}}
+
+/* ===== botões dos minigames ===== */
+#gctl{position:fixed;inset:0;display:none;z-index:4;pointer-events:none}
+#gctl>*{display:none}
+#gSair{display:block;position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;pointer-events:auto;font-size:8px;padding:10px 12px}
+#gPad,#gPadV{position:absolute;left:14px;bottom:max(16px,env(safe-area-inset-bottom));gap:10px;pointer-events:auto;touch-action:none}
+#gPad .gk{width:92px;height:84px}#gPadV{flex-direction:column}#gPadV .gk{width:96px;height:64px}
+.gk{display:flex;align-items:center;justify-content:center;opacity:.92;touch-action:none}
+#gA,#gB{opacity:.92}
+#gA{right:16px;bottom:max(18px,env(safe-area-inset-bottom));width:120px;height:110px}
+#gB{right:148px;bottom:max(18px,env(safe-area-inset-bottom));width:104px;height:96px}
+#gSetas{position:absolute;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));justify-content:center;gap:10px;pointer-events:auto;touch-action:none;padding:0 8px}
+.gs{flex:1;max-width:150px;height:78px;display:flex;align-items:center;justify-content:center;opacity:.9;touch-action:none}
+.gs.on,.gk.on{filter:brightness(1.35)}
+#gctl.neve #gPad,#gctl.carro #gPadV{display:flex}
+#gctl.neve #gA,#gctl.neve #gB,#gctl.gelo #gA,#gctl.gelo #gB,#gctl.carro #gA{display:flex}
+#gctl.gelo #gB{right:auto;left:16px;width:130px;height:110px}
+#gctl.danca #gSetas{display:flex}
