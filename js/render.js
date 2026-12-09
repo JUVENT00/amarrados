@@ -14,7 +14,7 @@ function render(dt){
   ctx.drawImage(skyM,0,Math.round((skyM.height-H)*(1-prog)),W,H,0,0,W,H);
   if(prog>.3)STARS.forEach(s=>{const a=Math.sin(tNow*2+s.p);if(a>.6){ctx.fillStyle='#ffffff';ctx.fillRect(s.x%W,s.y,1,1)}});
   ctx.drawImage(mt,Math.round((W-mt.width)/2),Math.round(H-150+(camBottom-camY)*.05));
-  const ox=Math.round((W-COLS*T)/2);ctx.drawImage(lvl,0,cy,COLS*T,H,ox,0,COLS*T,H);
+  const ox=Math.round((W-COLS*T)/2);if(PAREDE)ctx.drawImage(PAREDE,0,cy,PAREDE.width,H,ox-PAR_M,0,PAREDE.width,H);ctx.drawImage(lvl,0,cy,COLS*T,H,ox,0,COLS*T,H);
   ctx.save();ctx.translate(ox,0);
   // molas: molinha de metal com almofada rosa
   SPR.forEach(s=>{const x=s.c*T,y=s.r*T-cy;if(y<-12||y>H)return;const k=s.t>0?2:0;

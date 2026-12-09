@@ -160,10 +160,12 @@ function porta(g,x,y,w,h,c0,c1,c2){
 // chaminé de tijolo com neve
 function chamine(g,x,y,h){pRect(g,x,y,6,h,CP.br1);for(let j=1;j<h;j+=3)for(let i=(j%2)*2;i<6;i+=4)pRect(g,x+i,y+j,3,1,CP.br2);pRect(g,x,y,6,1,CP.br0);
   pRect(g,x-1,y-2,8,2,CP.s1);pRect(g,x-1,y-3,8,1,CP.s0);pPix(g,x-1,y,CP.s2);pPix(g,x+6,y,CP.s2)}
-// placa de madeira com texto
-function placa(g,cx,y,txt,cor,sub){
-  const w=pxTextW(txt)+8,x=Math.round(cx-w/2),h=sub?15:9;
-  pRect(g,x+2,y+h,1,5,CP.w3);pRect(g,x+w-3,y+h,1,5,CP.w3);
+// placa de madeira com texto. o.pernas = tamanho dos pés (padrão 5, 0 = presa na parede);
+// o.pendura = [y, x1, x2]: pendurada por duas cordinhas até a altura y (no arco, na trave)
+function placa(g,cx,y,txt,cor,sub,o){o=o||{};
+  const w=pxTextW(txt)+8,x=Math.round(cx-w/2),h=sub?15:9,pe=o.pernas==null?5:o.pernas;
+  if(o.pendura){const[ty,x1,x2]=o.pendura;[x1==null?x+3:x1,x2==null?x+w-4:x2].forEach(px=>{for(let yy=ty;yy<y;yy++)pPix(g,px,yy,(yy&1)?CP.w2:CP.w1);pPix(g,px,y-1,CP.g2)})}
+  else if(pe>0){[x+2,x+w-4].forEach(px=>{pRect(g,px,y+h,2,pe,CP.w2);pRect(g,px+1,y+h,1,pe,CP.w3)})}
   pRect(g,x-1,y-1,w+2,h+2,CP.w4);pRect(g,x,y,w,h,cor||CP.w1);pRect(g,x,y,w,1,CP.w0);pRect(g,x,y+h-1,w,1,CP.w3);
   pRect(g,x-1,y-2,w+2,2,CP.s0);pPix(g,x-1,y-1,CP.s2);
   pxTextC(g,txt,cx,y+2,CP.cr0,CP.w4);

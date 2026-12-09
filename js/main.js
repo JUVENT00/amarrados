@@ -2,6 +2,8 @@
 gen();prerender();camBottom=ROWS*T-H;resetGame();applyCosAll();tocar('menu');
 if(!myCos||!myCos.animal||!BICHOS[myCos.animal])abrirBichos();
 netInicio();
+// o paredão da montanha é feito com calma ainda no menu (assim entrar na montanha é na hora)
+setTimeout(()=>{if(scene==='menu'&&!PAREDE)paredao()},2500);
 addEventListener('resize',()=>{fit();camBottom=ROWS*T-H});
 let last=performance.now(),acc=0,fn=0,acc30=0;
 function loop(now){

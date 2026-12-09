@@ -29,7 +29,7 @@ const SFX={
   moeda:()=>{tone(988,988,.05,'pulso',.05);tone(1319,1319,.12,'pulso',.05,.05)},bate:()=>{chiado(.3,300,.18);tone(140,40,.3,'square',.06)},
   turbo:()=>tone(200,900,.25,'pulso',.05),tick:()=>tone(660,660,.07,'pulso',.05),vai:()=>tone(990,990,.25,'pulso',.06),
   perfeito:()=>{tone(1046,1046,.05,'pulso',.04);tone(1568,1568,.07,'pulso',.035,.04)},erro:()=>tone(200,140,.12,'square',.04),
-  treno:d=>{chiado(d,1400,.05);tone(260,520,.14,'triangle',.05)},freia:()=>{chiado(.32,500,.12);tone(300,150,.18,'triangle',.05)}};
+  treno:d=>{chiado(d,1400,.05);tone(260,520,.14,'triangle',.05)},pio:()=>{tone(2600,3300,.04,'pulso',.012);tone(2900,3600,.04,'pulso',.01,.07)},freia:()=>{chiado(.32,500,.12);tone(300,150,.18,'triangle',.05)}};
 function evt(k,i,x){if(SFX[k])SFX[k]();if(mode==='host'||mode==='guest')send({t:'e',k,i,x})}
 
 // ===== MÚSICAS =====

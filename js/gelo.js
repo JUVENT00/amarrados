@@ -60,10 +60,15 @@ function rcCamadas(){const W2=W,H2=H,oy=MJ.oy,top=oy+AGY-40;
   const[ser,g2]=mkC(512,top+4);const R=rng(61);let x=-20;while(x<540){const mw=70+R()*80,mh=30+R()*40;montanha(g2,x+mw/2,top+2,mw,mh,Math.floor(R()*999),'rgba(160,190,240,.3)');x+=mw*.6}
   // pinheiros e cerquinha com público (andam mais rápido)
   const[pin,g3]=mkC(384,top+8);const R2=rng(62);for(let x2=0;x2<384;x2+=7+R2()*12)pinheiro(g3,x2,top+4-R2()*3,12+R2()*14,Math.floor(R2()*9999));
-  const[pub,g4]=mkC(256,22);// cerca de madeira com bandeirinhas e bonecos de neve torcendo
-  for(let x2=0;x2<256;x2+=2){pRect(g4,x2,14,2,2,CP.w2)}for(let x2=4;x2<256;x2+=16){pRect(g4,x2,9,2,10,CP.w2);pPix(g4,x2,9,CP.w1);pRect(g4,x2,8,2,1,CP.s0)}
-  pRect(g4,0,11,256,1,CP.w3);for(let x2=0;x2<256;x2+=6){const c=[CP.red1,CP.y1,CP.blu1,CP.p1][(x2/6)%4];pRect(g4,x2+1,2+Math.round(Math.sin(x2*.2)),3,3,c);pPix(g4,x2+2,5+Math.round(Math.sin(x2*.2)),c)}
-  pRect(g4,0,1,256,1,'#ffffff88');[40,150,212].forEach(bx=>boneco(g4,bx,22));
+  // torcida: cerca de madeira, bonecos de neve torcendo e varal de bandeirinhas preso em postes altos
+  const[pub,g4]=mkC(256,36),cores=[CP.red1,CP.y1,CP.blu1,CP.p1,CP.pk2];
+  [[34,0],[100,1],[164,2],[226,3]].forEach(([bx,k])=>{boneco(g4,bx,35);if(k%2){pRect(g4,bx-11,17,2,6,CP.w3);pRect(g4,bx-12,15,4,3,cores[k])}else{pRect(g4,bx+10,15,2,6,CP.w3);pRect(g4,bx+9,13,4,3,cores[k+1])}});
+  for(let x2=4;x2<256;x2+=16){pRect(g4,x2,23,2,12,CP.w2);pPix(g4,x2,23,CP.w1);pRect(g4,x2,22,2,1,CP.s0)}
+  pRect(g4,0,26,256,2,CP.w2);pRect(g4,0,26,256,1,CP.w1);pRect(g4,0,31,256,2,CP.w2);pRect(g4,0,31,256,1,CP.w1);pRect(g4,0,25,256,1,CP.s0);
+  const postes=[60,188];
+  [[-68,60],[60,188],[188,316]].forEach(([a,b])=>{for(let x2=a;x2<=b;x2++){if(x2<0||x2>255)continue;const t=(x2-a)/(b-a),y=Math.round(4+Math.sin(t*Math.PI)*6);pPix(g4,x2,y,'#5a4a7a');
+    const k=Math.floor((x2-a)/6);if((x2-a)%6===2&&x2-a>3&&b-x2>3){const c=cores[(k+(a<0?3:0))%5];pRect(g4,x2-1,y+1,3,2,c);pPix(g4,x2,y+3,c)}}});
+  postes.forEach(px=>{pRect(g4,px-1,2,3,33,CP.w3);pRect(g4,px,2,1,33,CP.w2);pRect(g4,px-2,1,5,2,CP.s0);pPix(g4,px,0,CP.y1)});
   // textura da pista de gelo (repete a cada 256px)
   const[gel,g5]=mkC(256,52);pRect(g5,0,0,256,52,CP.i1);pDither(g5,0,0,256,4,CP.i0,CP.i1,.5);
   const R3=rng(63);for(let i=0;i<40;i++){const yy=3+R3()*46|0,xx=R3()*256|0,l=6+R3()*30|0;pRect(g5,xx,yy,l,1,R3()<.6?CP.i0:CP.i2)}
@@ -78,12 +83,14 @@ function rcDesenha(g,dt){
   if(W<=H){mgVira(g);return}
   if(!RC.bg||RC.bg.W!==W||RC.bg.H!==H)RC.bg=rcCamadas();
   const B=RC.bg,me=RC.me,ot=RC.ot,oy=MJ.oy,cam=me.d,X0=MJ.ox+90,top=oy+AGY-40,PE=[oy+RC_PE[0],oy+RC_PE[1]];
-  g.drawImage(B.ceu,0,0);rcRepete(g,B.ser,-cam*.08,0);rcRepete(g,B.pin,-cam*.3,0);rcRepete(g,B.pub,-cam,top-14);
+  g.drawImage(B.ceu,0,0);rcRepete(g,B.ser,-cam*.08,0);rcRepete(g,B.pin,-cam*.3,0);rcRepete(g,B.pub,-cam,top-28);
   rcRepete(g,B.gel,-cam,oy+AGY-34);pRect(g,0,oy+AGY+18,W,H,CP.s1);pDither(g,0,oy+AGY+18,W,3,CP.s0,CP.s1,.4);
   // placas de distância e chegada
-  for(let m=500;m<RC.L;m+=500){const sx=X0+(m-cam);if(sx<-20||sx>W+20)continue;pRect(g,sx,top-12,1,12,CP.g3);pRect(g,sx-9,top-19,19,8,CP.blu2);pxTextC(g,(m/10)+'M',sx+1,top-17,'#ffffff')}
+  for(let m=500;m<RC.L;m+=500){const sx=X0+(m-cam);if(sx<-20||sx>W+20)continue;pRect(g,sx,top-12,2,18,CP.g3);pPix(g,sx,top-12,CP.g1);pRect(g,sx-10,top-20,21,9,'#1d1634');pRect(g,sx-9,top-19,19,7,CP.blu2);pRect(g,sx-9,top-19,19,1,CP.blu0);pxTextC(g,(m/10)+'M',sx+1,top-18,'#ffffff')}
   {const sx=X0+(RC.L-cam);if(sx>-40&&sx<W+40){for(let y=oy+AGY-34;y<oy+AGY+18;y+=3)for(let k=0;k<2;k++)pRect(g,sx+k*3,y,3,3,((y/3|0)+k)%2?'#1d1634':'#ffffff');
-    pRect(g,sx-22,top-30,2,30,CP.g3);pRect(g,sx+24,top-30,2,30,CP.g3);pRect(g,sx-24,top-38,52,10,CP.red2);pRect(g,sx-24,top-38,52,1,CP.red0);pxTextC(g,'CHEGADA',sx+2,top-35,'#ffffff')}}
+    [sx-22,sx+24].forEach(px=>{pRect(g,px,top-30,3,37,CP.g3);pRect(g,px+1,top-30,1,37,CP.g1);pRect(g,px-1,top+5,5,2,CP.g3)});
+    pRect(g,sx-25,top-39,54,12,'#1d1634');pRect(g,sx-24,top-38,52,10,CP.red2);pRect(g,sx-24,top-38,52,1,CP.red0);pxTextC(g,'CHEGADA',sx+2,top-35,'#ffffff');
+    if(!LEVE())for(let k=0;k<6;k++){const a=tNow*3+k,px=Math.round(sx+2+Math.cos(a)*26),py=Math.round(top-44+Math.sin(a*1.7)*3);if(Math.sin(tNow*5+k)>0)pPix(g,px,py,[CP.y1,CP.pk1,CP.i1][k%3])}}}
   // obstáculos nas duas pistas
   RC.obs.forEach(o=>{const sx=X0+(o.x-cam);if(sx<-30||sx>W+30)return;rcObs(g,o,sx,PE[1]);rcObs(g,o,sx,PE[0])});
   // bichos: a dupla (pista de cima) e tu

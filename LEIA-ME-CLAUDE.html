@@ -134,6 +134,7 @@ footer{margin-top:50px;text-align:center;color:var(--mu);font-size:13px}
   <li><b>09/12/2026, depois:</b> na GUERRA DE URSINHO as mãozinhas estavam finas "parecendo palito". Viraram patinhas gordinhas com a cara de cada bicho (dedinhos e meia no gato, pelo no coelho, asa com pá larga nos pinguins), balançam quando a câmera gira e seguram uma bola de neve maior. Ele ainda achou com cara de forma geométrica, então as mãos foram <b>redesenhadas pixel por pixel</b> numa grade (como os bichos), e não mais com bolinha e cápsula feitas por código.</li>
   <li><b>Nickname:</b> cada jogador escolhe um nome (até 10 letras) no primeiro JOGAR ou em OPÇÕES. Aparece numa plaquinha em cima do bicho na vila, vai pra quem joga contigo e entra nos placares no lugar de "a dupla".</li>
   <li><b>09/12/2026, tarde (revisão grande):</b> ele mandou print do multiplayer com o bicho da dupla voando no céu: quem joga em pé e quem joga deitado têm o chão em alturas diferentes e a altura ia em pixels da tela. Agora vai em relação ao chão. Também: quem criava a sala e saía pra mandar o código no WhatsApp perdia a sala; agora a sala espera, o código se repete por 30 min, a página volta sozinha se recarregar, tem convite por link e reconexão automática. A SALA DO JOGO (id fixo, um par por vez) virou <b>ONLINE AGORA</b> (lista de quem tá online + convite). Vieram os <b>códigos de presente</b> (5 itens exclusivos). Testado com navegadores de verdade conectados por WebRTC (servidor de salas local).</li>
+  <li><b>09/12/2026, tarde (visual):</b> nada mais solto no ar: placas da pesca, da guerra de neve, da corrida no gelo e da pista de dança com pé no chão, presas na parede ou penduradas; globo de discoteca num suporte; vara fincada num montinho; na corrida no gelo o varal de bandeirinhas ficou preso em postes e os bonecos de neve aparecem inteiros; na pesca saíram os rabiscos que pareciam passarinho e cada bicho ganhou montinho e balde; na montanha (AMARRADOS) entrou um <b>paredão de pedra</b> atrás das tábuas, com suporte em cada tábua. O rabo do gato ganhou contorno (parecia um graveto). Vida na vila: passarinhos que voam quando chega perto, pegadas, efeito da lojinha na vila, peixe pulando, filhote patinando, ursão dando tchau, notinhas saindo das caixas de som e estrela cadente. Robôs jogaram tudo aleatório por minutos (sozinho e online) sem nenhum erro.</li>
 </ol>
 
 <h2 id="codigo"><b>04</b>COMO O CÓDIGO É ORGANIZADO</h2>
@@ -231,7 +232,8 @@ window.ENV.slice(-3)                   // o que este celular mandou</code></pre>
 <div class="card info">
   <span class="tag t-y">PEDIDO DE 09/12/2026, TARDE</span>
   <p><b>"Revisão completa":</b> nada flutuando nem fora de ordem (ele citou a pesca e a patinação), multiplayer bugado (bicho da dupla voando no céu), modo online pra ver quem tá jogando e chamar pra jogar (sem chat), 5 códigos de presente nas OPÇÕES, mais animação e detalhe ("mais chique, tá meio básico"), e muitos testes como se fosse alguém jogando.</p>
-  <p id="status"><span class="tag t-g">FEITO</span> Multiplayer consertado (altura em relação ao chão, reconexão, sala que espera, link de convite), ONLINE AGORA com convite e códigos de presente. <span class="tag t-y">EM ANDAMENTO</span> revisão visual da vila e dos minigames e animações novas.</p>
+  <p id="status"><span class="tag t-g">FEITO</span> Tudo publicado em 09/12/2026: multiplayer consertado (altura em relação ao chão, reconexão, sala que espera, link de convite), ONLINE AGORA com convite, códigos de presente, revisão visual (nada flutuando) e animações novas na vila. Ver o item da história.</p>
+  <p><b>Próximo passo sugerido:</b> testar o online com dois celulares de verdade em redes diferentes (4G e Wi-Fi). Se algum par não conectar, o problema é NAT: os servidores TURN gratuitos da PeerJS estão em <code>PCFG</code>.</p>
 </div>
 
 <h2 id="ideias"><b>09</b>IDEIAS PRA DEPOIS (JÁ CONVERSADAS COM ELE)</h2>
@@ -256,6 +258,8 @@ window.ENV.slice(-3)                   // o que este celular mandou</code></pre>
   <li><b>FPS:</b> nascer virado pra parede, nuvem de neve gigante colada na câmera e ursinho flutuando ao lado da mão já foram corrigidos. Cuidado ao mexer em <code>FP_SPAWN</code> e em <code>fpMaos</code>.</li>
   <li><b>Posição na rede em pixels da tela:</b> a altura do chão muda entre em pé e deitado (<code>laneTop()</code>). Mande sempre coordenada do mundo ou em relação ao chão, nunca y da tela.</li>
   <li><b>Duas trocas de cena ao mesmo tempo:</b> a transição chamava as duas e a segunda ganhava. Agora <code>trocaTela</code> guarda só a última enquanto a tela fecha, e a rede numera as trocas do host.</li>
+  <li><b>Coisa solta no ar:</b> o Juvent reclama na hora. Placa precisa de pé até o chão (<code>placa(...,{pernas:n})</code>), estar presa numa parede (<code>pernas:0</code>) ou pendurada (<code>pendura</code>). Objeto em cima de outro tem que encostar. Na montanha, as tábuas ficam presas no paredão.</li>
+  <li><b>Sprite encostado na borda da grade</b> perde o contorno daquele lado e parece cortado (foi o que deixou o rabo do gato parecendo graveto). Deixe 1 pixel de folga.</li>
   <li><b>Códigos de presente são segredo:</b> o repositório é público. Só o hash fica no <code>presentes.js</code>. Nunca escreva os códigos em arquivo nem em commit.</li>
 </ul>
 

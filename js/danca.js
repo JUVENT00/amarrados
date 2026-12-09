@@ -14,14 +14,18 @@ function dcChart(){const s=SONGS.danca,L=s.lead,R=rng(MSEED||5),n=[];
     const f=freqDe(tk),midi=Math.round(69+12*Math.log2(f/440)),l=((midi%4)+4)%4,st=DC_INTRO+lp*L.length+k;n.push({s:st,l,ok:0});
     if(lp>=2&&k%8===0&&R()<.6)n.push({s:st,l:(l+2)%4,ok:0})}
   return n}
-function dcStart(){mgStart('dance',60,{cls:'danca'});MJ.cd=0;
+function dcStart(){mgStart('dance',60,{cls:'danca'});MJ.cd=0;DC.relogio=0;
   DC.notas=dcChart();DC.me=dcJog();DC.ot=dcJog();DC.ult=-1;DC.fimPasso=DC_INTRO+DC_VOLTAS*SONGS.danca.lead.length+6;DC.vistos=[0,0,0,0];
-  if(!DC.spr)DC.spr=dcSetas();MPART.length=0;MTXT.length=0;tocar('danca',true);GIN.sc.forEach((v,i)=>DC.vistos[i]=v)}
-// tempo da música agora (em passos), descontando o atraso do som do celular
-function dcAgora(){if(!AC||!MUS.song)return 0;const lat=AC.outputLatency||AC.baseLatency||0;return(AC.currentTime-lat-MUS.t0)/MUS.song.passo}
+  if(!DC.spr)DC.spr=dcSetas();MPART.length=0;MTXT.length=0;tocar('danca',true);GIN.sc.forEach((v,i)=>DC.vistos[i]=v);
+  if(!AC||AC.state!=='running')DC.relogio=performance.now()}
+// tempo da música agora (em passos), descontando o atraso do som do celular.
+// Sem som (navegador não liberou o áudio), o jogo anda pelo relógio comum: as setas descem do mesmo jeito.
+function dcAgora(){const passo=60/SONGS.danca.bpm/2;
+  if(AC&&AC.state==='running'&&MUS.song&&MUS.nome==='danca'&&!DC.relogio){const lat=AC.outputLatency||AC.baseLatency||0;return(AC.currentTime-lat-MUS.t0)/MUS.song.passo}
+  if(!DC.relogio)DC.relogio=performance.now();return(performance.now()-DC.relogio)/1000/passo}
 function dcJulga(p,j,l){if(j==='perf'){p.combo++;p.perf++;p.pts+=100+Math.min(50,p.combo*2)}else if(j==='bom'){p.combo++;p.bom++;p.pts+=50+Math.min(25,p.combo)}else{p.combo=0;p.err++;p.tropeca=.5}
   p.max=Math.max(p.max,p.combo);p.julga=j;p.jt=.6;if(l!=null&&j!=='erro')p.brilho[l]=.25}
-function dcTick(dt){const g=ctx;tNow+=dt;arena();const agora=dcAgora(),me=DC.me,ot=DC.ot,passo=MUS.song?MUS.song.passo:.25;
+function dcTick(dt){const g=ctx;tNow+=dt;arena();const agora=dcAgora(),me=DC.me,ot=DC.ot,passo=60/SONGS.danca.bpm/2;
   [me,ot].forEach(p=>{p.tropeca=Math.max(0,p.tropeca-dt);p.jt=Math.max(0,p.jt-dt);p.brilho=p.brilho.map(b=>Math.max(0,b-dt))});
   if(!MJ.fim){
     // toques: acha a seta mais perto naquela pista

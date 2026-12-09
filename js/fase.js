@@ -76,9 +76,13 @@ function prerender(){
       rect(x,y+2,T,4,CP.w2);rect(x,y+2,T,1,CP.w0);rect(x,y+3,T,1,CP.w1);rect(x,y+5,T,1,CP.w3);
       rect(x+((c%2)?4:8),y+3,1,2,CP.w3);px(x+((c%2)?2:6),y+3,CP.g1);
       rect(x,y,T,2,CP.s1);for(let i=0;i<T;i++)if((c*3+i)%4!==0)px(x+i,y,CP.s0);if((c+r)%2)px(x+5,y+2,CP.s1);
-      if(L){px(x,y,'rgba(0,0,0,0)');g.clearRect(x,y,1,1);rect(x,y+2,1,4,CP.w3);rect(x+1,y+6,1,2,CP.w3);px(x+2,y+8,CP.w3)}
-      if(Rt){g.clearRect(x+T-1,y,1,1);rect(x+T-1,y+2,1,4,CP.w3);rect(x+T-2,y+6,1,2,CP.w3);px(x+T-3,y+8,CP.w3)}
+      // mão-francesa: a tábua fica presa no paredão com um suporte de madeira em cada ponta
+      if(L){g.clearRect(x,y,1,1);rect(x,y+2,1,4,CP.w3);rect(x+1,y+6,2,1,CP.w3);rect(x+1,y+7,1,4,CP.w3);rect(x+2,y+7,1,1,CP.w2);rect(x+2,y+8,1,1,CP.w3);px(x+3,y+7,CP.w3);px(x+1,y+11,CP.w4)}
+      if(Rt){g.clearRect(x+T-1,y,1,1);rect(x+T-1,y+2,1,4,CP.w3);rect(x+T-3,y+6,2,1,CP.w3);rect(x+T-2,y+7,1,4,CP.w3);rect(x+T-3,y+7,1,1,CP.w2);rect(x+T-3,y+8,1,1,CP.w3);px(x+T-4,y+7,CP.w3);px(x+T-2,y+11,CP.w4)}
+      if(!L&&!Rt&&c%3===1){rect(x+4,y+6,2,1,CP.w4);px(x+4,y+7,CP.w4)}
     }else if(t==='I'){
+      // gelo preso na parede: um pino de metal em cada ponta
+      if(!ONEWAY(tileAt(c-1,r))){rect(x+1,y+5,2,2,CP.g3);px(x+1,y+5,CP.g1)}if(!ONEWAY(tileAt(c+1,r))){rect(x+T-3,y+5,2,2,CP.g3);px(x+T-3,y+5,CP.g1)}
       // placa de gelo com brilho e pingentes
       rect(x,y,T,5,CP.i1);rect(x,y,T,1,CP.i0);rect(x,y+4,T,1,CP.i3);rect(x,y+3,T,1,CP.i2);
       px(x+1+(c%4),y+1,CP.i0);px(x+2+(c%4),y+2,CP.i0);px(x+6,y+1,'#ffffff');
@@ -92,6 +96,40 @@ function prerender(){
     }
   }
 }
+// ===== PAREDÃO: a parede de pedra da montanha atrás das tábuas (assim nada fica solto no ar) =====
+// Lajes de pedra (cada uma com luz em cima-esquerda, sombra embaixo-direita, rachadura em volta e neve em cima),
+// do tamanho da fase + uma beirada recortada dos dois lados. Muda com a altura: pedra roxa com neve e pinheirinho,
+// gelo, pedra escura e o cume de noite. Feito uma vez, pixel a pixel num ImageData (rápido), só quando entra na montanha.
+const PAR_M=26;let PAREDE=null;
+function paredao(){if(PAREDE)return;const w=COLS*T+PAR_M*2,h=ROWS*T,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),R=rng(4242);
+  const img=g.createImageData(w,h),buf=new Uint32Array(img.data.buffer),U=hx=>{const v=hexRGB(hx);return(255<<24)|(v[2]<<16)|(v[1]<<8)|v[0]};
+  const zona=y=>Math.min(3,Math.max(0,Math.floor(((ROWS-1)-y/T)/TARGET*4)));
+  // [luz, tom1, tom2, tom3, sombra, rachadura, neve, neve clara]
+  const PAL=[[cMix(CP.r2,CP.r3,.35),cMix(CP.r2,CP.r3,.75),cMix(CP.r3,CP.r4,.2),cMix(CP.r3,CP.r4,.4),cMix(CP.r3,CP.r4,.65),cMix(CP.r4,'#120c30',.4),CP.s3,CP.s2],
+    [CP.i3,cMix(CP.i3,CP.i4,.3),cMix(CP.i3,CP.i4,.55),CP.i4,cMix(CP.i4,'#0e2a50',.5),'#0e2a50',CP.i1,CP.i0],
+    [cMix(CP.r3,CP.r2,.3),cMix(CP.r3,CP.r4,.2),cMix(CP.r3,CP.r4,.45),cMix(CP.r3,CP.r4,.7),CP.r4,'#140e34',CP.s3,CP.s2],
+    ['#3a3278','#2a2462','#231e55','#1c1848','#151238','#0b0920','#8a90d8','#b8c0ff']].map(p=>p.map(U));
+  const OUT=U(CP.out);
+  // sementes das lajes (uma por célula, tremidas): mais largas que altas, como camadas de pedra
+  const CW=22,CH=13,gx=Math.ceil(w/CW)+2,gy=Math.ceil(h/CH)+2,sx=new Float32Array(gx*gy),sy=new Float32Array(gx*gy),tom=new Uint8Array(gx*gy),zz=new Uint8Array(gx*gy),nv=new Uint8Array(gx*gy);
+  for(let j=0;j<gy;j++)for(let i=0;i<gx;i++){const k=j*gx+i;sx[k]=(i-1)*CW+CW*(.05+R()*.9)+((j&1)?CW*.5:0);sy[k]=(j-1)*CH+CH*(.05+R()*.9);tom[k]=1+Math.floor(R()*3);zz[k]=zona(sy[k]);nv[k]=R()<.42?1:0}
+  const bl=new Int16Array(h),br=new Int16Array(h);
+  for(let y=0;y<h;y++){bl[y]=Math.round(PAR_M-14+Math.sin(y*.021)*7+Math.sin(y*.067+1)*4+Math.sin(y*.17)*1.5);br[y]=Math.round(w-PAR_M+14-Math.sin(y*.019+2)*7-Math.sin(y*.071)*4-Math.sin(y*.15+3)*1.5)}
+  for(let y=0;y<h;y++){const cj=Math.floor(y/CH)+1;
+    for(let x=bl[y];x<br[y];x++){const ci=Math.floor(x/CW)+1;let d1=1e9,d2=1e9,k1=0;
+      for(let jj=cj-1;jj<=cj+1;jj++){if(jj<0||jj>=gy)continue;for(let ii=ci-1;ii<=ci+1;ii++){if(ii<0||ii>=gx)continue;const k=jj*gx+ii,dx=x-sx[k],dy=(y-sy[k])*1.55,d=dx*dx+dy*dy;
+        if(d<d1){d2=d1;d1=d;k1=k}else if(d<d2)d2=d}}
+      const P=PAL[zz[k1]],e=Math.sqrt(d2)-Math.sqrt(d1),dx=x-sx[k1],dy=y-sy[k1];let col;
+      if(e<1.3)col=P[5];                                    // rachadura entre as lajes
+      else if(nv[k1]&&dy<-CH*.3&&e<2.6)col=e<2?P[6]:P[7];   // neve em cima de algumas lajes
+      else{const l=dx+dy*1.6;col=l<-9?P[0]:l>9?P[4]:P[tom[k1]];if(e<2.2&&l>0)col=P[4]} // luz em cima-esquerda, sombra embaixo-direita
+      buf[y*w+x]=col}
+    // contorno na beirada recortada
+    buf[y*w+bl[y]-1]=OUT;buf[y*w+br[y]]=OUT}
+  g.putImageData(img,0,0);
+  // cristais de gelo brilhando lá em cima
+  for(let k=0;k<40;k++){const y=Math.floor(R()*h*.5),z=zona(y);if(z<2)continue;const x=bl[y]+4+Math.floor(R()*(br[y]-bl[y]-8));g.fillStyle=z===3?'#b8c0ff':CP.i1;g.fillRect(x,y,1,1);if(R()<.4){g.fillRect(x-1,y,3,1);g.fillRect(x,y-1,1,3)}}
+  PAREDE=c}
 // fundo da montanha: serras e pinheiros (feito pra largura da tela; refaz se a tela mudar)
 let skyM=null;
 function fundoMontanha(){

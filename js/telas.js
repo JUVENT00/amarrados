@@ -27,7 +27,7 @@ function abreCena(s){
   if(s==='hub'){enterHub();return}
   if(s==='fish'){startFish();tocar('pesca');return}
   if(MINI[s]){MINI[s].start();tocar(musicaDaCena());return}
-  if(s==='climb'){scene='climb';semControles();
+  if(s==='climb'){paredao();scene='climb';semControles();
     $('ctl').style.display='block';$('hud').style.display='flex';$('bSw').style.display=mode==='solo'?'flex':'none';resetGame();tocar('montanha');
     setTimeout(()=>{if(scene==='climb')banner('SEGURA O AZUL PRA AGARRAR','juntos até o topo')},700)}
 }

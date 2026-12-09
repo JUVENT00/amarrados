@@ -64,7 +64,7 @@ function petBase(type){
   if(F.orelha==='gato'){gStamp(G,["..o......o...","..ooo...oBo..",".oBio...oBBo.",".oBBo...oBBo."].map(r=>r.replace(/i/g,'y')),4,4)}
   if(F.orelha==='coelho'){gStamp(G,["..oo.....oo..",".oBBo...oLBo.",".oBio...oBio.",".oBio...oBio.",".oBio...oBio.",".oBBo...oBBo.","..oBo...oBo.."],3,0)}
   // rabo
-  if(F.rabo==='gato')gStamp(G,[".LB....","LBB....","BB.....","BB.....","BD.....",".BD....","..DDB..","...DBBB"],0,13);
+  if(F.rabo==='gato')gStamp(G,[".LB....","LBB....","BB.....","BB.....","BD.....",".BD....","..DDB..","...DBBB"],1,13); // 1px pra dentro: ganha contorno dos dois lados
   if(F.rabo==='coelho')gStamp(G,[".oo.","oLLo","oBBo",".oo."],2,18);
   // contorno
   gOutline(G,'o');
@@ -101,7 +101,8 @@ function petFrameGrid(type,f){
   const B=petBase(type),G=gGrid(FW,FH),dy=-up;
   // cachecol (linhas do pescoço)
   const ny=F.neck;
-  for(let x=0;x<FW;x++){if(B[ny][x]!=='.'&&B[ny][x]!=='o'){B[ny][x]=x%3===0?'S':'s'}if(B[ny+1][x]!=='.'&&B[ny+1][x]!=='o'){B[ny+1][x]='S'}}
+  // (no gato o cachecol não pinta o rabo, que passa do lado do pescoço)
+  for(let x=type==='gato'?5:0;x<FW;x++){if(B[ny][x]!=='.'&&B[ny][x]!=='o'){B[ny][x]=x%3===0?'S':'s'}if(B[ny+1][x]!=='.'&&B[ny+1][x]!=='o'){B[ny+1][x]='S'}}
   // pontinha do cachecol voando pra trás
   const lx=B[ny].findIndex(c=>c!=='.');if(!F.rabo||type==='coelho')gStamp(B,["oSs","ss."],lx-2,ny+1);
   gStamp(G,B.slice(0,FH-2),0,dy);

@@ -47,7 +47,9 @@ function fundoPesca(){const[c,g]=mkC(W,H),hz=Math.round(H*(W>H?.4:.34));
   // lago congelado
   pRect(g,0,hz+2,W,H-hz-2,CP.i1);pDither(g,0,hz+2,W,6,CP.i0,CP.i1,.5);
   for(let i=0;i<40;i++){const y=hz+8+R()*(H-hz-20),xx=R()*W,l=6+R()*24;pRect(g,xx,y,l,1,CP.i0);if(R()<.4)pRect(g,xx+3,y+1,l*.6,1,CP.i2)}
-  for(let i=0;i<6;i++){let cx2=R()*W,cy2=hz+10+R()*(H-hz-20);for(let j=0;j<12;j++){pPix(g,cx2,cy2,CP.i3);cx2+=1;cy2+=(R()-.5)*2}}
+  for(let i=0;i<5;i++){let cx2=R()*W,cy2=hz+14+R()*(H-hz-30);const n=3+Math.floor(R()*3);
+    for(let j=0;j<n;j++){const nx=cx2+4+R()*7,ny=cy2+(R()-.5)*4;pLine(g,cx2,cy2,nx,ny,CP.i2);pLine(g,cx2,cy2+1,nx,ny+1,CP.i0);
+      if(R()<.5){const bx=cx2+(nx-cx2)/2;pLine(g,bx,cy2,bx+2+R()*3,cy2+(R()<.5?-3:3),CP.i2)}cx2=nx;cy2=ny}}
   // neve na beira de baixo
   for(let x2=0;x2<W;x2++){const b=Math.round(Math.sin(x2*.15)*1.5+Math.sin(x2*.05)*2);pRect(g,x2,H-8+b,1,10,CP.s1);pPix(g,x2,H-8+b,CP.s0);pPix(g,x2,H-7+b,CP.s2)}
   monteNeve(g,14,H-4,26,8,3);monteNeve(g,W-16,H-4,30,9,5);
@@ -60,23 +62,32 @@ function drawFish(){
   g.drawImage(PBG.c,0,0);
   for(let i=0;i<30;i++){const x=(i*47+tNow*8)%w,y=(i*83+tNow*14)%h;pPix(g,x|0,y|0,'#ffffff')}
   const land=w>h,hy=Math.round(h*(land?.7:.62)),pos=[Math.round(w*.3),Math.round(w*.7)];
-  [PS.me,PS.ot].forEach((f,k)=>{const idx=k===0?myIdx():1-myIdx(),hx=pos[k],dir=k===0?1:-1;
+  // peixes passando por baixo do gelo (sombrinhas)
+  if(!LEVE()){g.globalAlpha=.16;for(let i=0;i<4;i++){const v=6+i*3,x=Math.round(((tNow*v*(i%2?1:-1)+i*137)%(w+60)+w+60)%(w+60))-30,y=Math.round(PBG.hz+18+i*((h-PBG.hz-34)/4)+Math.sin(tNow*.8+i)*3);
+    pOval(g,x,y,5,2,'#0d2e5a');pRect(g,x+(i%2?-8:6),y-1,3,3,'#0d2e5a')}g.globalAlpha=1}
+  [PS.me,PS.ot].forEach((f,k)=>{const idx=k===0?myIdx():1-myIdx(),hx=pos[k],dir=k===0?1:-1,px2=hx-dir*24;
+    // montinho de neve onde o bicho fica em pé, com o balde dos peixes do lado
+    pOval(g,px2-dir*3,hy+6,16,4,CP.s2);pOval(g,px2-dir*3,hy+5,15,3,CP.s1);pOval(g,px2-dir*4,hy+4,12,2,CP.s0);
+    const bx=px2-dir*15,by=hy+5;pRect(g,bx-4,by-8,9,8,CP.w4);pRect(g,bx-3,by-7,7,7,CP.w2);pRect(g,bx-3,by-7,7,1,CP.w1);pRect(g,bx-3,by-4,7,1,CP.w3);pRect(g,bx-4,by-9,9,1,CP.g2);
+    const nf=Math.min(4,Math.ceil(f.score/3));for(let q=0;q<nf;q++){const fx=bx-3+q*2,c=q%2?'#5fd0f0':'#ffb347';pRect(g,fx,by-11-(q%2),2,3,c);pPix(g,fx-(q%2?0:1),by-12-(q%2),c)}
     // buraco no gelo: beirada de neve, água escura que mexe
     pOval(g,hx,hy,15,6,CP.s1);pOval(g,hx,hy,14,5,CP.s0);pOval(g,hx,hy+1,12,4,CP.i4);pOval(g,hx,hy+1,10,3,'#123a6a');
     const wv=Math.floor(tNow*3)%3;pRect(g,hx-7+wv*3,hy,4,1,CP.i3);pRect(g,hx+1-wv*2,hy+2,3,1,CP.i3);
     // bicho em pé na beirada, olhando pro buraco
-    const px2=hx-dir*24,fr=petAnimFr(f.st==='bite'?'grab':f.st==='got'?'happy':'idle',tNow,k),spr=SPRITES[idx][fr][dir>0?0:1];
+    const fr=petAnimFr(f.st==='bite'?'grab':f.st==='got'?'happy':'idle',tNow,k),spr=SPRITES[idx][fr][dir>0?0:1];
     g.globalAlpha=.28;pOval(g,px2,hy+5,7,2,'#1d1634');g.globalAlpha=1;
     g.drawImage(spr,px2-Math.floor(FW/2),hy+5-FH+1,FW,FH);
     // vara e linha
     const rx=px2+dir*5,ry=hy-6,tipx=hx-dir*6,tipy=hy-22-(f.st==='bite'?Math.round(Math.sin(tNow*30)*2):0);
     pLine(g,rx,ry,tipx,tipy,CP.w3);pPix(g,tipx,tipy,CP.red1);
     if(f.st==='wait'||f.st==='bite'){const bob=f.st==='bite'?Math.round(Math.sin(tNow*30)*2):Math.round(Math.sin(tNow*3));pLine(g,tipx,tipy,hx,hy-1+bob,'#ffffffaa');
-      pRect(g,hx-1,hy-2+bob,3,3,CP.red1);pRect(g,hx-1,hy-2+bob,3,1,'#ffffff')}
+      pRect(g,hx-1,hy-2+bob,3,3,CP.red1);pRect(g,hx-1,hy-2+bob,3,1,'#ffffff');if(f.st==='bite'){const r=3+Math.floor((tNow*12)%3);pRect(g,hx-r,hy+1,r*2+1,1,CP.i0)}}
     if(f.st==='bite'){const y=hy-38+Math.round(Math.sin(tNow*20)*2);pRect(g,hx-2,y,5,9,'#1d1634');pRect(g,hx-1,y+1,3,5,CP.y1);pRect(g,hx-1,y+7,3,2,CP.y1)}
     if(f.pop>0&&f.lastFish){const fy=Math.round(hy-10-(1-f.pop)*34),pf=peixePx(f.lastFish);g.drawImage(pf,hx-5,fy);if(f.lastFish.p>=5&&Math.floor(tNow*8)%2){pPix(g,hx-7,fy-2,'#ffffff');pPix(g,hx+6,fy,'#ffffff')}}
-    if(f.lt>0){g.globalAlpha=Math.min(1,f.lt*2);const tw=pxTextW(f.lbl.toUpperCase());pRect(g,hx-tw/2-3,hy+9,tw+6,10,'#1d1634');pxTextC(g,f.lbl,hx,hy+12,'#ffffff');g.globalAlpha=1}
-    const tag=k===0?'VOCÊ':rotDupla();pRect(g,hx-pxTextW(tag)/2-3,hy+21,pxTextW(tag)+6,9,k===0?CP.blu2:CP.pk3);pxTextC(g,tag,hx,hy+23,'#ffffff');
+    // o que pescou: sobe em cima do buraco e some
+    if(f.lt>0){g.globalAlpha=Math.min(1,f.lt*2);const tw=pxTextW(f.lbl.toUpperCase()),ly=Math.round(hy-52-(1.3-f.lt)*8);pRect(g,hx-tw/2-3,ly-2,tw+6,9,'#1d1634');pxTextC(g,f.lbl,hx,ly,f.lbl.includes('+')?'#ffd84a':'#ffffff');g.globalAlpha=1}
+    // nome embaixo do bicho
+    const tag=k===0?'VOCÊ':rotDupla(),tw2=pxTextW(tag);pRect(g,px2-tw2/2-3,hy+10,tw2+6,9,k===0?CP.blu2:CP.pk3);pRect(g,px2-tw2/2-3,hy+10,tw2+6,1,k===0?CP.blu0:CP.pk1);pxTextC(g,tag,px2,hy+12,'#ffffff');
     // placar em cima de cada um
     {const sc=String(f.score),bw=Math.max(24,pxTextW(sc)*2+10);pRect(g,hx-bw/2-1,4,bw+2,20,'#1d1634');pRect(g,hx-bw/2,5,bw,18,k===0?CP.blu2:CP.pk3);pRect(g,hx-bw/2,5,bw,1,k===0?CP.blu0:CP.pk1);pxTextC(g,sc,hx,9,'#ffffff',null,2)}
   });
