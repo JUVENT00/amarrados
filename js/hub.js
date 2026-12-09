@@ -66,7 +66,7 @@ function labelTex(txt,sub,col){const c=document.createElement('canvas');c.width=
 function initHub(){
   if(!R3)return null;
   const ck=climaAgora(),CL=CLIMAS[ck];
-  const sc=new THREE.Scene();sc.background=new THREE.Color(CL.sky);sc.fog=new THREE.Fog(CL.fogC,70,170);
+  const sc=new THREE.Scene();sc.background=new THREE.Color(CL.sky);sc.fog=new THREE.Fog(CL.fogC,90,200);
   const cam=new THREE.PerspectiveCamera(45,W/H,.5,300);
   sc.add(new THREE.HemisphereLight(CL.night?0x8090ff:0xdff0ff,CL.night?0x302050:0x9a8ab0,CL.hemi));
   const sun=new THREE.DirectionalLight(CL.sunC,CL.sun);sun.castShadow=vis===0;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0015;sun.shadow.normalBias=.05;
@@ -88,7 +88,7 @@ function initHub(){
   const doorM=new THREE.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:.55,depthWrite:false});
   const doors=STATIONS.filter(s=>s.ok).map(s=>{const m=new THREE.Mesh(new THREE.RingGeometry(.9,1.25,32),doorM);m.rotation.x=-Math.PI/2;m.position.set(s.x,ilhaAltura(s.x,s.z)+.06,s.z);sc.add(m);return m});
   // bichos
-  const peng=[0,1].map(i=>{const k=makePenguin(new THREE.Color(COS_DEF[i].body).getHex(),new THREE.Color(COS_DEF[i].scarf).getHex());k.g.scale.setScalar(1.6);sc.add(k.g);return k});
+  const peng=[0,1].map(i=>{const k=makePenguin(new THREE.Color(COS_DEF[i].body).getHex(),new THREE.Color(COS_DEF[i].scarf).getHex());k.g.scale.setScalar(1.8);sc.add(k.g);return k});
   const ring=new THREE.Mesh(new THREE.RingGeometry(.55,.75,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7,depthWrite:false}));ring.rotation.x=-Math.PI/2;sc.add(ring);
   const NS=220,np=new Float32Array(NS*3);for(let i=0;i<NS;i++){np[i*3]=(Math.random()-.5)*40;np[i*3+1]=Math.random()*20;np[i*3+2]=(Math.random()-.5)*40}
   const ng=new THREE.BufferGeometry();ng.setAttribute('position',new THREE.BufferAttribute(np,3));const snow=new THREE.Points(ng,new THREE.PointsMaterial({color:0xffffff,size:.14}));snow.visible=!!CL.snow;sc.add(snow);
@@ -145,7 +145,7 @@ function renderHub(dt){
   S.cx+=(p.x-S.cx)*Math.min(1,dt*6);S.cz+=(p.z-S.cz)*Math.min(1,dt*6);
   HP.forEach(q=>{const g=ilhaAltura(q.x,q.z);q.gy=q.gy===undefined?g:q.gy+(g-q.gy)*Math.min(1,dt*10)});
   S.cy=(S.cy===undefined?p.gy:S.cy+(p.gy-S.cy)*Math.min(1,dt*4));
-  const land=W>H,oy=land?12:18,oz=land?15:22;let up=0;
+  const land=W>H,oy=land?16:24,oz=land?20:29;let up=0;
   for(up=0;up<1;up+=.1){const y=S.cy+oy+up*8,z=S.cz+oz*(1-up*.75);if(camLivre(S.cx,S.cy+1,S.cz,S.cx,y,z))break}
   S.up=(S.up===undefined?up:S.up+(up-S.up)*Math.min(1,dt*3));
   S.cam.position.set(S.cx,S.cy+oy+S.up*8,S.cz+oz*(1-S.up*.75));S.cam.lookAt(S.cx,S.cy+1.2,S.cz-(land?1.5:3)*(1-S.up));
