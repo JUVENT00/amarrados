@@ -1,5 +1,5 @@
 // Guarda o jogo no celular pra abrir rápido e virar app instalável.
-const CACHE='pengu-v8';
+const CACHE='pengu-v9';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 // Rede primeiro (pega sempre a versão nova); sem internet, usa a cópia guardada.

@@ -67,7 +67,7 @@ footer{margin-top:50px;text-align:center;color:var(--mu);font-size:13px}
   <div class="card"><h3>ELE NÃO PROGRAMA</h3><p>Ele tem as ideias e você escreve todo o código. Quando terminar, explique <b>o que mudou no jogo</b> (o que ele vai ver e sentir jogando), nunca o código. Português do Brasil, direto e curto. Zoeira é bem-vinda.</p></div>
   <div class="card"><h3>VÁ ALÉM DA IDEIA</h3><p>Ele pede explicitamente: se existe um jeito melhor do que ele pediu, fale logo e faça o melhor ("olha, Juvent, tem uma coisa melhor"). Não fique preso só no que ele trouxe, mas também não mude o que ele já aprovou.</p></div>
   <div class="card"><h3>MENSAGENS COM ERRO</h3><p>Ele escreve rápido ou por voz, então vem erro de digitação ("perdeu a exencia", "Pengu E outra coisa"). Interprete pelo contexto e siga. Pergunte só quando errar sairia caro.</p></div>
-  <div class="card"><h3>PRA QUEM É O JOGO</h3><p>Jogo privado pra ele jogar com uma amiga, cada um no seu celular. <b>O celular dela é fraco</b>: leveza vem antes de tudo. Os dois jogam quase sempre com o celular deitado.</p></div>
+  <div class="card"><h3>JOGO AUTORAL, PRA QUALQUER UM</h3><p>O PENGU é criação do Juvent e ele manda pra outras pessoas jogarem (online de 2 em 2, cada um no seu celular). Os textos do jogo valem pra qualquer jogador: nada de "espera ela entrar", nome de pessoa ou nome de jogo dos outros. Muita gente joga em <b>celular fraco</b>, então leveza vem antes de tudo. Quase sempre se joga com o celular deitado.</p></div>
 </div>
 <div class="card warn">
   <h3>O QUE ELE NÃO QUER (JÁ FALOU COM TODAS AS LETRAS)</h3>
@@ -76,14 +76,15 @@ footer{margin-top:50px;text-align:center;color:var(--mu);font-size:13px}
     <li><b>Nada de emoji</b> no jogo. Ícones são pixel art (<code>js/icones.js</code>).</li>
     <li><b>Odeia "forma geométrica"</b>: círculo liso, retângulo chapado, cara de template. Tudo tem que ser pixel art caprichada, com contorno, luz, sombra e neve em cima.</li>
     <li><b>Não trocar o estilo dos bichos.</b> Os 4 bichos em pixel 22x26 são o estilo que ele ama. Uma versão HD (44x52) foi feita e ele disse que "perdeu a essência". Voltamos pro antigo.</li>
-    <li><b>Nada de 3D de verdade.</b> O jogo teve uma fase 3D (Three.js, ilha 3D, modelos do Meshy e do Triverse) e foi tudo tirado: pesava, travava e ficava borrado. Hoje "parece 3D" só com truque 2D (kart em modo 7 e FPS com raycasting).</li>
+    <li><b>Nada de 3D de verdade.</b> O jogo teve uma fase 3D (Three.js, ilha 3D, modelos 3D prontos) e foi tudo tirado: pesava, travava e ficava borrado. Hoje "parece 3D" só com truque 2D (kart em modo 7 e FPS com raycasting).</li>
   </ul>
 </div>
 <div class="card ok">
   <h3>O QUE ELE CURTE</h3>
   <ul>
     <li>Pixel art bem feita, com animaçãozinha em tudo (bicho piscando, comemorando, poeirinha, transições).</li>
-    <li>Jogos que "parecem 3D mas não são" (ele adorou o kart estilo Mario Kart do Super Nintendo).</li>
+    <li>Jogos que "parecem 3D mas não são" (ele adorou o kart com chão em perspectiva).</li>
+    <li>O jogo é <b>autoral</b>: ao descrever o jogo (nos textos, no README, nos commits), não compare com jogos dos outros.</li>
     <li>Coisas fofas e com a cara dos bichos: ursinho, bola de neve, peixe, corda.</li>
     <li>Resposta final curta: o que mudou, como usar, e uma ideia do próximo passo.</li>
   </ul>
@@ -95,18 +96,18 @@ footer{margin-top:50px;text-align:center;color:var(--mu);font-size:13px}
 <p>Tela inicial (a vila passa atrás e os dois bichos andam amarrados pela corda) → <b>JOGAR</b>, <b>OPÇÕES</b> ou <b>TROCAR BICHO</b>. JOGAR → <b>SOZINHO</b> (tu e um bicho do computador) ou <b>MULTIPLAYER</b> (SALA DO JOGO sem código: quem chega primeiro abre e é o azul; ou sala com código de 4 letras). Depois de conectar, os dois vão pra vila.</p>
 <p><b>OPÇÕES:</b> volume geral, música e efeitos (barrinhas), música da vila (10 faixas), gráfico ALTO/LEVE (LEVE = 30 quadros por segundo e menos efeito), clima da vila (automático pela hora, dia, tarde, noite) e vibrar.</p>
 <h3>A VILA (HUB)</h3>
-<p>Vila de neve vista de lado, 1920 px de largura, com fundo em camadas (céu, serras, morros com pinheiros, vila, neve da frente). Joystick anda pros lados e pra frente/trás numa faixa de chão, botão PULAR. Chegou na porta de uma casinha, aparece ENTRAR. À noite tem aurora, estrelas, janelas acesas e brilho nos postes. Botões no canto: SAIR, LOJINHA, OPÇÕES.</p>
+<p>Vila de neve vista de lado, 1920 px de largura, com fundo em camadas (céu, serras, morros com pinheiros, vila, neve da frente). Joystick anda pros lados e pra frente/trás numa faixa de chão, botão PULAR. Segurando o joystick firme pra um lado, o bicho corre. Chegou na porta de uma casinha, aparece ENTRAR. À noite tem aurora, estrelas, janelas acesas e brilho nos postes. Botões no canto: <b>JOGOS</b> (cartinhas de todos os jogos; toca numa e o bicho vai de trenó até lá e entra), SAIR, LOJINHA, OPÇÕES. Quando um jogo acaba, os bichos voltam na porta daquele jogo.</p>
 <table>
   <tr><th>Lugar</th><th>O que é</th></tr>
-  <tr><td>AMARRADOS</td><td>O jogo original: os dois bichos presos por uma corda sobem uma montanha (estilo Bread &amp; Fred). Andar, pular, SEGURAR (vira âncora pra aguentar o outro), checkpoints, peixinhos, molas, gelo. Sozinho controla os dois e troca no botão amarelo.</td></tr>
+  <tr><td>AMARRADOS</td><td>O jogo original: os dois bichos presos por uma corda sobem uma montanha juntos. Andar, pular, SEGURAR (vira âncora pra aguentar o outro), checkpoints, peixinhos, molas, gelo. Sozinho controla os dois e troca no botão amarelo.</td></tr>
   <tr><td>LOJINHA</td><td>Tudo grátis: cachecol, chapéu, acessório, cor da corda, efeito/rastro. Prévia animada. Sincroniza com a dupla.</td></tr>
   <tr><td>PESCA NO GELO</td><td>60 s, quem pesca mais. Sozinho contra o computador ou online.</td></tr>
   <tr><td>GUERRA DE NEVE</td><td>Segura BOLA pra encher a força e solta (a bola faz curva). ABAIXA atrás do muro protege. 3 bolas que recarregam.</td></tr>
   <tr><td>CORRIDA NO GELO</td><td>Duas pistas. Toca IMPULSO no verde do medidor (PERFEITO), PULA montes e rachaduras, flechas azuis dão turbo. Pista igual pros dois.</td></tr>
   <tr><td>PISTA DE DANÇA</td><td>Jogo de ritmo: setas saem da melodia da música, PERFEITO/BOM/ERROU, combo. 3 voltas da música (~50 s).</td></tr>
   <tr><td>CORRIDA DE CARRO</td><td>Estrada de 3 faixas, SOBE/DESCE troca de faixa, TURBO gasta o tanque (peixe enche). Cone, barril e caminhão batem, poça de gelo escorrega.</td></tr>
-  <tr><td>KART</td><td>Estilo Mario Kart do SNES: chão em perspectiva (modo 7), derrapagem que dá turbo (faísca azul → laranja), placas de turbo, peixes, 3 voltas, semáforo, mini mapa. Sozinho contra os 3 outros bichos; online só os dois.</td></tr>
-  <tr><td>GUERRA DE URSINHO</td><td>Primeira pessoa estilo Wolfenstein (raycasting). Aparecem só as mãozinhas do teu bicho segurando o ursinho. TROCA alterna ursinho (reto e longe) e bola de neve (curva, recarrega rápido). Joystick anda, arrastar na direita gira a câmera, mira com ajudinha. 90 s. Sozinho contra 3, online 1 contra 1.</td></tr>
+  <tr><td>KART</td><td>Câmera atrás do kart e chão em perspectiva (técnica "modo 7"), derrapagem que dá turbo (faísca azul → laranja), placas de turbo, peixes, 3 voltas, semáforo, mini mapa. Sozinho contra os 3 outros bichos; online só os dois.</td></tr>
+  <tr><td>GUERRA DE URSINHO</td><td>Primeira pessoa com raycasting (parece 3D, é 2D). Aparecem só as mãozinhas do teu bicho segurando o ursinho. TROCA alterna ursinho (reto e longe) e bola de neve (curva, recarrega rápido). Joystick anda, arrastar na direita gira a câmera, mira com ajudinha. 90 s. Sozinho contra 3, online 1 contra 1.</td></tr>
 </table>
 <h3>OS BICHOS</h3>
 <p>Pinguim (azul, topete), pinguina (rosa, laço), gato (laranja, listrado) e coelho. Pixel 22x26, 11 quadros (parado, 4 de andar, pulando, segurando, caindo, piscando, 2 de comemorar). Também existem de frente e de costas (FPS) e de costas/lado no kart. Chapéus e acessórios têm encaixe próprio em cada bicho.</p>
@@ -115,7 +116,7 @@ footer{margin-top:50px;text-align:center;color:var(--mu);font-size:13px}
 
 <h2 id="historia"><b>03</b>HISTÓRIA (O QUE JÁ FOI FEITO, EM ORDEM)</h2>
 <ol>
-  <li><b>08/12/2026, começo:</b> jogo co-op estilo Bread &amp; Fred com dois pinguins presos por uma corda subindo uma montanha. Botões próprios, sem emoji, arquivos separados, publicado no GitHub Pages. Online com PeerJS (sala com código e depois SALA DO JOGO sem código). Virou app instalável (manifest, ícone dos dois pinguins, service worker).</li>
+  <li><b>08/12/2026, começo:</b> jogo co-op com dois pinguins presos por uma corda subindo uma montanha. Botões próprios, sem emoji, arquivos separados, publicado no GitHub Pages. Online com PeerJS (sala com código e depois SALA DO JOGO sem código). Virou app instalável (manifest, ícone dos dois pinguins, service worker).</li>
   <li><b>Fase 3D (08 e 09/12):</b> mundo 3D com minigames, lojinha grátis e pesca no gelo; ilha flutuante; texturas; modelos 3D. Ele reclamou de borrado, cor estranha e "forma geométrica". <b>Tudo foi tirado.</b></li>
   <li><b>Virada pro pixel art:</b> vila de neve vista de lado, 4 bichos em pixel e fim do 3D. Ele adorou ("o erro leva à perfeição").</li>
   <li><b>Interface nova:</b> tela inicial, OPÇÕES com volume e música, músicas chiptune, transição de losangos de pixel, botões com som e vibração.</li>
@@ -123,7 +124,7 @@ footer{margin-top:50px;text-align:center;color:var(--mu);font-size:13px}
   <li><b>Bichos HD testados e rejeitados</b> → voltaram pro pixel de antes; itens da lojinha encaixados em cada bicho.</li>
   <li><b>KART</b> com modo 7 e estação nova na vila.</li>
   <li><b>GUERRA DE URSINHO</b> em primeira pessoa e bichos de frente e de costas.</li>
-  <li><b>09/12/2026:</b> o jogo passa a se chamar <b>PENGU</b>, e começa a melhoria da vila descrita em <a href="#agora">AGORA</a>.</li>
+  <li><b>09/12/2026:</b> o jogo passa a se chamar <b>PENGU</b> e vira jogo pra várias pessoas (textos sem "ela", nada de nome de jogo dos outros). A vila ganha o botão JOGOS com viagem de trenó, corrida segurando o joystick e volta na porta do jogo (ver <a href="#agora">AGORA</a>).</li>
 </ol>
 
 <h2 id="codigo"><b>04</b>COMO O CÓDIGO É ORGANIZADO</h2>
@@ -145,11 +146,12 @@ footer{margin-top:50px;text-align:center;color:var(--mu);font-size:13px}
 <h2 id="regras"><b>05</b>REGRAS DE OURO</h2>
 <div class="card warn">
 <ul>
-  <li><b>Não renomear o repositório</b> nem mudar a pasta do GitHub Pages: o link mudaria e o app instalado no celular dela pararia de abrir.</li>
-  <li><b>Não trocar as chaves salvas</b> no celular (<code>amarrados-opc</code>, <code>amarrados-cos</code>, <code>amarrados-clima2</code>) nem o prefixo das salas online (<code>PFX='amarrados-jv-'</code>). Mudar apaga as escolhas deles e quebra o online. O nome PENGU é só o que aparece pra quem joga.</li>
+  <li><b>Não renomear o repositório</b> nem mudar a pasta do GitHub Pages: o link mudaria e o app de quem já instalou pararia de abrir.</li>
+  <li><b>Não trocar as chaves salvas</b> no celular (<code>amarrados-opc</code>, <code>amarrados-cos</code>, <code>amarrados-clima2</code>, <code>amarrados-rec</code>) nem o prefixo das salas online (<code>PFX='amarrados-jv-'</code>). Mudar apaga as escolhas salvas de quem já joga e quebra o online. O nome PENGU é só o que aparece pra quem joga.</li>
   <li><b>Sem biblioteca nova.</b> Só canvas 2D e PeerJS. Nada de CDN novo (o jogo funciona sem internet depois de instalado).</li>
   <li><b>Pixel art sempre:</b> paleta <code>CP</code> (cenário) e <code>PET_PAL</code> (bichos), contorno da própria cor, luz de cima-esquerda, sombra, neve nas partes de cima, degradê pontilhado (<code>pDither</code>, <code>pGradV</code>). Botões são blocos de pixel (<code>.px</code> + <code>.pBlue</code>/<code>.pPink</code>/<code>.pYel</code>/<code>.pDark</code>).</li>
   <li><b>Botão nenhum cobre o jogo:</b> nos minigames o chão fica a 62% da altura (<code>AGY=112</code>) pra sobrar lugar pros botões. Teste sempre deitado e em pé.</li>
+  <li><b>Textos do jogo valem pra qualquer jogador:</b> nada de "ela", nome de pessoa ou comparação com jogo dos outros. O jogo é autoral.</li>
   <li><b>A cada publicação:</b> sobe o número do cache em <code>sw.js</code>, atualiza o <code>CLAUDE.md</code> e este arquivo (seção AGORA).</li>
 </ul>
 </div>
@@ -196,13 +198,13 @@ window.ENV.slice(-3)                   // o que este celular mandou</code></pre>
 <h3>OUTRAS COISAS QUE AJUDAM</h3>
 <ul>
   <li>Teste também com <code>OPC.graf='leve'</code> (o modo do celular fraco).</li>
-  <li>Mede o tempo do quadro: kart ~1,5 ms e FPS ~1,1 ms no computador. Se passar muito disso, o celular dela vai sofrer.</li>
+  <li>Mede o tempo do quadro: kart ~1,5 ms e FPS ~1,1 ms no computador. Se passar muito disso, celular fraco vai sofrer.</li>
   <li>Os quatro bichos: troque o último argumento do <code>flow.py</code> (<code>pinguim</code>, <code>pinguina</code>, <code>gato</code>, <code>coelho</code>). Item novo da lojinha tem que ser testado nos quatro.</li>
 </ul>
 
 <h2 id="publicar"><b>07</b>COMO PUBLICAR</h2>
 <ol>
-  <li>Sobe o número do cache em <code>sw.js</code> (ex.: <code>pengu-v8</code> → <code>pengu-v9</code>). O service worker pega da rede primeiro, mas o número novo garante que a cópia velha seja apagada.</li>
+  <li>Sobe o número do cache em <code>sw.js</code> (ex.: <code>pengu-v9</code> → <code>pengu-v10</code>). O service worker pega da rede primeiro, mas o número novo garante que a cópia velha seja apagada.</li>
   <li>Atualiza o <code>CLAUDE.md</code> e a seção <a href="#agora">AGORA</a> deste arquivo.</li>
   <li>Commit na <code>main</code> com mensagem em português descrevendo o que mudou pro jogador, e push. O GitHub Pages atualiza em mais ou menos 1 minuto.</li>
   <li>Confere abrindo <code>https://juvent00.github.io/amarrados/sw.js</code> e vendo o número novo.</li>
@@ -220,7 +222,13 @@ window.ENV.slice(-3)                   // o que este celular mandou</code></pre>
     <li><b>Voltar pra porta do jogo:</b> quando um jogo acaba e volta pra vila, os bichos aparecem na frente da casinha daquele jogo, não mais na praça.</li>
     <li><b>Correr:</b> segurando o joystick firme pra um lado por meio segundo, o bicho acelera e corre (mais que o dobro da velocidade), com poeirinha.</li>
   </ul>
-  <p id="status"><span class="tag t-p">STATUS</span> Em andamento. Se esta linha ainda estiver assim, o trabalho não foi publicado: confira o último commit e a vila no jogo, e termine a partir do plano acima.</p>
+  <p id="status"><span class="tag t-g">FEITO</span> Publicado em 09/12/2026. Junto veio um contador de vitórias em cada cartinha (salvo no celular).</p>
+</div>
+
+<div class="card warn">
+  <span class="tag t-r">PRÓXIMO PASSO SUGERIDO</span>
+  <p><b>SALA DO JOGO com muita gente.</b> O Juvent vai mandar o jogo pra várias pessoas. A SALA DO JOGO (sem código) usa um id fixo (<code>PFX+'publica-1'</code> em <code>js/online.js</code>): só um par por vez consegue usar, um terceiro fica esperando até dar erro, e gente que não se conhece cai junto.</p>
+  <p>Ideia: vagas <code>publica-1</code>, <code>publica-2</code>... Quem chega tenta abrir a vaga 1; se já existe, entra nela; se o dono já está jogando com alguém, ele responde <code>{t:'cheia'}</code> antes de fechar e quem chegou tenta a próxima vaga. Ou mudar o botão pra "SALA RÁPIDA (com quem estiver esperando)" e indicar as salas com código pra jogar com amigo. Ainda não foi falado com ele: pergunte qual prefere. Precisa testar com dois celulares de verdade.</p>
 </div>
 
 <h2 id="ideias"><b>09</b>IDEIAS PRA DEPOIS (JÁ CONVERSADAS COM ELE)</h2>

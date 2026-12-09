@@ -1,4 +1,4 @@
-// ===== GUERRA DE URSINHO (primeira pessoa, estilo Wolfenstein: parece 3D, mas é 2D) =====
+// ===== GUERRA DE URSINHO (primeira pessoa com raios: parece 3D, mas é 2D) =====
 // Cada coluna da tela lança um "raio" no mapa (grade 24x24) e desenha a parede na altura certa; o chão é esticado
 // linha por linha (igual o kart). Bichos, ursinhos e enfeites são figurinhas que respeitam a parede da frente.
 // Tu vê só as mãozinhas do teu bicho segurando o ursinho. Joystick anda, arrastar na direita mira, ATIRA taca.

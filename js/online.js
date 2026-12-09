@@ -12,7 +12,7 @@ function hostRoom(){
   if(!window.Peer){$('lSt').textContent='O jogo não carregou a parte do online. Fecha e abre de novo';return}
   const code=code4();$('lCode').textContent='····';$('lSt').textContent='Criando sala';$('lSt').classList.add('dots');
   peer=new Peer(PFX+code,PCFG);
-  peer.on('open',()=>{$('lCode').textContent=code;$('lSt').textContent='Manda o código pra ela e espera ela entrar'});
+  peer.on('open',()=>{$('lCode').textContent=code;$('lSt').textContent='Manda o código pra quem vai jogar contigo e espera entrar'});
   peer.on('error',e=>{if(e.type==='unavailable-id'){try{peer.destroy()}catch(_){}hostRoom()}else{$('lSt').classList.remove('dots');$('lSt').textContent=errTxt(e)}});
   peer.on('connection',hostConn);
 }
@@ -25,7 +25,7 @@ function publicRoom(){
   if(!window.Peer){$('lSt').textContent='O jogo não carregou a parte do online. Fecha e abre de novo';return}
   cleanNet();$('lCode').textContent='SALA';$('lCopy').style.display='none';$('lSt').classList.add('dots');$('lSt').textContent='Entrando na sala do jogo';
   peer=new Peer(PUB,PCFG);
-  peer.on('open',()=>{$('lSt').textContent='Sala aberta! Agora ela toca em SALA DO JOGO'});
+  peer.on('open',()=>{$('lSt').textContent='Sala aberta! Agora o outro jogador toca em SALA DO JOGO'});
   peer.on('connection',hostConn);
   peer.on('error',e=>{if(e.type==='unavailable-id'){try{peer.destroy()}catch(_){}peer=null;$('lSt').textContent='Achei a sala! Entrando';joinId(PUB,'lSt')}else{$('lSt').classList.remove('dots');$('lSt').textContent=errTxt(e)}});
 }

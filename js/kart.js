@@ -1,4 +1,4 @@
-// ===== KART (corrida com a câmera atrás do kart, chão em perspectiva estilo "modo 7" do Super Nintendo) =====
+// ===== KART (corrida com a câmera atrás do kart, chão em perspectiva: cada linha da tela estica a pista vista de cima) =====
 // O chão é uma imagem da pista vista de cima; a cada quadro cada linha da tela é "esticada" conforme a distância (fica parecendo 3D).
 // Árvores, peixes e karts são figurinhas que crescem quando chegam perto. 3 voltas. Sozinho: tu + 3 bichos do computador.
 // Online: tu e a dupla (sem computador). Derrapagem: segura DERRAPA virando → faísca azul, depois laranja → solta = turbo.

@@ -3,7 +3,7 @@
 const show=id=>$(id).classList.add('show'),hide=id=>$(id).classList.remove('show');
 let scene='menu';
 const MINI={}; // minigames novos se registram aqui: MINI.snow={start,tick}
-const ALLSCR=['sMenu','sModo','sMulti','sOpc','sLobby','sJoin','sMsg','sLoja','sFimP'];
+const ALLSCR=['sMenu','sModo','sMulti','sOpc','sLobby','sJoin','sMsg','sLoja','sFimP','sJogos'];
 // troca de uma tela de menu pra outra (sem a transição grandona)
 function vaiPara(de,para){hide(de);show(para)}
 // esconde os controles de todas as cenas
@@ -26,7 +26,7 @@ function toHub(){if(mode==='solo'||online())goScene('hub');else toMenu()}
 function toMenu(){trocaTela(()=>{scene='menu';$('lCopy').style.display='';semControles();ALLSCR.forEach(hide);
   if(mode==='host')send({t:'bye'});cleanNet();mode='none';resetGame();applyCosAll();show('sMenu');tocar('menu')})}
 function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-function showWin(s){const g=FISH.filter(f=>f.got).length;PL.forEach(p=>p.feliz=99);showMsg('VOCÊS CHEGARAM<br>NO TOPO!','Tempo: '+fmt(s)+'<br>Peixes: '+g+'/'+FISH.length,mode!=='guest')}
+function showWin(s){ganhou('climb');const g=FISH.filter(f=>f.got).length;PL.forEach(p=>p.feliz=99);showMsg('VOCÊS CHEGARAM<br>NO TOPO!','Tempo: '+fmt(s)+'<br>Peixes: '+g+'/'+FISH.length,mode!=='guest')}
 function showMsg(t,s,again){$('mT').innerHTML=t;$('mS').innerHTML=s+(mode==='guest'&&!again&&won?'<br><br>Esperando o azul reiniciar':'');$('mA').style.display=again?'block':'none';show('sMsg')}
 function deitar(){try{const d=document.documentElement;if(document.fullscreenElement)return;const p=d.requestFullscreen?d.requestFullscreen():null;if(p)p.then(()=>{if(screen.orientation&&screen.orientation.lock)return screen.orientation.lock('landscape')}).catch(()=>{})}catch(e){}}
 // tela inicial
@@ -49,4 +49,4 @@ $('jCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});
 $('mA').onclick=()=>{resetGame();hide('sMsg');if(mode==='host')send({t:'reset'})};
 // fim de minigame (placar): mesma tela pra todos os minigames
 const FIMP={cena:null};
-function fimMini(cena,titulo,texto,venceu){FIMP.cena=cena;$('fpT').textContent=titulo;$('fpS').innerHTML=texto;$('fpA').style.display=mode==='guest'?'none':'block';show('sFimP');if(venceu)SFX.win();else SFX.volta()}
+function fimMini(cena,titulo,texto,venceu){FIMP.cena=cena;if(venceu)ganhou(cena);$('fpT').textContent=titulo;$('fpS').innerHTML=texto;$('fpA').style.display=mode==='guest'?'none':'block';show('sFimP');if(venceu)SFX.win();else SFX.volta()}

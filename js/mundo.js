@@ -224,46 +224,85 @@ function glowSpr(r,c){const k=r+c;if(MW.glow[k])return MW.glow[k];const s=Math.c
   return MW.glow[k]=cv2}
 
 // ---------- entrar / andar ----------
-function enterHub(){
+// mv de cada bicho: 0 parado, 1 andando, 2 correndo, 3 no trenó (vai igual pela rede, a dupla vê)
+const RIDE={on:false},RUN={t:0,d:0};
+function enterHub(){const de=scene; // de onde veio: volta na porta daquele jogo (do menu, na praça)
   scene='hub';ALLSCR.forEach(hide);semControles();$('hctl').style.display='block';tocar(OPC.faixa);
   if(!MW||MW.ck!==climaAgora()||MW.W!==W||MW.H!==H)buildMundo();
-  const LT=laneTop();HP[0].x=SPAWN-16;HP[1].x=SPAWN+16;HP.forEach((p,i)=>{p.y=LT+20+i*4;p.z=0;p.vz=0;p.face=i?-1:1;p.has=false});
-  MW.cam=Math.max(0,Math.min(WW-W,SPAWN-W/2));
+  const st=STATIONS.find(s=>s.id===de),bx=st?st.x:SPAWN;RIDE.on=false;RUN.t=0;
+  const LT=laneTop();HP[0].x=bx-16;HP[1].x=bx+16;HP.forEach((p,i)=>{p.y=LT+20+i*4;p.z=0;p.vz=0;p.face=i?-1:1;p.has=false;p.mv=0;p.treno=0});
+  MW.cam=Math.max(0,Math.min(WW-W,bx-W/2));
   $('hSt').textContent=mode==='solo'?'MUNDO · SOZINHO':'MUNDO · DUPLA CONECTADA';
 }
 function hubTick(dt){
   if(!MW||MW.W!==W||MW.H!==H||MW.ck!==climaAgora())buildMundo();
   tNow+=dt;const LT=laneTop(),y0=LT+8,y1=LT+41;
   const me=myIdx(),p=HP[me],o=HP[1-me];
-  let jx=joy.x,jy=joy.y;const k=keys;if(k.ArrowLeft||k.KeyA)jx=-1;if(k.ArrowRight||k.KeyD)jx=1;if(k.ArrowUp||k.KeyW)jy=-1;if(k.ArrowDown||k.KeyS)jy=1;
-  const m=Math.hypot(jx,jy);if(m>1){jx/=m;jy/=m}
-  p.x=Math.max(12,Math.min(WW-12,p.x+jx*78*dt));p.y=Math.max(y0,Math.min(y1,p.y+jy*46*dt));p.mv=m>.15?1:0;if(Math.abs(jx)>.15)p.face=jx>0?1:-1;
-  if(hjc!==p.ljc){p.ljc=hjc;if(p.z<=0){p.vz=150;SFX.jump();for(let i=0;i<5;i++)HPART.push({x:p.x+(Math.random()-.5)*8,y:p.y,vx:(Math.random()-.5)*30,vy:-15-Math.random()*15,l:.4})}}
+  if(RIDE.on)trenoTick(dt,p,o,LT);
+  else{
+    let jx=joy.x,jy=joy.y;const k=keys;if(k.ArrowLeft||k.KeyA)jx=-1;if(k.ArrowRight||k.KeyD)jx=1;if(k.ArrowUp||k.KeyW)jy=-1;if(k.ArrowDown||k.KeyS)jy=1;
+    const m=Math.hypot(jx,jy);if(m>1){jx/=m;jy/=m}
+    // segurando firme pra um lado: depois de meio segundo o bicho corre
+    const dd=Math.abs(jx)>.6?Math.sign(jx):0;if(dd&&dd===RUN.d)RUN.t+=dt;else{RUN.t=0;RUN.d=dd}
+    const kr=Math.max(0,Math.min(1,(RUN.t-.45)/.35)),vx=78+kr*100;
+    p.x=Math.max(12,Math.min(WW-12,p.x+jx*vx*dt));p.y=Math.max(y0,Math.min(y1,p.y+jy*46*dt));p.mv=m>.15?(kr>.5?2:1):0;if(Math.abs(jx)>.15)p.face=jx>0?1:-1;
+    if(hjc!==p.ljc){p.ljc=hjc;if(p.z<=0){p.vz=150;SFX.jump();for(let i=0;i<5;i++)HPART.push({x:p.x+(Math.random()-.5)*8,y:p.y,vx:(Math.random()-.5)*30,vy:-15-Math.random()*15,l:.4})}}
+  }
   p.vz-=520*dt;p.z=Math.max(0,p.z+p.vz*dt);if(p.z===0){if(p.vz<-60)p.sq=.25;p.vz=Math.max(0,p.vz)}
-  if(p.mv&&p.z===0&&Math.random()<dt*8)HPART.push({x:p.x-p.face*4,y:p.y,vx:-p.face*8,vy:-10,l:.35});
-  hubNear=null;STATIONS.forEach(s=>{if(Math.abs(p.x-s.x)<18)hubNear=s});
-  // a dupla: online vem pela rede; sozinho, segue tu
-  if(mode==='solo'){const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy);if(d>26){const kk=Math.min(1,dt*3.2);o.x+=dx*kk*(1-26/d);o.y+=dy*kk*(1-26/d);o.mv=1;o.face=dx>0?1:-1}else o.mv=0;
+  if(p.z===0&&p.mv===1&&Math.random()<dt*8)HPART.push({x:p.x-p.face*4,y:p.y,vx:-p.face*8,vy:-10,l:.35});
+  if(p.z===0&&p.mv===2){if(Math.random()<dt*20)HPART.push({x:p.x-p.face*5,y:p.y,vx:-p.face*(14+Math.random()*16),vy:-12-Math.random()*12,l:.4});
+    if(!LEVE()&&Math.random()<dt*9)HPART.push({x:p.x-p.face*(8+Math.random()*8),y:p.y-5-Math.random()*12,vx:-p.face*36,vy:0,l:.16,ln:1})}
+  hubNear=null;if(!RIDE.on)STATIONS.forEach(s=>{if(Math.abs(p.x-s.x)<18)hubNear=s});
+  // a dupla: online vem pela rede; sozinho, segue tu (ou vem no trenó amarrado atrás)
+  if(mode==='solo'){if(!o.treno){const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy),vm=p.mv===2?7:3.2;if(d>26){const kk=Math.min(1,dt*vm);o.x+=dx*kk*(1-26/d);o.y+=dy*kk*(1-26/d);o.mv=p.mv===2&&d>40?2:1;o.face=dx>0?1:-1}else o.mv=0}
     o.z=Math.max(0,o.z+(o.vz-=520*dt)*dt);if(o.z===0)o.vz=0;if(p.vz>100&&o.z===0&&Math.random()<.5)o.vz=140}
   else if(o.has){const kk=Math.min(1,dt*12);o.x+=(o.tx-o.x)*kk;o.y+=(o.ty-o.y)*kk;o.z+=(o.tz-o.z)*kk}
   if(mode!=='solo'&&fn%3===0)send({t:'h',p:[Math.round(p.x),Math.round(p.y),p.face,Math.round(p.z),p.mv]});
-  HP.forEach(q=>{q.t+=dt;q.sq=Math.max(0,(q.sq||0)-dt)});
+  HP.forEach(q=>{q.t+=dt*(q.mv===2?1.8:1);q.sq=Math.max(0,(q.sq||0)-dt)});
   const b=$('hEnter');if(hubNear){b.style.display='flex';b.className='act px '+(hubNear.ok?'pYel':'pDark');b.querySelector('b').textContent=hubNear.ok?'ENTRAR':'EM BREVE';b.querySelector('small').textContent=hubNear.nome}else b.style.display='none';
-  MW.cam+=(Math.max(0,Math.min(WW-W,p.x-W/2))-MW.cam)*Math.min(1,dt*5);
+  const alvo=Math.max(0,Math.min(WW-W,p.x-W/2+(RIDE.on?p.face*W*.12:0)));MW.cam+=(alvo-MW.cam)*Math.min(1,dt*(RIDE.on?11:5));
   renderMundo(dt);
 }
+
+// ---------- viagem de trenó (botão JOGOS): desliza pela vila até a casinha e entra ----------
+function viajar(id){const s=STATIONS.find(s=>s.id===id);if(!s||scene!=='hub'||RIDE.on)return;
+  const me=myIdx(),p=HP[me],o=HP[1-me],d=Math.abs(s.x-p.x);
+  if(d<20){openStation(id);return}
+  Object.assign(RIDE,{on:true,id,de:p.x,para:s.x,t:-.32,dur:Math.max(.8,Math.min(1.9,.6+d/1100)),y:laneTop()+25,fim:0,chegou:0,foi:0,entrou:0});
+  p.mv=3;p.face=s.x>p.x?1:-1;p.vz=120;p.z=Math.max(p.z,.1);RUN.t=0;if(mode==='solo'){o.treno=1;o.mv=3;o.vz=110}
+  SFX.jump();vibra(10);banner(s.nome,'indo de trenó');mPuffHub(p.x,p.y)}
+function mPuffHub(x,y){for(let i=0;i<8;i++)HPART.push({x:x+(Math.random()-.5)*20,y:y-Math.random()*3,vx:(Math.random()-.5)*40,vy:-10-Math.random()*20,l:.45})}
+function trenoTick(dt,p,o,LT){
+  RIDE.t+=dt;p.ljc=hjc;p.mv=3;const dir=RIDE.para>RIDE.de?1:-1;p.face=dir;
+  const u=Math.max(0,Math.min(1,RIDE.t/RIDE.dur)),e=u<.5?2*u*u:1-2*(1-u)*(1-u),x0=p.x;
+  if(RIDE.t>0&&!RIDE.foi){RIDE.foi=1;SFX.treno(RIDE.dur)}
+  if(RIDE.t>=0)p.x=RIDE.de+(RIDE.para-RIDE.de)*e;
+  p.y+=(RIDE.y-p.y)*Math.min(1,dt*5);
+  const v=Math.abs(p.x-x0)/Math.max(dt,1e-4);
+  // neve espirrando atrás e risquinhos de velocidade
+  if(v>40&&Math.random()<dt*(LEVE()?14:30))HPART.push({x:p.x-dir*12,y:p.y-1,vx:-dir*(20+Math.random()*30),vy:-14-Math.random()*18,l:.45});
+  if(v>450&&!LEVE()&&Math.random()<dt*16)HPART.push({x:p.x-dir*(14+Math.random()*34),y:p.y-4-Math.random()*18,vx:-dir*70,vy:0,l:.14,ln:1});
+  if(mode==='solo'){o.treno=1;o.mv=3;o.face=dir;const tx=p.x-dir*38,ty=p.y-3,kk=Math.min(1,dt*(RIDE.t>0?16:7));o.x+=(tx-o.x)*kk;o.y+=(ty-o.y)*kk}
+  if(RIDE.t>=RIDE.dur){
+    if(!RIDE.chegou){RIDE.chegou=1;SFX.freia();vibra(14);for(let i=0;i<12;i++)HPART.push({x:p.x+dir*14,y:p.y-1,vx:dir*(10+Math.random()*50),vy:-16-Math.random()*26,l:.5})}
+    RIDE.fim+=dt;
+    if(RIDE.fim>.38&&!RIDE.entrou){RIDE.entrou=1;openStation(RIDE.id)} // fica no trenó até a cena trocar
+  }
+}
+// trenó de madeira com a ponta da frente enrolada (virado pra direita; espelha pra esquerda)
+const TRENO={};
+function trenoSpr(dir){const k=dir>0?'d':'e';if(TRENO[k])return TRENO[k];const G=gGrid(32,13);
+  for(let x=2;x<=24;x++){gSet(G,x,9,'L');gSet(G,x,10,'M')}
+  for(let y=0;y<13;y++)for(let x=18;x<32;x++){const dx=x+.5-24.5,dy=y+.5-6.5,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
+    if(d>=2.6&&d<=4.6&&a>-2.55&&a<1.62)gSet(G,x,y,d<3.6?'L':'M')}
+  for(let x=4;x<=22;x+=6)gSet(G,x,10,'D');gSet(G,2,10,'D');
+  gOutline(G,'o');return TRENO[k]=gCanvas(G,{L:'#f2c07a',M:'#c98048',D:'#8a4e24',o:'#3a1e14'},dir<0)}
 const HPART=[];
 function gotHub(a){const o=HP[1-myIdx()];o.tx=a[0];o.ty=a[1];o.face=a[2]>0?1:-1;o.tz=a[3];o.mv=a[4];if(!o.has){o.x=o.tx;o.y=o.ty;o.z=o.tz}o.has=true}
 function petQuadro(q){if(q.z>0)return petAnimFr(q.vz>0?'jump':'fall',q.t);if(q.mv)return petAnimFr('walk',q.t);return petAnimFr(q.feliz>0?'happy':'idle',q.t)}
 
-function renderMundo(dt){
-  const g=ctx,LT=laneTop(),cam=Math.round(MW.cam),fx=MW.fx,noite=MW.ck==='noite';
-  g.imageSmoothingEnabled=false;
-  g.drawImage(MW.ceu,0,0);
-  if(noite)ESTRELAS.forEach(s=>{if(s.x>W||s.y>LT-40)return;const a=.5+.5*Math.sin(tNow*2+s.p);if(a>.35){g.fillStyle=a>.8?'#ffffff':'#b8c0ff';g.fillRect(s.x,s.y,1,1)}});
-  g.drawImage(MW.longe,-Math.round(cam*.22),0);
-  g.drawImage(MW.meio,-Math.round(cam*.5),0);
-  g.drawImage(MW.vila,cam,0,W,H,0,0,W,H);
+// efeitos animados da vila: fumaça, pisca-pisca, brilhos, globo da discoteca, bandeiras e brilho das luzes à noite
+function fxMundo(g,cam){const LT=laneTop(),fx=MW.fx,noite=MW.ck==='noite';
   // fumaça das chaminés
   fx.fumaca.forEach(f=>{for(let i=0;i<5;i++){const t=(tNow*.5+i/5)%1,x=f.x-cam+Math.round(Math.sin(t*6+i)*2+t*8),y=f.y-Math.round(t*26),r=1+Math.round(t*2.5);if(x<-10||x>W+10)continue;g.globalAlpha=.75*(1-t);pOval(g,x,y,r,r,noite?'#9aa0d0':'#ffffff');g.globalAlpha=1}});
   // pisca-pisca, estrela, globo de discoteca, bandeiras
@@ -275,22 +314,37 @@ function renderMundo(dt){
     b.c.forEach((c,i)=>{pRect(g,x+1,b.y+i*3,7+(w&&i===b.c.length-1?1:0),3,c);pPix(g,x+7+w,b.y+i*3+1,c)})});
   // brilho das luzes à noite
   if(noite&&!LEVE()){g.globalCompositeOperation='lighter';MW.luzes.forEach(l=>{const x=l.x-cam;if(x<-l.r||x>W+l.r)return;const s=glowSpr(Math.round(l.r*(1+.04*Math.sin(tNow*4+l.x))),l.c);g.drawImage(s,Math.round(x-s.width/2),Math.round(l.y-s.height/2))});g.globalCompositeOperation='source-over'}
+}
+function renderMundo(dt){
+  const g=ctx,LT=laneTop(),cam=Math.round(MW.cam),fx=MW.fx,noite=MW.ck==='noite';
+  g.imageSmoothingEnabled=false;
+  g.drawImage(MW.ceu,0,0);
+  if(noite)ESTRELAS.forEach(s=>{if(s.x>W||s.y>LT-40)return;const a=.5+.5*Math.sin(tNow*2+s.p);if(a>.35){g.fillStyle=a>.8?'#ffffff':'#b8c0ff';g.fillRect(s.x,s.y,1,1)}});
+  g.drawImage(MW.longe,-Math.round(cam*.22),0);
+  g.drawImage(MW.meio,-Math.round(cam*.5),0);
+  g.drawImage(MW.vila,cam,0,W,H,0,0,W,H);
+  fxMundo(g,cam);
   // setinha em cima da porta quando tá perto
   if(hubNear){const x=hubNear.x-cam,y=LT-6-Math.round(Math.abs(Math.sin(tNow*5))*3);pRect(g,x-3,y-4,7,1,'#ffffff');pRect(g,x-2,y-3,5,1,'#ffffff');pRect(g,x-1,y-2,3,1,'#ffffff');pPix(g,x,y-1,'#ffffff')}
   // poeirinha dos passos
-  for(let i=HPART.length-1;i>=0;i--){const q=HPART[i];q.l-=dt;if(q.l<=0){HPART.splice(i,1);continue}q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=40*dt;g.globalAlpha=Math.min(1,q.l*3);pPix(g,q.x-cam,q.y,'#ffffff');g.globalAlpha=1}
+  for(let i=HPART.length-1;i>=0;i--){const q=HPART[i];q.l-=dt;if(q.l<=0){HPART.splice(i,1);continue}q.x+=q.vx*dt;q.y+=q.vy*dt;if(!q.ln)q.vy+=40*dt;g.globalAlpha=Math.min(1,q.l*3);if(q.ln)pRect(g,q.x-cam-2,q.y,4,1,'#ffffff');else pPix(g,q.x-cam,q.y,'#ffffff');g.globalAlpha=1}
   // bichos (o de trás primeiro)
   const ord=[0,1].sort((a,b)=>HP[a].y-HP[b].y),me=myIdx();
-  ord.forEach(i=>{const q=HP[i];if(mode!=='solo'&&i!==me&&!q.has)return;const x=Math.round(q.x-cam),y=Math.round(q.y);
-    g.globalAlpha=.28;pOval(g,x,y,7-Math.min(3,q.z/12),2,'#1d1634');g.globalAlpha=1;
-    const fr=petQuadro(q),spr=SPRITES[i][fr][q.face>0?0:1],sq=(q.sq||0),sw=Math.round(FW*(1+sq*.3)),sh=Math.round(FH*(1-sq*.3));
-    g.drawImage(spr,x-Math.floor(sw/2),y-sh+1-Math.round(q.z),sw,sh);
+  // sozinho, os dois trenós vão amarrados pela corda
+  if(mode==='solo'&&HP[0].mv===3&&HP[1].mv===3){const a=HP[me],o=HP[1-me],d=a.face;cordaEntre(g,a.x-d*12-cam,a.y-4,o.x+d*15-cam,o.y-8,COSP[0].rope||'#c98a4b')}
+  ord.forEach(i=>{const q=HP[i];if(mode!=='solo'&&i!==me&&!q.has)return;const x=Math.round(q.x-cam),y=Math.round(q.y),tr=q.mv===3;
+    const anda=Math.abs(q.x-(q.px==null?q.x:q.px))>.4;q.px=q.x;const bob=tr&&anda?Math.floor(tNow*16+i)%2:0;
+    g.globalAlpha=.28;pOval(g,x+(tr?q.face*2:0),y,tr?15:7-Math.min(3,q.z/12),2,'#1d1634');g.globalAlpha=1;
+    const fr=tr?petAnimFr('happy',q.t):petQuadro(q),spr=SPRITES[i][fr][q.face>0?0:1],sq=(q.sq||0),sw=Math.round(FW*(1+sq*.3)),sh=Math.round(FH*(1-sq*.3));
+    g.drawImage(spr,x-Math.floor(sw/2),y-sh+1-Math.round(q.z)-(tr?1+bob:0),sw,sh);
+    if(tr){const t=trenoSpr(q.face);g.drawImage(t,q.face>0?x-13:x-18,y-12-bob)}
   });
   if(scene==='menu')cordaMenu(g,cam);
   // neve da frente e flocos caindo
   g.drawImage(MW.frente,-Math.round(cam*1.15),H-14);
   SNOW_H.forEach((s,i)=>{if(LEVE()&&i%2)return;s.y+=s.v*dt;s.x+=Math.sin(tNow+s.o)*6*dt;if(s.y>H){s.y=-2;s.x=Math.random()*W}g.fillStyle=noite?'#dfe4ffcc':'#ffffffdd';g.fillRect(Math.round(((s.x-cam*.3)%W+W)%W),Math.round(s.y),s.s,s.s)});
 }
+function cordaEntre(g,ax,ay,bx,by,cor){const mx=(ax+bx)/2,my=Math.max(ay,by)+3,n=Math.ceil(Math.abs(bx-ax))+2;for(let i=0;i<=n;i++){const t=i/n,u=1-t,x=Math.round(u*u*ax+2*u*t*mx+t*t*bx),y=Math.round(u*u*ay+2*u*t*my+t*t*by);pPix(g,x,y+1,'#6b3a1f');pPix(g,x,y,(i%4<2)?cor:cMix(cor,'#ffffff',.25))}}
 const SNOW_H=Array.from({length:46},()=>({x:Math.random()*420,y:Math.random()*220,v:9+Math.random()*16,s:Math.random()<.25?2:1,o:Math.random()*6}));
 
 // joystick

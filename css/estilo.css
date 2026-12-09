@@ -137,3 +137,17 @@ button[disabled]{opacity:.5}
 #gLook{position:absolute;right:0;top:0;bottom:0;width:58%;pointer-events:auto;touch-action:none}
 #gctl.fps #gJoy,#gctl.fps #gLook{display:block}#gctl.fps #gA,#gctl.fps #gB{display:flex}
 #gctl.fps #gB{right:150px;width:96px;height:74px}
+
+/* ===== botão JOGOS na vila e tela de escolher jogo ===== */
+#hJogos{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;pointer-events:auto;font-size:10px;padding:9px 14px 9px 11px;display:flex;align-items:center;gap:8px}
+.hst{top:max(62px,calc(env(safe-area-inset-top) + 52px));font-size:6px;padding:6px 8px}
+#sJogos{z-index:11}
+#jgList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(420px,96vw)}
+.jg{display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 5px 8px;font-size:8px;line-height:1.5;min-width:0}
+.jg canvas{display:block;width:var(--jw,128px);height:var(--jh,84px);image-rendering:pixelated;border:3px solid #0b0618;flex:none}
+.jg small{font-size:6px;color:#ffd23f;display:flex;align-items:center;gap:5px;min-height:10px}
+.jg.aqui{--c:#3a2a6e}
+#jgList>*{animation:entra .3s steps(5) backwards}
+#jgList>*:nth-child(2){animation-delay:.03s}#jgList>*:nth-child(3){animation-delay:.06s}#jgList>*:nth-child(4){animation-delay:.09s}#jgList>*:nth-child(5){animation-delay:.12s}#jgList>*:nth-child(6){animation-delay:.15s}#jgList>*:nth-child(7){animation-delay:.18s}#jgList>*:nth-child(8){animation-delay:.21s}
+@media (orientation:landscape){#jgList{grid-template-columns:repeat(4,minmax(0,1fr));width:min(860px,96vw)}}
+@media (orientation:landscape) and (max-height:520px){#sJogos{gap:6px;padding:8px 10px}#sJogos .tit{font-size:10px}.jg{padding:7px 4px 6px;gap:4px;font-size:7px}}
