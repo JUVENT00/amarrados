@@ -64,40 +64,15 @@ function fpBola(){const[c,g]=mkC(12,12);pOval(g,6,6,5,5,'#8a96c8');pOval(g,6,6,4
 // bola de neve na mão: maior que a que voa, com brilho e sombra pontilhada
 function fpBolaMao(){const[c,g]=mkC(18,18);pOval(g,9,9,8,8,'#6e7ab0');pOval(g,9,9,7,7,'#c4d0f0');pOval(g,8,8,6,6,'#e8eefc');pOval(g,7,7,4,4,'#ffffff');pRect(g,5,4,2,2,'#ffffff');for(let y=10;y<16;y++)for(let x=4;x<15;x++)if((x+y)%3===0&&Math.hypot(x-9,y-9)<6.5&&Math.hypot(x-9,y-9)>3.5)pPix(g,x,y,'#a8b6e0');return c}
 function fpPuff(){const[c,g]=mkC(11,11);[[5,1],[5,9],[1,5],[9,5],[2,2],[8,8],[2,8],[8,2]].forEach(([x,y])=>pRect(g,x,y,1,1,'#ffffff'));pOval(g,5,5,2,2,'#ffffff');return c}
-// patinha/asinha GORDINHA do teu bicho, saindo da beirada de baixo da tela (luz de cima-esquerda, contorno escuro)
-// gato: braço laranja listrado com meia creme e 3 dedinhos; coelho: tudo branquinho e fofo (pelo nas beiradas);
-// pinguim e pinguina: asa larga e achatada com a beirada de baixo clarinha. Centro da patinha = (FP_PX, FP_PY) no desenho.
-const FP_PX=27,FP_PY=27;
-function fpBraco(animal){const pal=PET_PAL[animal],o=PET_OUT,w=66,h=86,[c,g]=mkC(w,h);
-  const pin=animal==='pinguim'||animal==='pinguina',gato=animal==='gato',coe=animal==='coelho';
-  const S=new Uint8Array(w*h),NX=new Float32Array(w*h),NY=new Float32Array(w*h),TT=new Float32Array(w*h),id=(x,y)=>y*w+x;
-  const ax=53,ay=h+12,px=FP_PX,py=FP_PY,ddx=px-ax,ddy=py-ay,L2=ddx*ddx+ddy*ddy;
-  // braço: cápsula grossa (o coelho ganha tufinhos de pelo nas beiradas)
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const t=Math.max(0,Math.min(1,((x+.5-ax)*ddx+(y+.5-ay)*ddy)/L2)),r=(pin?12.5:14)-(pin?2:2)*t,cx=ax+ddx*t,cy=ay+ddy*t,nx=(x+.5-cx)/r,ny=(y+.5-cy)/r,d=nx*nx+ny*ny;
-    const tufo=coe&&d<=1.32&&(Math.floor(t*16+(nx>0?.5:0))%2===0);
-    if(d<=1||tufo){const k=id(x,y);S[k]=1;NX[k]=nx;NY[k]=ny;TT[k]=t}}
-  // patinha: bola gorda na ponta (no pinguim é a ponta da asa, mais achatada)
-  const rx=pin?16:15,ry=pin?11:13;
-  const bola=(cx,cy,ex,ey,tipo)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const nx=(x+.5-cx)/ex,ny=(y+.5-cy)/ey;if(nx*nx+ny*ny<=1){const k=id(x,y);S[k]=tipo;NX[k]=nx;NY[k]=ny}}};
-  bola(px-(pin?2:0),py-(pin?1:0),rx,ry,2);
-  // dedinhos (gato e coelho): 3 bolinhas na beirada de cima da patinha, cada uma com seu brilho
-  if(!pin)[[-9,-8],[0,-11],[9,-8]].forEach(([ox,oy])=>bola(px+ox,py+oy,5.6,5,3));
-  // contorno (passo 1) e cor com luz e sombra (passo 2)
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(S[id(x,y)])continue;let viz=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const xx=x+i,yy=y+j;if(xx>=0&&yy>=0&&xx<w&&yy<h&&S[id(xx,yy)])viz=1}if(viz)pPix(g,x,y,o)}
-  const braco=pin?{L:pal.L,B:pal.B,D:pal.D}:coe?{L:'#ffffff',B:pal.B,D:pal.D}:{L:pal.L,B:pal.B,D:pal.D};
-  const meia=gato?{L:'#fffdf6',B:pal.w,D:pal.g}:coe?{L:'#ffffff',B:pal.B,D:pal.g}:braco;
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=id(x,y),s=S[k];if(!s)continue;const nx=NX[k],ny=NY[k],lz=-nx*.62-ny*.74;
-    const cor=s===1?braco:meia;let cc=pin?(lz>.55?cor.L:lz<-.62?cor.D:cor.B):(lz>.5?cor.L:lz<-.28?cor.D:cor.B);
-    if(lz>.86&&(x+y)%2===0)cc=cMix(cor.L,'#ffffff',.55);
-    if(gato&&s===1){const tb=TT[k];if((tb>.22&&tb<.3)||(tb>.42&&tb<.5)||(tb>.62&&tb<.7))cc=lz<-.28?cMix(pal.t,o,.3):pal.t}
-    if(pin&&nx>.5&&ny>-.7)cc=nx>.8?pal.g:cMix(pal.g,'#ffffff',.45); // beirada clarinha da asa
-    if(pin&&s===1&&nx<.5&&lz<=.55&&lz>=-.62&&((x*3+y*5)%23===0))cc=cMix(cor.B,cor.D,.5); // peninhas
-    pPix(g,x,y,cc)}
-  // risquinhos entre os dedinhos
-  if(!pin)[-4.5,4.5].forEach(ox=>{const x=Math.round(px+ox);let y=0;while(y<h&&!S[id(x,y)])y++;for(let k=0;k<4;k++)pPix(g,x,y+k,k<2?o:meia.D)});
-  // almofadinha rosa aparecendo embaixo dos dedos (gato e coelho)
-  if(!pin){pPix(g,px-1,py-3,pal.p);pPix(g,px,py-3,pal.p);pPix(g,px+1,py-3,pal.p)}
-  return c}
+// patinha (gato e coelho) e asa (pinguim e pinguina) desenhadas pixel por pixel: braço entra pela beirada de baixo
+const FP_PATA=[".............oooooo.........................","............ohwwwggo........................","...........ohwwwwggGo.......................","....ooooo..owwwwwggGo..ooooo................","...ohwwggo.owwwwwggGo.ohwwggo...............","..ohwwwwgGoowwwwwggGoohwwwggGo..............","..owwwwwgGGowwwwgggGGowwwwgggGo.............","..owwwwggGGGowwwwggGowwwwgggGGo.............","..owwwwggggggGggggggGgggggggGGo.............","..owwwwgggggggggggggggggggggGGo.............","..owwwgggggggggggggggggggggGGGo.............","..owwggggggggggggggggggggggGGGo.............","..owggggggggggggggggggggggGGGGo.............","..ogggggggggggggggggggggggGGGGo.............","..oGggggggggggggggggggggggGGGo..............","...oGgggggggggggggggggggggGGGo..............","...oGGgggggggggggggggggggGGGo...............","....oGGGgggggggggggggggGGGGo................","....oGGGGGgggggggggGGGGGGGo.................","....ogGoGGGGGGGGGGGGGGoGGo..................","....oLoBoGGoGGGGoGGGoBoBDo..................","....oLBBBoBoGGoBoGoBBBBBDo..................","....oLBBBBBBoBBBBoBBBBBBDDo.................","....oLLBBBBBBBBBBBBBBBBBDDo.................",".....oLBBttBBBBBBBttBBBBDDDo................",".....oLBBBBttttttttBBBBBDDDo................","......oLLBBBBBBttttBBBBBBBDDDo..............","......oLBBBBBBBBBBBBBBBBBDDDo...............","......oLBBBBBBBBBBBBBBBBBBDDDo..............",".......oLLBBBttBBBBBBBttBBBBDDDo............",".......oLBBBBBttttttttBBBBBDDDo.............",".......oLBBBBBBBttttBBBBBBBDDDo.............","........oLLBBBBBBBBBBBBBBBBBBBDDDo..........","........oLBBBBBBBBBBBBBBBBBBBDDDo...........","........oLBBBttBBBBBBBttBBBBBDDDo...........",".........oLLBBBBBttttttttBBBBBBDDDo.........",".........oLBBBBBBBBttttBBBBBBBBDDDo.........",".........oLBBBBBBBBBBBBBBBBBBBBDDDo.........","..........oLLBBBBBBBBBBBBBBBBBBBBDDDo.......","..........oLBBBBttBBBBBBBttBBBBBDDDo........","..........oLBBBBBBttttttttBBBBBBDDDo........","...........oLLBBBBBBBBttttBBBBBBBBDDDo......","...........oLBBBBBBBBBBBBBBBBBBBBDDDo.......","...........oLBBBBBBBBBBBBBBBBBBBBDDDo.......","............oLLBBBBttBBBBBBBttBBBBBDDDo.....","............oLBBBBBBttttttttBBBBBBDDDo......","............oLBBBBBBBBttttBBBBBBBBDDDo......",".............oLLBBBBBBBBBBBBBBBBBBBBDDDo....",".............oLBBBBBBBBBBBBBBBBBBBBDDDo.....",".............oLBBBBttBBBBBBBttBBBBBDDDo.....","..............oLLBBBBBBttttttttBBBBBBDDDo...","..............oLBBBBBBBBttttBBBBBBBBDDDo....","..............oLBBBBBBBBBBBBBBBBBBBBDDDo....","...............oLLBBBBBBBBBBBBBBBBBBBBDDDo..","...............oLBBBBttBBBBBBBttBBBBBDDDo...","...............oLBBBBBBttttttttBBBBBBDDDo...","................oLLBBBBBBBBttttBBBBBBBBDDDo.","................oLBBBBBBBBBBBBBBBBBBBBDDDo..","................oLBBBBBBBBBBBBBBBBBBBBDDDo..",".................oLLBBBBttBBBBBBBttBBBBBDDDo",".................oLBBBBBBttttttttBBBBBBDDDo.",".................oLBBBBBBBBttttBBBBBBBBDDDo.","..................oLLBBBBBBBBBBBBBBBBBBBBDDD","..................oLBBBBBBBBBBBBBBBBBBBBDDDo"];
+const FP_ASA=["..........ooooo.............................","........ooLLLBBoo...........................",".......oLhLLBBBBDo..........................","......oLhLLBBBBBBDo.........................",".....oLLLLBBBBBBBBDwo.......................","....oLLLBBBfBBBBBBBDwgo.....................","....oLLBBBBBBBfBBBBBDwgo....................","...oLLBBBfBBBBBBBBBBBDwwgo..................","...oLBBBBBBBfBBBBBBBBBDwwgo.................","...oLBBfBBBBBBBBfBBBBBBDwwgo................","...oLBBBBBfBBBBBBBBBBBBDDwwgo...............","....oLBBBBBBBBfBBBBBBBBBDwwgo...............","....oLBBfBBBBBBBBBfBBBBBDDwgo...............",".....oLBBBBBfBBBBBBBBBBBDwwgo...............",".....oLBBBBBBBBBfBBBBBBBDwgo................","......oLBBfBBBBBBBBBBBBBDwgo................","......oLBBBBBBBfBBBBBBBDDwgo................",".......oLBBBBBBBBBBBBBBBDwgo................",".......oLLBBBBfBBBBBBBBBDwgo................","........oLBBBBBBBBBBBBBBDDwgo...............","........oLBBBBBBBBBfBBBBBDwgo...............","........oLBBBBfBBBBBBBBBBDwgo...............",".........oLBBBBBBBBBBBBBBBDwgo..............",".........oLBBBBBBBBBBBBBBBDwgo..............",".........oLLBBBBBBBBBBfBBBDwgo..............","..........oLBBBBBBBBBBBBBBBDwgo.............","..........oLBBBBBBBBBBBBBBBDwgo.............","..........oLBBBBBBBBBfBBBBBDwgo.............","...........oLLBBBBBBBBBBBBBBDwgo............","...........oLBBBBBBBBBBBBBBBDwgo............","...........oLBBBfBBBBBBBBBBBDwgo............","............oLBBBBBBBBBBBBBBBDwgo...........","............oLLBBBBBBBBBBBBBBDwgo...........","............oLBBBBBBfBBBBBBBBDwgo...........",".............oLBBBBBBBBBBBBBBBDwgo..........",".............oLBBBBBBBBBBBBBBBDwgo..........",".............oLLBBBBBBBBBBfBBBDwgo..........","..............oLBBBBBBBBBBBBBBBDwgo.........","..............oLBBBBBBBBBBBBBBBDwgo.........","..............oLBBBBBBBBfBBBBBBDwgo.........","...............oLLBBBBBBBBBBBBBBDwgo........","...............oLBBBBBBBBBBBBBBBDwgo........","...............oLBBBBBBBBBBBfBBBDwgo........","................oLBBBBBBBBBBBBBBBDwgo.......","................oLLBBBBBBBBBBBBBBDwgo.......","................oLBBBBBBBBBBfBBBBDwgo.......",".................oLBBBBBBBBBBBBBBBDwgo......",".................oLBBBBBBBBBBBBBBBDwgo......",".................oLLBBfBBBBBBBBBBBDwgo......","..................oLBBBBBBBBBBBBBBBDwgo.....","..................oLBBBBBBBBBBBBBBBDwgo.....","..................oLBBBBBBBBBBfBBBBDwgo.....","...................oLLBBBBBBBBBBBBBBDwgo....","...................oLBBBBBBBBBBBBBBBDwgo....","...................oLBfBBBBBBBBBBBBBDwgo....","....................oLBBBBBBBBBBBBBBBDwgo...","....................oLLBBBBBBBBBBBBBBDwgo...","....................oLBBBBBBBBfBBBBBBDwgo...",".....................oLBBBBBBBBBBBBBBBDwgo..",".....................oLBBBBBBBBBBBBBBBDwgo..",".....................oLLBBBBBfBBBBBBBBDwgo..","......................oLBBBBBBBBBBBBBBBDwgo.","......................oLBBBBBBBBBBBBBBBDwgo.","......................oLBBBBBBBBBfBBBBBDwgo."];
+// cores de cada bicho na mesma grade (a âncora ax = meio da ponta da mão, onde o ursinho fica)
+function fpBraco(animal){const pal=PET_PAL[animal],o=PET_OUT,pin=animal==='pinguim'||animal==='pinguina';
+  const cor=pin?{o,L:pal.L,B:pal.B,D:pal.D,f:cMix(pal.B,pal.D,.55),w:'#ffffff',g:pal.g,h:'#ffffff'}
+    :animal==='gato'?{o,L:pal.L,B:pal.B,D:pal.D,t:pal.t,w:'#fffdf6',g:pal.w,G:pal.g,h:'#ffffff'}
+    :{o,L:'#ffffff',B:'#ebe5fa',D:pal.D,t:'#ebe5fa',w:'#ffffff',g:pal.B,G:'#d9d0f0',h:'#ffffff'};
+  const c=pxSprite(pin?FP_ASA:FP_PATA,cor);c.ax=pin?12:16;return c}
 function fpSprites(){if(FP.spr.urso)return;FP.spr.urso=fpUrso();FP.spr.bola=fpBola();FP.spr.puff=fpPuff();
   FP.spr.pinho=(()=>{const[c,g]=mkC(26,40);pinheiro(g,13,39,38,77);return c})();FP.spr.boneco=(()=>{const[c,g]=mkC(18,26);boneco(g,9,25);return c})();
   FP.spr.presente=(()=>{const[c,g]=mkC(12,12);pRect(g,0,2,12,10,'#1d1634');pRect(g,1,3,10,8,'#e8455a');pRect(g,5,3,2,8,'#ffd23f');pRect(g,1,6,10,2,'#ffd23f');pRect(g,3,0,2,3,'#ffd23f');pRect(g,7,0,2,3,'#ffd23f');return c})()}
@@ -233,7 +208,7 @@ function fpDesenha(g,dt){
   mTextos(g,dt);
   // placar: todo mundo em ordem, tempo no meio, mapinha
   const ord=FP.ps.slice().sort((a,b)=>b.pts-a.pts);pRect(g,4,4,68,4+ord.length*9,'#1d1634cc');
-  ord.forEach((p,i)=>{const y=7+i*9;pRect(g,7,y,5,5,'#1d1634');pRect(g,8,y+1,3,3,FP_COR[p.animal]);pxText(g,(p.eu?'VOCÊ':p.cpu?BICHOS[p.animal].nome:'DUPLA'),15,y,p.eu?'#ffd84a':'#ffffff');pxText(g,String(p.pts),62,y,'#ffffff')});
+  ord.forEach((p,i)=>{const y=7+i*9;pRect(g,7,y,5,5,'#1d1634');pRect(g,8,y+1,3,3,FP_COR[p.animal]);pxText(g,(p.eu?'VOCÊ':p.cpu?BICHOS[p.animal].nome:rotDupla()),15,y,p.eu?'#ffd84a':'#ffffff');pxText(g,String(p.pts),62,y,'#ffffff')});
   const tt=String(Math.ceil(MJ.t)).padStart(2,'0');pRect(g,W/2-16,4,32,14,'#1d1634');pxTextC(g,tt,W/2,8,MJ.t<=10&&Math.floor(MJ.t*4)%2?CP.red0:'#ffffff');
   {const s=2,mx0=W-FPN*s-6,my0=34;g.globalAlpha=.85;pRect(g,mx0-2,my0-2,FPN*s+4,FPN*s+4,'#1d1634');g.globalAlpha=1;
     for(let y=0;y<FPN;y++)for(let x=0;x<FPN;x++){const t=M[y*FPN+x];if(t)pRect(g,mx0+x*s,my0+y*s,s,s,t===1?'#8a86a0':t===2?'#7ac8f0':t===5?'#2f7a4a':t===6?'#ff7aa6':'#8b5a3c')}
@@ -247,13 +222,13 @@ function fpMaos(g){const eu=FP.eu,key='b'+eu.animal;if(!FP.spr[key])FP.spr[key]=
   const bob=eu.ando?Math.abs(Math.sin(eu.fase))*3:Math.sin(tNow*2)*1;dy+=Math.round(bob);dx+=eu.ando?Math.round(Math.sin(eu.fase)*2):0;
   dx-=Math.round((FP.sway||0)*12); // girando a câmera, as mãos ficam um tiquinho pra trás
   if(eu.tonto>0){dy+=44;dx+=Math.round(Math.sin(tNow*20)*3)}
-  const bx=Math.round(W*.63)+dx,by=H-30+dy; // centro da patinha da direita
+  const bx=Math.round(W*.63)+dx,topo=H-46+dy; // meio da ponta da mão da direita
   // mão esquerda, descansando lá embaixo
-  const lx=Math.round(W*.27)-Math.round(dx/3),ly=H-12+Math.round(bob)+(eu.tonto>0?30:0)+(t<.2?0:Math.round(Math.max(0,dy)/4));
-  g.save();g.translate(lx,0);g.scale(-1,1);g.drawImage(br,-FP_PX,ly-FP_PY);g.restore();
-  // o que tá segurando: em cima da patinha, com os dedinhos na frente
-  if(segura){if(!FP.spr.bolaMao)FP.spr.bolaMao=fpBolaMao();const it=eu.mun==='urso'?FP.spr.urso:FP.spr.bolaMao,pin=eu.animal.startsWith('pingu'),base=by-(pin?13:16)+(pin?(eu.mun==='urso'?6:4):1);g.drawImage(it,Math.round(bx-it.width/2-(pin?2:0)),Math.round(base-it.height))}
-  g.drawImage(br,bx-FP_PX,by-FP_PY)}
+  const lx=Math.round(W*.27)-Math.round(dx/3),lt=H-24+Math.round(bob)+(eu.tonto>0?30:0)+(t<.2?0:Math.round(Math.max(0,dy)/4));
+  g.save();g.translate(lx,0);g.scale(-1,1);g.drawImage(br,-br.ax,lt);g.restore();
+  // o que tá segurando: em cima da ponta da mão, encostando nos dedinhos
+  if(segura){if(!FP.spr.bolaMao)FP.spr.bolaMao=fpBolaMao();const it=eu.mun==='urso'?FP.spr.urso:FP.spr.bolaMao;g.drawImage(it,Math.round(bx-it.width/2),Math.round(topo+(eu.mun==='urso'?6:4)-it.height))}
+  g.drawImage(br,bx-br.ax,topo)}
 
 // joystick (andar) e arrastar na direita (girar a câmera)
 {const base=$('gJoy'),knob=$('gJoyK');let pid=null;

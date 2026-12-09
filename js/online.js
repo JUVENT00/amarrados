@@ -45,7 +45,7 @@ function joinId(id,st){
 function onData(d){
   if(!d||!d.t)return;
   if(d.t==='s'){const o=mode==='guest'?A:B,a=d.p;o.tx=a[0];o.ty=a[1];o.rvx=a[2];o.rvy=a[3];o.face=a[4]&1?1:-1;o.rg=!!(a[4]&2);o.anch=!!(a[4]&4);o.rt=performance.now();if(!o.has){o.x=o.tx;o.y=o.ty}o.has=true;remClimb=!!d.c;if(mode==='guest'&&d.tm!=null)timer=d.tm/10}
-  else if(d.t==='cos')gotCos(d.c);
+  else if(d.t==='cos'){gotCos(d.c);if(d.n!=null){NICKS[1-myIdx()]=limpaNome(d.n);if(scene==='hub')hubStatus()}}
   else if(d.t==='h')gotHub(d.p);
   else if(d.t==='go'){if(d.sd)MSEED=d.sd;startScene(d.s)}
   else if(d.t==='g'){if(scene===d.c&&MINI[d.c]&&MINI[d.c].net)MINI[d.c].net(d)}

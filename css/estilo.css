@@ -138,6 +138,11 @@ button[disabled]{opacity:.5}
 #gctl.fps #gJoy,#gctl.fps #gLook{display:block}#gctl.fps #gA,#gctl.fps #gB{display:flex}
 #gctl.fps #gB{right:150px;width:96px;height:74px}
 
+/* ===== nickname ===== */
+#nNome{font-size:18px;letter-spacing:3px;width:min(300px,84vw)}
+#nNome::placeholder{color:#5a4a8a}
+#oNome{padding:8px 10px;font-size:8px;min-width:90px}
+
 /* ===== botão JOGOS na vila e tela de escolher jogo ===== */
 #hJogos{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;pointer-events:auto;font-size:10px;padding:9px 14px 9px 11px;display:flex;align-items:center;gap:8px}
 .hst{top:max(62px,calc(env(safe-area-inset-top) + 52px));font-size:6px;padding:6px 8px}

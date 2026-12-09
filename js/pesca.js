@@ -76,7 +76,7 @@ function drawFish(){
     if(f.st==='bite'){const y=hy-38+Math.round(Math.sin(tNow*20)*2);pRect(g,hx-2,y,5,9,'#1d1634');pRect(g,hx-1,y+1,3,5,CP.y1);pRect(g,hx-1,y+7,3,2,CP.y1)}
     if(f.pop>0&&f.lastFish){const fy=Math.round(hy-10-(1-f.pop)*34),pf=peixePx(f.lastFish);g.drawImage(pf,hx-5,fy);if(f.lastFish.p>=5&&Math.floor(tNow*8)%2){pPix(g,hx-7,fy-2,'#ffffff');pPix(g,hx+6,fy,'#ffffff')}}
     if(f.lt>0){g.globalAlpha=Math.min(1,f.lt*2);const tw=pxTextW(f.lbl.toUpperCase());pRect(g,hx-tw/2-3,hy+9,tw+6,10,'#1d1634');pxTextC(g,f.lbl,hx,hy+12,'#ffffff');g.globalAlpha=1}
-    const tag=k===0?'VOCÊ':'DUPLA';pRect(g,hx-pxTextW(tag)/2-3,hy+21,pxTextW(tag)+6,9,k===0?CP.blu2:CP.pk3);pxTextC(g,tag,hx,hy+23,'#ffffff');
+    const tag=k===0?'VOCÊ':rotDupla();pRect(g,hx-pxTextW(tag)/2-3,hy+21,pxTextW(tag)+6,9,k===0?CP.blu2:CP.pk3);pxTextC(g,tag,hx,hy+23,'#ffffff');
     // placar em cima de cada um
     {const sc=String(f.score),bw=Math.max(24,pxTextW(sc)*2+10);pRect(g,hx-bw/2-1,4,bw+2,20,'#1d1634');pRect(g,hx-bw/2,5,bw,18,k===0?CP.blu2:CP.pk3);pRect(g,hx-bw/2,5,bw,1,k===0?CP.blu0:CP.pk1);pxTextC(g,sc,hx,9,'#ffffff',null,2)}
   });

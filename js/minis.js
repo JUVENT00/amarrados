@@ -49,7 +49,7 @@ function mgResultado(nome,unid){const a=MJ.me,b=MJ.ot;mgAcabou(a>b?'VOCÊ GANHOU
 // placar: tua caixa (tua cor) à esquerda, tempo no meio, a dupla à direita
 function mgPlacar(g,a,b,tempo){const ca=souAzul()?[CP.blu2,CP.blu0]:[CP.pk3,CP.pk1],cb=souAzul()?[CP.pk3,CP.pk1]:[CP.blu2,CP.blu0],cx=W/2;
   const caixa=(x,txt,c)=>{const bw=Math.max(26,pxTextW(String(txt))*2+10);pRect(g,x-bw/2-1,4,bw+2,20,'#1d1634');pRect(g,x-bw/2,5,bw,18,c[0]);pRect(g,x-bw/2,5,bw,1,c[1]);pxTextC(g,txt,x,9,'#ffffff',null,2)};
-  caixa(cx-62,a,ca);caixa(cx+62,b,cb);pxTextC(g,'VOCÊ',cx-62,27,'#ffffff','#1d1634');pxTextC(g,'DUPLA',cx+62,27,'#ffffff','#1d1634');
+  caixa(cx-62,a,ca);caixa(cx+62,b,cb);pxTextC(g,'VOCÊ',cx-62,27,'#ffffff','#1d1634');pxTextC(g,rotDupla(),cx+62,27,'#ffffff','#1d1634');
   if(tempo!=null){const tt=String(Math.ceil(tempo)).padStart(2,'0'),urg=tempo<=10&&Math.floor(tempo*4)%2;pRect(g,cx-20,5,40,19,'#1d1634');pRect(g,cx-19,6,38,17,urg?CP.red2:'#3a2f6a');pxTextC(g,tt,cx,9,'#ffffff',null,2)}}
 function mgContagem(g,dica){if(MJ.cd<=0)return;const n=Math.ceil(MJ.cd-.4);pRect(g,0,H/2-18,W,34,'#1d1634cc');
   const t=n>0?String(n):'VAI!',z=n>0?4:3;pxTextC(g,t,W/2,H/2-11,n>0?'#ffffff':'#ffd84a','#1d1634',z);

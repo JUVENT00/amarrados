@@ -232,8 +232,9 @@ function enterHub(){const de=scene; // de onde veio: volta na porta daquele jogo
   const st=STATIONS.find(s=>s.id===de),bx=st?st.x:SPAWN;RIDE.on=false;RUN.t=0;
   const LT=laneTop();HP[0].x=bx-16;HP[1].x=bx+16;HP.forEach((p,i)=>{p.y=LT+20+i*4;p.z=0;p.vz=0;p.face=i?-1:1;p.has=false;p.mv=0;p.treno=0});
   MW.cam=Math.max(0,Math.min(WW-W,bx-W/2));
-  $('hSt').textContent=mode==='solo'?'MUNDO · SOZINHO':'MUNDO · DUPLA CONECTADA';
+  hubStatus();
 }
+function hubStatus(){$('hSt').textContent=mode==='solo'?'MUNDO · SOZINHO':nomeDupla()?'MUNDO · COM '+nomeDupla():'MUNDO · DUPLA CONECTADA'}
 function hubTick(dt){
   if(!MW||MW.W!==W||MW.H!==H||MW.ck!==climaAgora())buildMundo();
   tNow+=dt;const LT=laneTop(),y0=LT+8,y1=LT+41;
@@ -329,7 +330,7 @@ function renderMundo(dt){
   // poeirinha dos passos
   for(let i=HPART.length-1;i>=0;i--){const q=HPART[i];q.l-=dt;if(q.l<=0){HPART.splice(i,1);continue}q.x+=q.vx*dt;q.y+=q.vy*dt;if(!q.ln)q.vy+=40*dt;g.globalAlpha=Math.min(1,q.l*3);if(q.ln)pRect(g,q.x-cam-2,q.y,4,1,'#ffffff');else pPix(g,q.x-cam,q.y,'#ffffff');g.globalAlpha=1}
   // bichos (o de trás primeiro)
-  const ord=[0,1].sort((a,b)=>HP[a].y-HP[b].y),me=myIdx();
+  const ord=[0,1].sort((a,b)=>HP[a].y-HP[b].y),me=myIdx(),tags=[];
   // sozinho, os dois trenós vão amarrados pela corda
   if(mode==='solo'&&HP[0].mv===3&&HP[1].mv===3){const a=HP[me],o=HP[1-me],d=a.face;cordaEntre(g,a.x-d*12-cam,a.y-4,o.x+d*15-cam,o.y-8,COSP[0].rope||'#c98a4b')}
   ord.forEach(i=>{const q=HP[i];if(mode!=='solo'&&i!==me&&!q.has)return;const x=Math.round(q.x-cam),y=Math.round(q.y),tr=q.mv===3;
@@ -338,7 +339,12 @@ function renderMundo(dt){
     const fr=tr?petAnimFr('happy',q.t):petQuadro(q),spr=SPRITES[i][fr][q.face>0?0:1],sq=(q.sq||0),sw=Math.round(FW*(1+sq*.3)),sh=Math.round(FH*(1-sq*.3));
     g.drawImage(spr,x-Math.floor(sw/2),y-sh+1-Math.round(q.z)-(tr?1+bob:0),sw,sh);
     if(tr){const t=trenoSpr(q.face);g.drawImage(t,q.face>0?x-13:x-18,y-12-bob)}
+    // nome em cima do bicho (o teu sempre; o da dupla quando é gente de verdade)
+    if(scene==='hub'){const nm=i===me?meuNome():mode!=='solo'?NICKS[i]:'';if(nm)tags.push({t:nm,x,y:y-FH-6-Math.round(q.z)-(tr?1+bob:0),eu:i===me})}
   });
+  // plaquinha com o nome; se os dois nomes encostam, o de trás sobe um pouco
+  if(tags.length===2){const[a,b]=tags;if(Math.abs(a.x-b.x)<(pxTextW(a.t)+pxTextW(b.t))/2+6&&Math.abs(a.y-b.y)<10){const c=a.y<=b.y?a:b;c.y=Math.min(a.y,b.y)-10}}
+  tags.forEach(tg=>{const w=pxTextW(tg.t);g.globalAlpha=.6;pRect(g,tg.x-Math.ceil(w/2)-2,tg.y-2,w+4,9,'#1d1634');g.globalAlpha=1;pxTextC(g,tg.t,tg.x,tg.y,tg.eu?'#ffffff':'#ffd84a')});
   if(scene==='menu')cordaMenu(g,cam);
   // neve da frente e flocos caindo
   g.drawImage(MW.frente,-Math.round(cam*1.15),H-14);

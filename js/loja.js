@@ -21,7 +21,7 @@ function applyCosAll(){
   if(mode==='solo'||mode==='none'){const m=COSP[0].animal;COSP[1]={...COS_DEF[1],animal:m==='pinguina'?'pinguim':'pinguina',scarf:m==='pinguina'?'#ffd23f':'#5fe3c6'}}
   rebuildSprites();
 }
-function syncCos(){applyCosAll();if(mode==='host'||mode==='guest')send({t:'cos',c:getMyCos()})}
+function syncCos(){applyCosAll();if(mode==='host'||mode==='guest')send({t:'cos',c:getMyCos(),n:meuNome()})}
 function gotCos(c){const i=1-myIdx();COSP[i]={...COS_DEF[i],...c};if(!BICHOS[COSP[i].animal])COSP[i].animal=COS_DEF[i].animal;rebuildSprites()}
 // só refaz os desenhos de quem mudou de roupa (fazer os 27 quadros custa um tiquinho no celular fraco)
 const SPRK=['',''];

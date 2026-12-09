@@ -46,7 +46,7 @@ function renderOpc(){
   document.querySelectorAll('#sOpc .tog').forEach(t=>{const k=t.dataset.k,vs=t.dataset.v.split(','),ns=t.dataset.n.split(','),cur=String(k==='clima'?clima:OPC[k]);
     t.innerHTML=vs.map((v,i)=>`<button class="mini px ${v===cur?'pYel':'pDark'}" data-v="${v}">${ns[i]}</button>`).join('');
     t.querySelectorAll('button').forEach(b=>b.onclick=()=>mudaOpc(k,b.dataset.v))});
-  $('fxN').textContent=SONGS[OPC.faixa]?SONGS[OPC.faixa].nome:'VILA NEVADA'}
+  $('fxN').textContent=SONGS[OPC.faixa]?SONGS[OPC.faixa].nome:'VILA NEVADA';$('oNome').textContent=NOME||'ESCOLHER'}
 function mudaOpc(k,v){
   if(k==='clima'){clima=v;try{localStorage.setItem('amarrados-clima2',clima)}catch(e){}MW=null}
   else if(k==='vib')OPC.vib=+v;
@@ -60,6 +60,7 @@ document.querySelectorAll('#sOpc .bar').forEach(b=>{let arr=false;
   b.addEventListener('pointermove',e=>{if(arr)set(e)});['pointerup','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>arr=false))});
 // música da vila: escolhe e já ouve
 function trocaFaixa(d){let i=FAIXAS.indexOf(OPC.faixa);i=(i+d+FAIXAS.length)%FAIXAS.length;OPC.faixa=FAIXAS[i];salvaOpc();renderOpc();unlock();tocar(OPC.faixa,true)}
+$('oNome').onclick=()=>{hide('sOpc');abrirNome(()=>{renderOpc();show('sOpc')})};
 $('fxA').onclick=()=>trocaFaixa(-1);$('fxB').onclick=()=>trocaFaixa(1);
 $('oBack').onclick=()=>{hide('sOpc');SFX.volta();tocar(musicaDaCena());if(opcVolta)opcVolta()};
 

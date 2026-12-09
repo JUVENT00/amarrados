@@ -125,7 +125,8 @@ footer{margin-top:50px;text-align:center;color:var(--mu);font-size:13px}
   <li><b>KART</b> com modo 7 e estação nova na vila.</li>
   <li><b>GUERRA DE URSINHO</b> em primeira pessoa e bichos de frente e de costas.</li>
   <li><b>09/12/2026:</b> o jogo passa a se chamar <b>PENGU</b> e vira jogo pra várias pessoas (textos sem "ela", nada de nome de jogo dos outros). A vila ganha o botão JOGOS com viagem de trenó, corrida segurando o joystick e volta na porta do jogo (ver <a href="#agora">AGORA</a>).</li>
-  <li><b>09/12/2026, depois:</b> na GUERRA DE URSINHO as mãozinhas estavam finas "parecendo palito". Viraram patinhas gordinhas com a cara de cada bicho (dedinhos e meia no gato, pelo no coelho, asa com pá larga nos pinguins), balançam quando a câmera gira e seguram uma bola de neve maior.</li>
+  <li><b>09/12/2026, depois:</b> na GUERRA DE URSINHO as mãozinhas estavam finas "parecendo palito". Viraram patinhas gordinhas com a cara de cada bicho (dedinhos e meia no gato, pelo no coelho, asa com pá larga nos pinguins), balançam quando a câmera gira e seguram uma bola de neve maior. Ele ainda achou com cara de forma geométrica, então as mãos foram <b>redesenhadas pixel por pixel</b> numa grade (como os bichos), e não mais com bolinha e cápsula feitas por código.</li>
+  <li><b>Nickname:</b> cada jogador escolhe um nome (até 10 letras) no primeiro JOGAR ou em OPÇÕES. Aparece numa plaquinha em cima do bicho na vila, vai pra quem joga contigo e entra nos placares no lugar de "a dupla".</li>
 </ol>
 
 <h2 id="codigo"><b>04</b>COMO O CÓDIGO É ORGANIZADO</h2>
@@ -148,7 +149,7 @@ footer{margin-top:50px;text-align:center;color:var(--mu);font-size:13px}
 <div class="card warn">
 <ul>
   <li><b>Não renomear o repositório</b> nem mudar a pasta do GitHub Pages: o link mudaria e o app de quem já instalou pararia de abrir.</li>
-  <li><b>Não trocar as chaves salvas</b> no celular (<code>amarrados-opc</code>, <code>amarrados-cos</code>, <code>amarrados-clima2</code>, <code>amarrados-rec</code>) nem o prefixo das salas online (<code>PFX='amarrados-jv-'</code>). Mudar apaga as escolhas salvas de quem já joga e quebra o online. O nome PENGU é só o que aparece pra quem joga.</li>
+  <li><b>Não trocar as chaves salvas</b> no celular (<code>amarrados-opc</code>, <code>amarrados-cos</code>, <code>amarrados-clima2</code>, <code>amarrados-rec</code>, <code>amarrados-nome</code>) nem o prefixo das salas online (<code>PFX='amarrados-jv-'</code>). Mudar apaga as escolhas salvas de quem já joga e quebra o online. O nome PENGU é só o que aparece pra quem joga.</li>
   <li><b>Sem biblioteca nova.</b> Só canvas 2D e PeerJS. Nada de CDN novo (o jogo funciona sem internet depois de instalado).</li>
   <li><b>Pixel art sempre:</b> paleta <code>CP</code> (cenário) e <code>PET_PAL</code> (bichos), contorno da própria cor, luz de cima-esquerda, sombra, neve nas partes de cima, degradê pontilhado (<code>pDither</code>, <code>pGradV</code>). Botões são blocos de pixel (<code>.px</code> + <code>.pBlue</code>/<code>.pPink</code>/<code>.pYel</code>/<code>.pDark</code>).</li>
   <li><b>Botão nenhum cobre o jogo:</b> nos minigames o chão fica a 62% da altura (<code>AGY=112</code>) pra sobrar lugar pros botões. Teste sempre deitado e em pé.</li>
@@ -205,7 +206,7 @@ window.ENV.slice(-3)                   // o que este celular mandou</code></pre>
 
 <h2 id="publicar"><b>07</b>COMO PUBLICAR</h2>
 <ol>
-  <li>Sobe o número do cache em <code>sw.js</code> (ex.: <code>pengu-v10</code> → <code>pengu-v11</code>). O service worker pega da rede primeiro, mas o número novo garante que a cópia velha seja apagada.</li>
+  <li>Sobe o número do cache em <code>sw.js</code> (ex.: <code>pengu-v11</code> → <code>pengu-v12</code>). O service worker pega da rede primeiro, mas o número novo garante que a cópia velha seja apagada.</li>
   <li>Atualiza o <code>CLAUDE.md</code> e a seção <a href="#agora">AGORA</a> deste arquivo.</li>
   <li>Commit na <code>main</code> com mensagem em português descrevendo o que mudou pro jogador, e push. O GitHub Pages atualiza em mais ou menos 1 minuto.</li>
   <li>Confere abrindo <code>https://juvent00.github.io/amarrados/sw.js</code> e vendo o número novo.</li>
@@ -237,12 +238,13 @@ window.ENV.slice(-3)                   // o que este celular mandou</code></pre>
   <li><b>GUERRA DE NEVE em primeira pessoa</b>, usando o mesmo motor do <code>js/fps.js</code> (ele falou de "seguir a bola de neve e focar em mim").</li>
   <li>Outros jogos "parece 3D": <b>descida de trenó</b> montanha abaixo desviando de pinheiro (motor do kart), <b>esconde-esconde</b> em primeira pessoa, <b>labirinto de gelo</b>, <b>boliche de pinguim</b>, <b>tiro ao alvo</b> num parque de neve.</li>
   <li>Mais roupinhas na lojinha, conquistas, ranking dos minigames salvo no celular.</li>
+  <li>Se quiser arte feita por IA especializada em pixel art: o PixelLab tem conexão própria pro Claude (MCP), mas só tem teste grátis e depois é pago. O caminho grátis é desenhar pixel por pixel na grade (como os bichos e as mãos do FPS) ou o Juvent desenhar num app de pixel art e mandar o PNG.</li>
   <li>Teste do online com os dois celulares de verdade.</li>
 </ul>
 
 <h2 id="licoes"><b>10</b>CUIDADOS (COISAS QUE JÁ DERAM PROBLEMA)</h2>
 <ul>
-  <li><b>Nome global repetido:</b> <code>MG</code> era o volume geral do som e foi usado de novo nos minigames, e o jogo inteiro parou. A base dos minigames virou <code>MJ</code>. Antes de criar um nome global, procure se já existe.</li>
+  <li><b>Nome global repetido:</b> <code>MG</code> era o volume geral do som e foi usado de novo nos minigames, e o jogo inteiro parou. A base dos minigames virou <code>MJ</code>. Aconteceu de novo com <code>NOMES</code> (já existe na lojinha): os nicks viraram <code>NICKS</code>. O <code>node --check</code> não pega isso porque olha um arquivo por vez; só o navegador acusa. Antes de criar um nome global, procure se já existe.</li>
   <li><b>Primeiro quadro com tempo negativo</b> gerava quadro de animação inválido e quebrava o desenho. O loop limita o <code>dt</code> entre 0 e 0,1.</li>
   <li><b>Chapéu flutuando, auréola no pé, óculos parecendo caixa preta:</b> cada bicho tem a cabeça numa altura. Use <code>HAT_BASE</code> e <code>accPos</code> e teste nos 4 bichos.</li>
   <li><b>Botões cobrindo a arena</b> na guerra de neve: por isso o chão dos minigames é a 62% da altura.</li>
