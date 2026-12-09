@@ -10,6 +10,12 @@ const STATIONS=[
   {id:'dance',nome:'PISTA DE DANÇA',sub:'em breve',x:-2,z:17,r:2.6,ok:false},
   {id:'car',nome:'CORRIDA DE CARRO',sub:'em breve',x:7,z:15,r:2.6,ok:false}];
 let HB=null,hubNear=null;
+// ilha 3D pronta (models/ilha-neve.glb): carrega uma vez, só no visual 3D ALTO
+let ILHA_G=null;
+function addIlha(sc,src){const o=src.clone(true);const b=new THREE.Box3().setFromObject(o);const sz=b.getSize(new THREE.Vector3());const s=54/Math.max(sz.x,sz.z,.001);o.scale.setScalar(s);
+  const b2=new THREE.Box3().setFromObject(o);const c=b2.getCenter(new THREE.Vector3());o.position.set(-c.x,-b2.max.y,-c.z);
+  o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});sc.add(o);return o}
+if(typeof GLTFLoader!=='undefined'&&vis===0){new GLTFLoader().load('models/ilha-neve.glb',g=>{ILHA_G=g.scene;if(HB){HB.procIsl.forEach(o=>o.visible=false);addIlha(HB.sc,ILHA_G)}},undefined,()=>{})}
 // clima do mundo (cada celular escolhe o seu)
 const CLIMAS={
   verao:{nome:'VERÃO',sky:0xbfe6ff,hemi:1.05,sun:1.6,sunC:0xfff4e0,ground:'grass',edge:'grass',path:'dirt',water:true,roof:'wood'},
@@ -42,6 +48,7 @@ function initHub(){
   const R=rng(42);
 
   // ---- a ilha flutuante: topo de neve com borda irregular, pedra marrom embaixo ----
+  const n0=sc.children.length;
   const IR=27;
   const top=new THREE.CylinderGeometry(IR,IR*.97,1.6,64,1);{const p=top.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x),r=Math.hypot(x,z);if(r>1){const k=1+Math.sin(a*5)*.025+Math.sin(a*11+1)*.015;p.setX(i,x*k);p.setZ(i,z*k)}}top.computeVertexNormals()}
   add(top,S({map:TEX[CL.ground](12,12)}),0,-.8,0);
@@ -52,6 +59,8 @@ function initHub(){
   const under=organic(new THREE.ConeGeometry(IR*.98,20,40,8),1.4,.35,7);
   add(under,S({map:TEX.rock(6,4),color:0xb07a52}),0,-11.5,0).rotation.x=Math.PI;
   for(let i=0;i<8;i++){const a=R()*Math.PI*2,r=8+R()*16;add(organic(new THREE.DodecahedronGeometry(.8+R()*1.2,1),.2,2,i),S({map:TEX.rock(1,1),color:0xb07a52}),Math.cos(a)*r,-16-R()*10,Math.sin(a)*r)}
+  const procIsl=sc.children.slice(n0);
+  if(ILHA_G){procIsl.forEach(o=>o.visible=false);addIlha(sc,ILHA_G)}
   // nuvens embaixo e em volta
   const cM=S({color:CL.night?0x6a6898:0xffffff,transparent:true,opacity:CL.night?.5:.85,roughness:1}),CG=organic(new THREE.SphereGeometry(1,12,8),.12,2.5,3);
   for(let i=0;i<14;i++){const g=new THREE.Group(),a=R()*Math.PI*2,r=34+R()*30;for(let k=0;k<5;k++){const b=new THREE.Mesh(CG,cM);const s=2+R()*2.5;b.scale.set(s*1.5,s*.7,s);b.position.set(k*2.6-5,R(),R()*2);g.add(b)}
@@ -160,7 +169,7 @@ function initHub(){
   const ng=new THREE.BufferGeometry();ng.setAttribute('position',new THREE.BufferAttribute(np,3));const snow=new THREE.Points(ng,new THREE.PointsMaterial({color:CL.fall||0xffffff,size:CL.fall?.22:.12}));snow.visible=!!(CL.snow||CL.fall);sc.add(snow);
   if(CL.night){const sp=new Float32Array(300*3);for(let i=0;i<300;i++){const a=Math.random()*Math.PI*2,e=Math.random()*1.2+.1;sp[i*3]=Math.cos(a)*150*Math.cos(e);sp[i*3+1]=Math.sin(e)*150;sp[i*3+2]=Math.sin(a)*150*Math.cos(e)}const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));sc.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,fog:false})))}
   const parts=new THREE.InstancedMesh(new THREE.BoxGeometry(.12,.12,.12),new THREE.MeshBasicMaterial({color:0xffffff}),80);parts.count=0;parts.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(240),3);sc.add(parts);
-  return{sc,cam,sun,peng,ring,snow,np,parts,cx:0,cz:4};
+  return{sc,cam,sun,peng,ring,snow,np,parts,cx:0,cz:4,procIsl};
 }
 let HBflag=null,HBdance=null;
 
