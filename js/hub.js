@@ -11,11 +11,11 @@ const STATIONS=[
   {id:'car',nome:'CORRIDA DE CARRO',sub:'em breve',x:7,z:15,r:2.6,ok:false}];
 let HB=null,hubNear=null;
 // ilha 3D pronta (models/ilha-neve.glb): carrega uma vez, só no visual 3D ALTO
-let ILHA_G=null;
+let ILHA_G=null,ILHA_ST='';
 function addIlha(sc,src){const o=src.clone(true);const b=new THREE.Box3().setFromObject(o);const sz=b.getSize(new THREE.Vector3());const s=54/Math.max(sz.x,sz.z,.001);o.scale.setScalar(s);
   const b2=new THREE.Box3().setFromObject(o);const c=b2.getCenter(new THREE.Vector3());o.position.set(-c.x,-b2.max.y,-c.z);
   o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});sc.add(o);return o}
-if(typeof GLTFLoader!=='undefined'&&typeof DRACOLoader!=='undefined'&&vis===0){const dr=new DRACOLoader();dr.setDecoderPath('vendor/draco/');const gl=new GLTFLoader();gl.setDRACOLoader(dr);const st=t=>{const el=document.getElementById('hSt');if(el)el.textContent=t};st('ILHA: BAIXANDO...');gl.load('models/ilha-neve.glb',g=>{ILHA_G=g.scene;st('ILHA: OK');if(HB){HB.procIsl.forEach(o=>o.visible=false);addIlha(HB.sc,ILHA_G)}},x=>{if(x.total)st('ILHA: '+Math.round(x.loaded/x.total*100)+'%')},e=>{st('ILHA: ERRO '+(e&&e.message||e));console.warn('ilha 3D não carregou',e)})}
+if(typeof GLTFLoader!=='undefined'&&typeof DRACOLoader!=='undefined'&&vis===0){const dr=new DRACOLoader();dr.setDecoderPath('vendor/draco/');const gl=new GLTFLoader();gl.setDRACOLoader(dr);const st=t=>{ILHA_ST=t;const el=document.getElementById('hSt');if(el)el.textContent=(el.dataset.base||'')+' · '+t};st('ILHA: BAIXANDO...');gl.load('models/ilha-neve.glb',g=>{ILHA_G=g.scene;st('ILHA: OK');if(HB){HB.procIsl.forEach(o=>o.visible=false);addIlha(HB.sc,ILHA_G)}},x=>{if(x.total)st('ILHA: '+Math.round(x.loaded/x.total*100)+'%')},e=>{st('ILHA: ERRO '+(e&&e.message||e));console.warn('ilha 3D não carregou',e)})}
 // clima do mundo (cada celular escolhe o seu)
 const CLIMAS={
   verao:{nome:'VERÃO',sky:0xbfe6ff,hemi:1.05,sun:1.6,sunC:0xfff4e0,ground:'grass',edge:'grass',path:'dirt',water:true,roof:'wood'},
@@ -181,7 +181,8 @@ function enterHub(){
   hide('sHub');$('hctl').style.display='block';cv.style.display='none';$('g3').style.display='block';
   HP[0].x=-1.2;HP[1].x=1.2;HP.forEach(p=>{p.z=4;p.y=0;p.vy=0});
   $('hClima').textContent='CLIMA: '+(CLIMAS[clima]||CLIMAS.verao).nome;
-  $('hSt').textContent=mode==='solo'?'MUNDO · SOZINHO':'MUNDO · DUPLA CONECTADA';
+  $('hSt').dataset.base=mode==='solo'?'MUNDO · SOZINHO':'MUNDO · DUPLA CONECTADA';
+  $('hSt').textContent=$('hSt').dataset.base+' · VIS '+vis+' · '+(ILHA_ST||'ILHA: SEM CARREGAR');
 }
 function renderHub2d(){
   $('hbList').innerHTML=STATIONS.map(s=>`<button class="big px ${s.ok?(s.id==='loja'?'pYel':s.id==='climb'?'pBlue':'pPink'):'pDark'}" data-id="${s.id}" ${s.ok?'':'disabled'}>${s.nome}<small>${s.sub}</small></button>`).join('');
