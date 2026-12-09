@@ -90,12 +90,14 @@ function lojaPreview(){
     LP={rd,sc,cam,k:null,on:false}}
   if(LP.k)LP.sc.remove(LP.k.g);const c=getMyCos();LP.k=makeAnimal(c.animal,new THREE.Color(c.body).getHex(),new THREE.Color(c.scarf).getHex());applyCos3d(LP.k,c);LP.sc.add(LP.k.g);
   if(!LP.on){LP.on=true;const loop=()=>{if(!$('sLoja').classList.contains('show')){LP.on=false;return}requestAnimationFrame(loop);const t=performance.now()/1000;
-    LP.k.g.rotation.y=Math.sin(t*.8)*.9;LP.k.inner.position.y=Math.abs(Math.sin(t*3))*.04;LP.k.flip[0].rotation.z=-.3-Math.sin(t*3)*.2;LP.k.flip[1].rotation.z=.3+Math.sin(t*3)*.2;
+    LP.k.g.rotation.y=LP.rot!=null?LP.rot:Math.sin(t*.8)*.9;LP.k.inner.position.y=Math.abs(Math.sin(t*3))*.04;LP.k.flip[0].rotation.z=-.3-Math.sin(t*3)*.2;LP.k.flip[1].rotation.z=.3+Math.sin(t*3)*.2;
     LP.k.eyes.forEach(e=>e.scale.y=e.userData.sy*((t%3)<.12?.12:1));LP.rd.render(LP.sc,LP.cam)};loop()}}
 function abrirLoja(){show('sLoja');renderLoja()}
 function renderLoja(){
   const c=getMyCos();
-  $('ljTabs').innerHTML=Object.keys(CAT).map(k=>`<button class="mini px ${k===lojaTab?'pYel':'pDark'}" data-t="${k}">${CAT[k].nome}</button>`).join('');
+  // bicho pronto já vem pintado: some a aba de cor
+  const tabs=Object.keys(CAT).filter(k=>!(k==='body'&&typeof usaBichoPronto==='function'&&usaBichoPronto()));if(!tabs.includes(lojaTab))lojaTab=tabs[0];
+  $('ljTabs').innerHTML=tabs.map(k=>`<button class="mini px ${k===lojaTab?'pYel':'pDark'}" data-t="${k}">${CAT[k].nome}</button>`).join('');
   $('ljItens').innerHTML=CAT[lojaTab].itens.map(v=>{const on=c[lojaTab]===v,isCol=v[0]==='#';
     return `<button class="ljIt px ${on?'pYel':'pDark'}" data-v="${v}">${isCol?`<span class="sw" style="background:${v}"></span>`:`<span class="ljN">${NOMES[v]||v}</span>`}<small>${on?'USANDO':'GRÁTIS'}</small></button>`}).join('');
   $('ljTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{lojaTab=b.dataset.t;renderLoja()});

@@ -16,7 +16,7 @@ function setVisual(){
   $('mLite').textContent='VISUAL: '+(use3d?VIS_TXT[vis]:'2D LEVE');
 }
 
-function q3(){const s=Math.min(innerWidth/W,innerHeight/H);return vis===0?s*Math.min(devicePixelRatio||1,1.5):Math.max(1.5,s*.6)}
+function q3(){const s=Math.min(innerWidth/W,innerHeight/H);return vis===0?s*Math.min(devicePixelRatio||1,2):Math.max(1.5,s*.6)}
 function resize3d(){if(!R3)return;Q3=q3();R3.rd.setSize(Math.round(W*Q3),Math.round(H*Q3),false);R3.cam.aspect=W/H;R3.cam.updateProjectionMatrix()}
 
 function pxTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);

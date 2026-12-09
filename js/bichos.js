@@ -7,8 +7,37 @@ const BICHOS={
 
 function makePenguin(body,scarf){return makeAnimal('pinguim',body,scarf)}
 // bicho estilo chibi: cabeção, olhão brilhante, corpinho redondo, contorno de desenho
+// medidas de cada bicho pronto (topo da cabeça, olhos, pescoço), calculadas uma vez
+const BICHO_MED={};
+function medBicho(type,geo){if(BICHO_MED[type])return BICHO_MED[type];
+  // centraliza pela cabeça (rabo grande de raposa/gato tirava do centro)
+  {const p=geo.attributes.position;let my=0;for(let i=0;i<p.count;i++)my=Math.max(my,p.getY(i));let sx=0,sz=0,n=0;
+    for(let i=0;i<p.count;i++)if(p.getY(i)>my*.55&&p.getY(i)<my*.85){sx+=p.getX(i);sz+=p.getZ(i);n++}geo.translate(-sx/n,0,-sz/n)}
+  const p=geo.attributes.position;let top=0;
+  for(let i=0;i<p.count;i++)if(Math.abs(p.getX(i))<.06)top=Math.max(top,p.getY(i));
+  const ey=top*.6,ny=top*.45;let face=0,neck=0;
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(Math.abs(x)<.12&&Math.abs(y-ey)<.06)face=Math.max(face,z);if(Math.abs(y-ny)<.025&&Math.abs(x)<.05)neck=Math.max(neck,Math.abs(z))}
+  return BICHO_MED[type]={top,ey,ny,face,neck:Math.max(.16,Math.min(neck,.34))}}
+function usaBichoPronto(){return typeof BICHOS_G!=='undefined'&&!!BICHOS_G&&vis<2}
+// bicho pronto (modelo 3D feito no Triverse): pintado, com cachecol, chapéu e acessório no lugar certo
+function makeAnimalPronto(type,body,scarf){
+  const src=BICHOS_G.mesh[type]||BICHOS_G.mesh.pinguim,M=medBicho(type,src.geometry);
+  const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
+  const m=new THREE.Mesh(src.geometry,BICHOS_G.mat);m.castShadow=true;inner.add(m);
+  const scarfMat=toonMat(scarf),bodyMat=toonMat(body);
+  const sc=new THREE.Mesh(new THREE.TorusGeometry(M.neck*.96,.065,12,32),scarfMat);sc.rotation.x=Math.PI/2;sc.position.y=M.ny;sc.castShadow=true;inner.add(sc);
+  const tp=new THREE.Group();tp.position.set(M.neck*.5,M.ny-.02,M.neck*.75);inner.add(tp);const tm=new THREE.Mesh(new THREE.BoxGeometry(.1,.22,.05),scarfMat);tm.position.y=-.1;tp.add(tm);
+  const dummy=()=>{const o=new THREE.Object3D();inner.add(o);return o};
+  const flip=[dummy(),dummy()],feet=[dummy(),dummy()],eyes=[0,1].map(()=>{const o=dummy();o.userData.sy=1;return o});
+  const hat=new THREE.Group();hat.position.y=M.top-.06;hat.scale.setScalar(1.25);inner.add(hat);
+  // acessórios foram feitos pros olhos em y=-.2 e frente em z=.33 do grupo
+  const acc=new THREE.Group();acc.scale.setScalar(1.12);acc.position.set(0,M.ey+.2*1.12,M.face-.36*1.12);inner.add(acc);
+  outline(sc,0x2a1840,1);outline(m,0x2a1840,.8);
+  return{g,inner,flip,feet,eyes,tail:tp,bodyMat,scarfMat,hat,acc,type,glb:true};
+}
 function makeAnimal(type,body,scarf){
   if(!BICHOS[type])type='pinguim';
+  if(usaBichoPronto())return makeAnimalPronto(type,body,scarf);
   const T=c=>toonMat(c);
   const bodyMat=T(body),scarfMat=T(scarf),white=T(0xfdfaff),dark=T(0x1a1030),pink=T(0xff9cbc),orange=T(0xffa23a),shine=new THREE.MeshBasicMaterial({color:0xffffff});
   const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
@@ -63,7 +92,7 @@ function makeAnimal(type,body,scarf){
   return{g,inner,flip,feet,eyes,tail:P||duck?tp:tail,bodyMat,scarfMat,hat,acc,type};
 }
 // troca o modelo quando a pessoa muda de bicho
-function swapAnimals(list,scale){if(!list)return;list.forEach((k,i)=>{const c=COSP[i];if(k.type===c.animal)return;
+function swapAnimals(list,scale){if(!list)return;list.forEach((k,i)=>{const c=COSP[i];if(k.type===c.animal&&!!k.glb===usaBichoPronto())return;
   const nk=makeAnimal(c.animal,new THREE.Color(c.body).getHex(),new THREE.Color(c.scarf).getHex());const par=k.g.parent;
   nk.g.position.copy(k.g.position);nk.g.rotation.copy(k.g.rotation);nk.g.scale.copy(k.g.scale);if(par){par.remove(k.g);par.add(nk.g)}list[i]=nk})}
 
