@@ -86,9 +86,10 @@
 <div class="scr" id="sLoja">
   <div class="logo" style="font-size:16px">LOJINHA</div>
   <div class="sub">tudo grátis · toca pra usar</div>
-  <canvas id="ljPrev" width="48" height="40"></canvas>
-  <div id="ljTabs" class="ljt"></div>
-  <div id="ljItens" class="lji"></div>
+  <div class="ljWrap">
+    <div class="ljPv"><canvas id="ljCv" width="220" height="220"></canvas><canvas id="ljPrev" width="48" height="40"></canvas><button class="mini px pYel" id="ljBicho">TROCAR BICHO</button></div>
+    <div class="ljSide"><div id="ljTabs" class="ljt"></div><div id="ljItens" class="lji"></div></div>
+  </div>
   <button class="big px pBlue" id="ljBack">PRONTO</button>
 </div>
 
@@ -121,6 +122,7 @@
 <script src="js/render.js"></script>
 <script src="js/fotos.js"></script>
 <script src="js/tex.js"></script>
+<script src="js/toon.js"></script>
 <script src="js/render3d.js"></script>
 <script src="js/bichos.js"></script>
 <script src="js/hub.js"></script>

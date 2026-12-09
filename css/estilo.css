@@ -65,3 +65,8 @@ button[disabled]{opacity:.5}
 #hClima{position:absolute;top:max(104px,calc(env(safe-area-inset-top) + 94px));right:12px;pointer-events:auto;font-size:8px;padding:10px 12px}
 #bcList canvas{width:60px;height:60px;image-rendering:pixelated}
 #sBicho{z-index:12}
+.ljWrap{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(900px,96vw)}
+.ljPv{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none}
+#ljCv{width:220px;height:220px;background:radial-gradient(circle,#5a3fa0 0,#2a1c4e 70%);border:4px solid #0b0618;border-radius:12px}
+.ljSide{display:flex;flex-direction:column;gap:10px;align-items:center;min-width:0;flex:1}
+@media (orientation:landscape){.ljWrap{flex-direction:row;align-items:flex-start}#ljCv{width:200px;height:200px}.lji{max-height:46vh;overflow-y:auto}#sLoja .sub{display:none}}

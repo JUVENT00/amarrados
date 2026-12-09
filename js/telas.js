@@ -24,7 +24,7 @@ $('mSolo').onclick=()=>{unlock();deitar();startGame('solo')};
 $('mLite').onclick=()=>{vis=(vis+1)%3;try{localStorage.setItem('amarrados-vis',String(vis))}catch(e){}setVisual()};
 $('mPub').onclick=()=>{unlock();deitar();hide('sMenu');show('sLobby');publicRoom()};
 $('lBack').onclick=toMenu;$('jBack').onclick=toMenu;$('mB').onclick=toHub;$('bMenu').onclick=toHub;
-$('hMenu').onclick=toMenu;$('mBicho').onclick=()=>abrirBichos();$('hClima').onclick=()=>trocarClima();$('hbSair').onclick=toMenu;$('hLoja').onclick=()=>abrirLoja();$('ljBack').onclick=()=>hide('sLoja');
+$('hMenu').onclick=toMenu;$('mBicho').onclick=()=>abrirBichos();$('hClima').onclick=()=>trocarClima();$('hbSair').onclick=toMenu;$('hLoja').onclick=()=>abrirLoja();$('ljBack').onclick=()=>hide('sLoja');$('ljBicho').onclick=()=>abrirBichos(()=>renderLoja());
 $('fSair').onclick=toHub;$('fpB').onclick=toHub;$('fpA').onclick=()=>goScene('fish');
 $('lCopy').onclick=()=>{try{navigator.clipboard.writeText($('lCode').textContent)}catch(e){}};
 $('jGo').onclick=()=>{unlock();joinRoom()};

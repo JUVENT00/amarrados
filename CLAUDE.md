@@ -15,12 +15,13 @@ Mundo dos pinguins com minigames. Começou como AMARRADOS (jogo co-op: dois ping
 - `js/online.js`: PeerJS (SALA DO JOGO sem código, com id fixo: quem chega primeiro abre e é o azul; ou sala com código de 4 letras). Cada jogador simula o **próprio** pinguim e manda posição a 30Hz; o outro é interpolado.
 - `js/telas.js`: menu, vitória, botões. Controla a cena atual (`scene`: menu, hub, climb, fish). `goScene(s)` troca de cena e avisa o outro celular (msg `go`).
 - `js/loja.js`: lojinha (tudo grátis): cor, cachecol, chapéu, acessório, cor da corda, efeito/rastro. `myCos` salvo no celular, `COSP[0/1]` = visual de cada pinguim, sincroniza com a dupla (msg `cos`). Aplica no 2D (`rebuildSprites`, sprites 12x17 com espaço pro chapéu) e no 3D (`applyCos3d`).
-- `js/hub.js`: o MUNDO, hub 3D aberto com joystick. Estações em `STATIONS` (AMARRADOS, LOJINHA, PESCA e os "em breve": guerra de neve, corrida no gelo, pista de dança, corrida de carro). Posição da dupla pela msg `h`. Ilha flutuante inspirada no modelo do Meshy. Botão CLIMA (`CLIMAS`: verão com grama, outono com folhas, neve, noite) reconstrói a ilha; salvo no celular. No 2D LEVE vira lista de botões (`sHub`).
-- `js/bichos.js`: escolha de bicho (pinguim, gato, coelho, raposa, urso, pato, sapo). `makeAnimal()` faz todos com as mesmas partes animáveis; `swapAnimals()` troca o modelo; tela `sBicho` aparece na primeira vez. No 2D LEVE continua sprite de pinguim.
+- `js/hub.js`: o MUNDO, hub 3D aberto com joystick. Estações em `STATIONS` (AMARRADOS, LOJINHA, PESCA e os "em breve": guerra de neve, corrida no gelo, pista de dança, corrida de carro). Posição da dupla pela msg `h`. Ilha flutuante inspirada no modelo do Meshy. Botão CLIMA (`CLIMAS`: verão com grama, outono com folhas, neve, noite) reconstrói a ilha; salvo no celular. Cada lugar tem casinha própria (lojinha com toldo e vitrine, base da montanha, casinha de pesca, forte de neve, pista de gelo, casinha disco, garagem), feita com `house()`. No 2D LEVE vira lista de botões (`sHub`).
+- `js/bichos.js`: bichos estilo chibi (cabeção, olhão com brilho, bochecha, contorno). Escolha de bicho (pinguim, gato, coelho, raposa, urso, pato, sapo). `makeAnimal()` faz todos com as mesmas partes animáveis; `swapAnimals()` troca o modelo; tela `sBicho` aparece na primeira vez. No 2D LEVE continua sprite de pinguim.
 - `js/pesca.js`: minigame PESCA NO GELO (2D, 60s, sozinho contra o computador ou online, placar pela msg `fs`).
 - `js/fx.js`: partículas e animações (poeira ao cair, brilho do peixe, confete na bandeira, amassadinho ao pousar). Usado pelos dois visuais.
 - `js/fotos.js`: fotos de textura reais (CC0 do ambientCG: neve, pedra, madeira, gelo, casca), reduzidas pra 128px e embutidas em base64 (cópias em `texturas/`).
 - `js/tex.js`: texturas pixel art geradas no código + `photo()` pras fotos, `organic()` que entorta formas (pedra, árvore, montanha não ficam lisas), `makeTree()` e `makeMountain()`.
+- `js/toon.js`: visual de desenho animado: `toonMat()` (luz em faixas) e `outline()` (contorno escuro com espessura fixa na tela). Bichos, acessórios e casinhas usam isso; no 3D LEVE o contorno some.
 - `js/render.js`: visual **2D leve** (pixel art em canvas). Também tem `zoneTick()` (banner das zonas, flash).
 - `js/render3d.js`: visual **3D (2.5D)** com Three.js r149: modelos 3D, câmera de lado seguindo os pinguins, resolução baixa pixelada (`Q3`). A física continua 2D; o 3D só desenha. Mapa aberto: sem paredes desenhadas (o limite dos lados é invisível), chão de neve com pinheiros, nuvens e montanhas. Botão VISUAL alterna `vis`: 0 = 3D ALTO, 1 = 3D LEVE, 2 = 2D LEVE.
 - `manifest.webmanifest`, `sw.js`, `icones/`: deixam o jogo instalável como app (pelo link do GitHub Pages).
@@ -33,6 +34,6 @@ Guerra de bola de neve, corrida no gelo, pista de dança (ritmo) e corrida de ca
 
 ## Regras
 - Mantém leve: além de Three.js e PeerJS, sem bibliotecas novas. O 3D roda em resolução baixa e o 2D leve tem que continuar funcionando pro celular fraco.
-- Visual em pixel art, sem emoji e sem cara de template.
+- Visual: bichos e casinhas em estilo desenho animado (toon + contorno), botões em pixel art, sem emoji e sem cara de template. O Juvent odeia forma geométrica aparente: tudo arredondado, com detalhe, contorno e textura.
 - Texturas novas vão em `texturas/` e embutidas no `js/fotos.js` (só CC0 ou liberadas). Nada de forma geométrica lisa: usa textura e `organic()`.
 - Fala com o Juvent em português, direto e curto. Ele não programa: explica o que mudou, não o código.
