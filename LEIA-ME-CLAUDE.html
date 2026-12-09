@@ -125,6 +125,7 @@ footer{margin-top:50px;text-align:center;color:var(--mu);font-size:13px}
   <li><b>KART</b> com modo 7 e estação nova na vila.</li>
   <li><b>GUERRA DE URSINHO</b> em primeira pessoa e bichos de frente e de costas.</li>
   <li><b>09/12/2026:</b> o jogo passa a se chamar <b>PENGU</b> e vira jogo pra várias pessoas (textos sem "ela", nada de nome de jogo dos outros). A vila ganha o botão JOGOS com viagem de trenó, corrida segurando o joystick e volta na porta do jogo (ver <a href="#agora">AGORA</a>).</li>
+  <li><b>09/12/2026, depois:</b> na GUERRA DE URSINHO as mãozinhas estavam finas "parecendo palito". Viraram patinhas gordinhas com a cara de cada bicho (dedinhos e meia no gato, pelo no coelho, asa com pá larga nos pinguins), balançam quando a câmera gira e seguram uma bola de neve maior.</li>
 </ol>
 
 <h2 id="codigo"><b>04</b>COMO O CÓDIGO É ORGANIZADO</h2>
@@ -204,7 +205,7 @@ window.ENV.slice(-3)                   // o que este celular mandou</code></pre>
 
 <h2 id="publicar"><b>07</b>COMO PUBLICAR</h2>
 <ol>
-  <li>Sobe o número do cache em <code>sw.js</code> (ex.: <code>pengu-v9</code> → <code>pengu-v10</code>). O service worker pega da rede primeiro, mas o número novo garante que a cópia velha seja apagada.</li>
+  <li>Sobe o número do cache em <code>sw.js</code> (ex.: <code>pengu-v10</code> → <code>pengu-v11</code>). O service worker pega da rede primeiro, mas o número novo garante que a cópia velha seja apagada.</li>
   <li>Atualiza o <code>CLAUDE.md</code> e a seção <a href="#agora">AGORA</a> deste arquivo.</li>
   <li>Commit na <code>main</code> com mensagem em português descrevendo o que mudou pro jogador, e push. O GitHub Pages atualiza em mais ou menos 1 minuto.</li>
   <li>Confere abrindo <code>https://juvent00.github.io/amarrados/sw.js</code> e vendo o número novo.</li>
@@ -248,6 +249,7 @@ window.ENV.slice(-3)                   // o que este celular mandou</code></pre>
   <li><b>Textos curtos nos botões:</b> o texto pequeno embaixo do nome do botão estourava. Use 2 ou 3 palavras.</li>
   <li><b>Dança longa demais:</b> 6 voltas da música davam 100 s. Ficou em 3 (~50 s).</li>
   <li><b>Servidor local morrendo</b> no ambiente de teste: rode com <code>setsid nohup python3 -m http.server 8765 &amp;</code>.</li>
+  <li><b>Mãozinhas do FPS:</b> ele reclamou de mão fina "parecendo palito". Mantenha as patinhas gordinhas (<code>fpBraco</code>).</li>
   <li><b>FPS:</b> nascer virado pra parede, nuvem de neve gigante colada na câmera e ursinho flutuando ao lado da mão já foram corrigidos. Cuidado ao mexer em <code>FP_SPAWN</code> e em <code>fpMaos</code>.</li>
 </ul>
 

@@ -61,16 +61,42 @@ function fpUrso(){const[c,g]=mkC(26,28),o='#3a2010',b='#a0642f',l='#c8874a',d='#
   pRect(g,9,9,2,2,o);pRect(g,16,9,2,2,o);pPix(g,9,9,'#ffffff');pPix(g,16,9,'#ffffff');
   pRect(g,8,16,4,3,o);pRect(g,15,16,4,3,o);pRect(g,9,16,3,2,'#e8455a');pRect(g,15,16,3,2,'#e8455a');pRect(g,12,16,3,3,'#b8283e');return c}
 function fpBola(){const[c,g]=mkC(12,12);pOval(g,6,6,5,5,'#8a96c8');pOval(g,6,6,4,4,'#ffffff');pOval(g,7,7,3,3,'#e4ecfb');pRect(g,3,3,2,2,'#ffffff');pPix(g,8,8,'#c4d0f0');return c}
+// bola de neve na mão: maior que a que voa, com brilho e sombra pontilhada
+function fpBolaMao(){const[c,g]=mkC(18,18);pOval(g,9,9,8,8,'#6e7ab0');pOval(g,9,9,7,7,'#c4d0f0');pOval(g,8,8,6,6,'#e8eefc');pOval(g,7,7,4,4,'#ffffff');pRect(g,5,4,2,2,'#ffffff');for(let y=10;y<16;y++)for(let x=4;x<15;x++)if((x+y)%3===0&&Math.hypot(x-9,y-9)<6.5&&Math.hypot(x-9,y-9)>3.5)pPix(g,x,y,'#a8b6e0');return c}
 function fpPuff(){const[c,g]=mkC(11,11);[[5,1],[5,9],[1,5],[9,5],[2,2],[8,8],[2,8],[8,2]].forEach(([x,y])=>pRect(g,x,y,1,1,'#ffffff'));pOval(g,5,5,2,2,'#ffffff');return c}
-// braço/asinha do teu bicho entrando pela beirada de baixo (luz de cima-esquerda, contorno escuro)
-function fpBraco(animal){const pal=PET_PAL[animal],[c,g]=mkC(36,46),o=PET_OUT;
-  const cap=(x1,y1,x2,y2,r1,r2,cor,ponta)=>{for(let pass=0;pass<2;pass++){const e=pass?0:1;
-    for(let y=0;y<46;y++)for(let x=0;x<36;x++){const dx=x2-x1,dy=y2-y1,L2=dx*dx+dy*dy,t=Math.max(0,Math.min(1,((x+.5-x1)*dx+(y+.5-y1)*dy)/L2)),r=r1+(r2-r1)*t+e,cx=x1+dx*t,cy=y1+dy*t,nx=(x+.5-cx)/r,ny=(y+.5-cy)/r;
-      if(nx*nx+ny*ny>1)continue;if(!pass){pPix(g,x,y,o);continue}const lz=-nx*.6-ny*.75;let cc=lz>.4?cor.L:lz<-.3?cor.D:cor.B;if(ponta&&t>.82)cc=lz>.2?ponta.L:ponta.B;pPix(g,x,y,cc)}}};
-  const pelo=animal==='gato'||animal==='coelho';
-  if(!pelo)cap(31,46,12,13,8,4.5,{L:pal.L,B:pal.B,D:pal.D});
-  else{cap(31,46,13,14,6.5,5.5,{L:pal.L,B:pal.B,D:pal.D},{L:pal.w,B:pal.g});if(animal==='gato'){[[24,30],[20,24],[27,37]].forEach(([x,y])=>{pRect(g,x,y,3,1,pal.t)})}
-    pPix(g,10,10,pal.y);pPix(g,13,9,pal.y);pPix(g,9,13,pal.y)}
+// patinha/asinha GORDINHA do teu bicho, saindo da beirada de baixo da tela (luz de cima-esquerda, contorno escuro)
+// gato: braço laranja listrado com meia creme e 3 dedinhos; coelho: tudo branquinho e fofo (pelo nas beiradas);
+// pinguim e pinguina: asa larga e achatada com a beirada de baixo clarinha. Centro da patinha = (FP_PX, FP_PY) no desenho.
+const FP_PX=27,FP_PY=27;
+function fpBraco(animal){const pal=PET_PAL[animal],o=PET_OUT,w=66,h=86,[c,g]=mkC(w,h);
+  const pin=animal==='pinguim'||animal==='pinguina',gato=animal==='gato',coe=animal==='coelho';
+  const S=new Uint8Array(w*h),NX=new Float32Array(w*h),NY=new Float32Array(w*h),TT=new Float32Array(w*h),id=(x,y)=>y*w+x;
+  const ax=53,ay=h+12,px=FP_PX,py=FP_PY,ddx=px-ax,ddy=py-ay,L2=ddx*ddx+ddy*ddy;
+  // braço: cápsula grossa (o coelho ganha tufinhos de pelo nas beiradas)
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const t=Math.max(0,Math.min(1,((x+.5-ax)*ddx+(y+.5-ay)*ddy)/L2)),r=(pin?12.5:14)-(pin?2:2)*t,cx=ax+ddx*t,cy=ay+ddy*t,nx=(x+.5-cx)/r,ny=(y+.5-cy)/r,d=nx*nx+ny*ny;
+    const tufo=coe&&d<=1.32&&(Math.floor(t*16+(nx>0?.5:0))%2===0);
+    if(d<=1||tufo){const k=id(x,y);S[k]=1;NX[k]=nx;NY[k]=ny;TT[k]=t}}
+  // patinha: bola gorda na ponta (no pinguim é a ponta da asa, mais achatada)
+  const rx=pin?16:15,ry=pin?11:13;
+  const bola=(cx,cy,ex,ey,tipo)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const nx=(x+.5-cx)/ex,ny=(y+.5-cy)/ey;if(nx*nx+ny*ny<=1){const k=id(x,y);S[k]=tipo;NX[k]=nx;NY[k]=ny}}};
+  bola(px-(pin?2:0),py-(pin?1:0),rx,ry,2);
+  // dedinhos (gato e coelho): 3 bolinhas na beirada de cima da patinha, cada uma com seu brilho
+  if(!pin)[[-9,-8],[0,-11],[9,-8]].forEach(([ox,oy])=>bola(px+ox,py+oy,5.6,5,3));
+  // contorno (passo 1) e cor com luz e sombra (passo 2)
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(S[id(x,y)])continue;let viz=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const xx=x+i,yy=y+j;if(xx>=0&&yy>=0&&xx<w&&yy<h&&S[id(xx,yy)])viz=1}if(viz)pPix(g,x,y,o)}
+  const braco=pin?{L:pal.L,B:pal.B,D:pal.D}:coe?{L:'#ffffff',B:pal.B,D:pal.D}:{L:pal.L,B:pal.B,D:pal.D};
+  const meia=gato?{L:'#fffdf6',B:pal.w,D:pal.g}:coe?{L:'#ffffff',B:pal.B,D:pal.g}:braco;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=id(x,y),s=S[k];if(!s)continue;const nx=NX[k],ny=NY[k],lz=-nx*.62-ny*.74;
+    const cor=s===1?braco:meia;let cc=pin?(lz>.55?cor.L:lz<-.62?cor.D:cor.B):(lz>.5?cor.L:lz<-.28?cor.D:cor.B);
+    if(lz>.86&&(x+y)%2===0)cc=cMix(cor.L,'#ffffff',.55);
+    if(gato&&s===1){const tb=TT[k];if((tb>.22&&tb<.3)||(tb>.42&&tb<.5)||(tb>.62&&tb<.7))cc=lz<-.28?cMix(pal.t,o,.3):pal.t}
+    if(pin&&nx>.5&&ny>-.7)cc=nx>.8?pal.g:cMix(pal.g,'#ffffff',.45); // beirada clarinha da asa
+    if(pin&&s===1&&nx<.5&&lz<=.55&&lz>=-.62&&((x*3+y*5)%23===0))cc=cMix(cor.B,cor.D,.5); // peninhas
+    pPix(g,x,y,cc)}
+  // risquinhos entre os dedinhos
+  if(!pin)[-4.5,4.5].forEach(ox=>{const x=Math.round(px+ox);let y=0;while(y<h&&!S[id(x,y)])y++;for(let k=0;k<4;k++)pPix(g,x,y+k,k<2?o:meia.D)});
+  // almofadinha rosa aparecendo embaixo dos dedos (gato e coelho)
+  if(!pin){pPix(g,px-1,py-3,pal.p);pPix(g,px,py-3,pal.p);pPix(g,px+1,py-3,pal.p)}
   return c}
 function fpSprites(){if(FP.spr.urso)return;FP.spr.urso=fpUrso();FP.spr.bola=fpBola();FP.spr.puff=fpPuff();
   FP.spr.pinho=(()=>{const[c,g]=mkC(26,40);pinheiro(g,13,39,38,77);return c})();FP.spr.boneco=(()=>{const[c,g]=mkC(18,26);boneco(g,9,25);return c})();
@@ -132,7 +158,7 @@ function fpTick(dt){const st=mgTempo(dt),g=ctx;tNow+=dt;
   FP.flash=Math.max(0,FP.flash-dt*1.6);FP.hit=Math.max(0,FP.hit-dt);FP.shake=Math.max(0,FP.shake-dt);
   FP.ps.forEach(p=>{p.tonto=Math.max(0,p.tonto-dt);p.cd=Math.max(0,p.cd-dt);p.jt+=dt});
   // eu: girar (arrastando o dedo ou setas), andar (joystick ou WASD), tacar (ATIRA ou espaço), trocar (TROCA ou X)
-  let giro=FPIN.giro;FPIN.giro=0;if(keys.ArrowLeft)giro-=2.6*dt;if(keys.ArrowRight)giro+=2.6*dt;eu.a=angN(eu.a+giro);
+  let giro=FPIN.giro;FPIN.giro=0;if(keys.ArrowLeft)giro-=2.6*dt;if(keys.ArrowRight)giro+=2.6*dt;eu.a=angN(eu.a+giro);FP.sway=(FP.sway||0)+(Math.max(-1,Math.min(1,giro/Math.max(dt,.001)/5))-(FP.sway||0))*Math.min(1,dt*9);
   if(jogo&&eu.tonto<=0){let f=-FPIN.jy,s=FPIN.jx;if(keys.KeyW||keys.ArrowUp)f=1;if(keys.KeyS||keys.ArrowDown)f=-1;if(keys.KeyA)s=-1;if(keys.KeyD)s=1;
     const m=Math.hypot(f,s);if(m>1){f/=m;s/=m}const ca=Math.cos(eu.a),sa=Math.sin(eu.a),vx=(ca*f*3-sa*s*2.6)*dt,vy=(sa*f*3+ca*s*2.6)*dt;
     const ox=eu.x,oy=eu.y;fpMove(eu,vx,vy);eu.ando=Math.hypot(eu.x-ox,eu.y-oy)>.0005?1:0;if(eu.ando)eu.fase+=dt*9;
@@ -217,16 +243,17 @@ function fpDesenha(g,dt){
 // mãozinhas do teu bicho segurando o ursinho (ou a bola de neve), com a animação de tacar
 function fpMaos(g){const eu=FP.eu,key='b'+eu.animal;if(!FP.spr[key])FP.spr[key]=fpBraco(eu.animal);const br=FP.spr[key];
   const cdTot=eu.mun==='urso'?.6:.38,t=eu.jt;let dx=0,dy=0,segura=true;
-  if(t<.08){dx=4;dy=6}else if(t<.2){dx=-14;dy=-10;segura=false}else if(t<.36){dy=24;segura=false}else if(t<cdTot){dy=Math.round(24*(1-(t-.36)/(cdTot-.36)))}
+  if(t<.08){dx=7;dy=8}else if(t<.2){dx=-22;dy=-14;segura=false}else if(t<.36){dy=46;segura=false}else if(t<cdTot){dy=Math.round(46*(1-(t-.36)/(cdTot-.36)))}
   const bob=eu.ando?Math.abs(Math.sin(eu.fase))*3:Math.sin(tNow*2)*1;dy+=Math.round(bob);dx+=eu.ando?Math.round(Math.sin(eu.fase)*2):0;
-  if(eu.tonto>0){dy+=30;dx+=Math.round(Math.sin(tNow*20)*3)}
-  const bx=Math.round(W*.6)+dx,by=H+dy;
-  // mão esquerda (parada, lá embaixo)
-  g.save();g.translate(Math.round(W*.26)-dx/2,0);g.scale(-1,1);g.drawImage(br,-18,H-26+Math.round(bob));g.restore();
-  // o que tá segurando
-  const px=bx+6,py=by-32; // ponta da asinha/patinha
-  if(segura){const it=eu.mun==='urso'?FP.spr.urso:FP.spr.bola;g.drawImage(it,Math.round(px-it.width/2+1),Math.round(py-it.height+5))}
-  g.drawImage(br,bx-6,by-44)}
+  dx-=Math.round((FP.sway||0)*12); // girando a câmera, as mãos ficam um tiquinho pra trás
+  if(eu.tonto>0){dy+=44;dx+=Math.round(Math.sin(tNow*20)*3)}
+  const bx=Math.round(W*.63)+dx,by=H-30+dy; // centro da patinha da direita
+  // mão esquerda, descansando lá embaixo
+  const lx=Math.round(W*.27)-Math.round(dx/3),ly=H-12+Math.round(bob)+(eu.tonto>0?30:0)+(t<.2?0:Math.round(Math.max(0,dy)/4));
+  g.save();g.translate(lx,0);g.scale(-1,1);g.drawImage(br,-FP_PX,ly-FP_PY);g.restore();
+  // o que tá segurando: em cima da patinha, com os dedinhos na frente
+  if(segura){if(!FP.spr.bolaMao)FP.spr.bolaMao=fpBolaMao();const it=eu.mun==='urso'?FP.spr.urso:FP.spr.bolaMao,pin=eu.animal.startsWith('pingu'),base=by-(pin?13:16)+(pin?(eu.mun==='urso'?6:4):1);g.drawImage(it,Math.round(bx-it.width/2-(pin?2:0)),Math.round(base-it.height))}
+  g.drawImage(br,bx-FP_PX,by-FP_PY)}
 
 // joystick (andar) e arrastar na direita (girar a câmera)
 {const base=$('gJoy'),knob=$('gJoyK');let pid=null;
