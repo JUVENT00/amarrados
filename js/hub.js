@@ -10,6 +10,15 @@ const STATIONS=[
   {id:'dance',nome:'PISTA DE DANÇA',sub:'em breve',x:-2,z:17,r:2.6,ok:false},
   {id:'car',nome:'CORRIDA DE CARRO',sub:'em breve',x:7,z:15,r:2.6,ok:false}];
 let HB=null,hubNear=null;
+// clima do mundo (cada celular escolhe o seu)
+const CLIMAS={
+  verao:{nome:'VERÃO',sky:0xbfe6ff,hemi:1.05,sun:1.6,sunC:0xfff4e0,ground:'grass',edge:'grass',path:'dirt',water:true,roof:'wood'},
+  outono:{nome:'OUTONO',sky:0xf6d2a8,hemi:1,sun:1.5,sunC:0xffe0b8,ground:'leaves',edge:'dirt',path:'dirt',water:true,roof:'wood',fall:0xe8833a},
+  neve:{nome:'NEVE',sky:0xe7c6ec,hemi:1,sun:1.55,sunC:0xfff0dc,ground:'snow',edge:'snow',path:'path',water:false,roof:'snow',snow:true},
+  noite:{nome:'NOITE',sky:0x1c1640,hemi:.5,sun:.5,sunC:0x9fb0ff,ground:'snow',edge:'snow',path:'path',water:false,roof:'snow',snow:true,night:true}};
+let clima='verao';try{clima=localStorage.getItem('amarrados-clima')||'verao'}catch(e){}
+function trocarClima(){const ks=Object.keys(CLIMAS);clima=ks[(ks.indexOf(clima)+1)%ks.length];try{localStorage.setItem('amarrados-clima',clima)}catch(e){}
+  if(HB){HB=initHub();applyCosAll()}$('hClima').textContent='CLIMA: '+CLIMAS[clima].nome}
 const HP=[{x:-1.2,z:4,y:0,vy:0,ry:0,mv:0},{x:1.2,z:4,y:0,vy:0,ry:0,mv:0}]; // posições no mundo (0 azul, 1 rosa)
 const joy={x:0,y:0},HPART=[];let hjc=0;
 
@@ -21,29 +30,30 @@ function labelTex(txt,sub,col){const c=document.createElement('canvas');c.width=
 
 function initHub(){
   if(!R3)return null;
-  const sc=new THREE.Scene();sc.background=new THREE.Color(0xe7c6ec);sc.fog=new THREE.Fog(0xe7c6ec,45,110);
+  const CL=CLIMAS[clima]||CLIMAS.verao;
+  const sc=new THREE.Scene();sc.background=new THREE.Color(CL.sky);sc.fog=new THREE.Fog(CL.sky,45,120);
   const cam=new THREE.PerspectiveCamera(45,W/H,.5,250);
-  sc.add(new THREE.HemisphereLight(0xf0e8ff,0x6a4a7a,1));
-  const sun=new THREE.DirectionalLight(0xfff0dc,1.55);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.001;
+  sc.add(new THREE.HemisphereLight(CL.night?0x8090ff:0xf0e8ff,0x6a4a7a,CL.hemi));
+  const sun=new THREE.DirectionalLight(CL.sunC,CL.sun);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.001;
   Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:90});sc.add(sun,sun.target);
   const S=o=>new THREE.MeshStandardMaterial({roughness:.85,metalness:0,...o});
   const add=(geo,mat,x,y,z,par=sc)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;par.add(m);return m};
-  const mSnow=S({map:TEX.snow(1,1)}),mWood=S({map:TEX.wood(1,1)}),mLogs=S({map:TEX.logs(2,2)}),mPost=S({color:0x7a4a2a});
+  const mSnow=S({map:TEX.snow(1,1)}),mEdge=S({map:TEX[CL.edge](1,1)}),mRoof=CL.roof==='snow'?mSnow:S({map:TEX.wood(1,1),color:0xd06a5a}),mWood=S({map:TEX.wood(1,1)}),mLogs=S({map:TEX.logs(2,2)}),mPost=S({color:0x7a4a2a});
   const R=rng(42);
 
   // ---- a ilha flutuante: topo de neve com borda irregular, pedra marrom embaixo ----
   const IR=27;
   const top=new THREE.CylinderGeometry(IR,IR*.97,1.6,64,1);{const p=top.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x),r=Math.hypot(x,z);if(r>1){const k=1+Math.sin(a*5)*.025+Math.sin(a*11+1)*.015;p.setX(i,x*k);p.setZ(i,z*k)}}top.computeVertexNormals()}
-  add(top,S({map:TEX.snow(18,18)}),0,-.8,0);
+  add(top,S({map:TEX[CL.ground](12,12)}),0,-.8,0);
   // borda com neve escorrendo e pingentes
   for(let i=0;i<70;i++){const a=i/70*Math.PI*2,r=IR*(1+Math.sin(a*5)*.025)-.2;
-    add(organic(new THREE.SphereGeometry(1,8,6),.15,3,i),mSnow,Math.cos(a)*r,-1.3,Math.sin(a)*r).scale.set(1.3,.7+R()*.5,1.3);
-    if(i%2)add(new THREE.ConeGeometry(.12,.7+R()*.6,5),S({color:0xd8f2ff,roughness:.2}),Math.cos(a)*(r+.3),-2.2,Math.sin(a)*(r+.3)).rotation.x=Math.PI}
+    add(organic(new THREE.SphereGeometry(1,8,6),.15,3,i),mEdge,Math.cos(a)*r,-1.3,Math.sin(a)*r).scale.set(1.3,.7+R()*.5,1.3);
+    if(CL.snow&&i%2)add(new THREE.ConeGeometry(.12,.7+R()*.6,5),S({color:0xd8f2ff,roughness:.2}),Math.cos(a)*(r+.3),-2.2,Math.sin(a)*(r+.3)).rotation.x=Math.PI}
   const under=organic(new THREE.ConeGeometry(IR*.98,20,40,8),1.4,.35,7);
   add(under,S({map:TEX.rock(6,4),color:0xb07a52}),0,-11.5,0).rotation.x=Math.PI;
   for(let i=0;i<8;i++){const a=R()*Math.PI*2,r=8+R()*16;add(organic(new THREE.DodecahedronGeometry(.8+R()*1.2,1),.2,2,i),S({map:TEX.rock(1,1),color:0xb07a52}),Math.cos(a)*r,-16-R()*10,Math.sin(a)*r)}
   // nuvens embaixo e em volta
-  const cM=S({color:0xffffff,transparent:true,opacity:.85,roughness:1}),CG=organic(new THREE.SphereGeometry(1,12,8),.12,2.5,3);
+  const cM=S({color:CL.night?0x6a6898:0xffffff,transparent:true,opacity:CL.night?.5:.85,roughness:1}),CG=organic(new THREE.SphereGeometry(1,12,8),.12,2.5,3);
   for(let i=0;i<14;i++){const g=new THREE.Group(),a=R()*Math.PI*2,r=34+R()*30;for(let k=0;k<5;k++){const b=new THREE.Mesh(CG,cM);const s=2+R()*2.5;b.scale.set(s*1.5,s*.7,s);b.position.set(k*2.6-5,R(),R()*2);g.add(b)}
     g.position.set(Math.cos(a)*r,-14+R()*22,Math.sin(a)*r);g.rotation.y=-a;sc.add(g)}
 
@@ -51,12 +61,12 @@ function initHub(){
   const flakeT=tx('floco',64,64,(g,w,h)=>{g.fillStyle='#a9b8e0';g.fillRect(0,0,w,h);g.fillStyle='#8c9dd0';g.beginPath();g.arc(32,32,30,0,7);g.fill();g.fillStyle='#c8d4f2';g.beginPath();g.arc(32,32,26,0,7);g.fill();
     g.strokeStyle='#ffffff';g.lineWidth=3;for(let k=0;k<6;k++){const a=k*Math.PI/3;g.beginPath();g.moveTo(32,32);g.lineTo(32+Math.cos(a)*20,32+Math.sin(a)*20);g.stroke();
       const mx=32+Math.cos(a)*13,my=32+Math.sin(a)*13;g.beginPath();g.moveTo(mx,my);g.lineTo(mx+Math.cos(a+.7)*6,my+Math.sin(a+.7)*6);g.moveTo(mx,my);g.lineTo(mx+Math.cos(a-.7)*6,my+Math.sin(a-.7)*6);g.stroke()}});
-  add(new THREE.CylinderGeometry(3.4,3.4,.08,40),S({map:flakeT}),0,.04,3).castShadow=false;
+  add(new THREE.CylinderGeometry(3.4,3.4,.08,40),S({map:flakeT,color:0xb4bfe0}),0,.04,3).castShadow=false;
   // caminhos de neve pisada
-  const pathM=S({map:TEX.path(1,6)});
+  const pathM=S({map:CL.path==='dirt'?TEX.dirt(1,5):TEX.path(1,6)});
   STATIONS.forEach(s=>{const d=Math.hypot(s.x,s.z-3)-3,p=add(new THREE.BoxGeometry(2,.05,d),pathM,s.x/2,.025,(s.z+3)/2);p.rotation.y=Math.atan2(s.x,s.z-3);p.castShadow=false});
   // postes de luz quentinha
-  [[-4,7],[4,7],[-6,-2],[6,-2],[0,-7]].forEach(([x,z])=>{add(new THREE.CylinderGeometry(.08,.1,2.4,6),S({color:0x3a2a4a}),x,1.2,z);add(new THREE.SphereGeometry(.22,10,8),new THREE.MeshStandardMaterial({color:0xffe6a0,emissive:0xffb840,emissiveIntensity:1.4}),x,2.5,z)});
+  [[-4,7],[4,7],[-6,-2],[6,-2],[0,-7]].forEach(([x,z])=>{add(new THREE.CylinderGeometry(.08,.1,2.4,6),S({color:0x3a2a4a}),x,1.2,z);add(new THREE.SphereGeometry(.22,10,8),new THREE.MeshStandardMaterial({color:0xffe6a0,emissive:0xffb840,emissiveIntensity:CL.night?3:1.4}),x,2.5,z)});
 
   // ---- estações ----
   const lab=[];
@@ -81,17 +91,17 @@ function initHub(){
       ['#ff6fae','#ffd23f','#5fe3c6','#3f74e6','#e8455a','#ffd23f','#ff6fae'].forEach((c,i)=>{const t=i/6,x=-2.6+t*5.2,y=2.9-Math.sin(t*Math.PI)*.5;const f=add(new THREE.ConeGeometry(.22,.4,3),S({color:c}),x,y,2.1,g);f.rotation.x=Math.PI})}
     else if(s.id==='fish'){
       const pond=organic(new THREE.CylinderGeometry(5,5,.12,40),.25,.8,2);pond.scale(1.25,1,1);
-      add(pond,new THREE.MeshStandardMaterial({map:TEX.ice(4,4),color:0x9fd8ff,roughness:.08,metalness:.15}),0,.06,0,g).castShadow=false;
-      for(let i=0;i<40;i++){const a=i/40*Math.PI*2;add(organic(new THREE.SphereGeometry(.6,8,6),.1,3,i),mSnow,Math.cos(a)*6.2,.05,Math.sin(a)*5,g).scale.set(1.2,.45,1.2)}
+      add(pond,CL.water?new THREE.MeshStandardMaterial({color:0x3aa6e8,roughness:.05,metalness:.3,transparent:true,opacity:.92}):new THREE.MeshStandardMaterial({map:TEX.ice(4,4),color:0x9fd8ff,roughness:.08,metalness:.15}),0,.06,0,g).castShadow=false;
+      for(let i=0;i<40;i++){const a=i/40*Math.PI*2;add(organic(new THREE.SphereGeometry(.6,8,6),.1,3,i),mEdge,Math.cos(a)*6.2,.05,Math.sin(a)*5,g).scale.set(1.2,.45,1.2)}
       [[-1.8,.6],[1.8,-.6]].forEach(([x,z])=>{add(new THREE.CylinderGeometry(.75,.75,.14,18),S({color:0x0e2a44,roughness:.1}),x,.1,z,g);add(new THREE.TorusGeometry(.78,.1,6,18),mSnow,x,.14,z,g).rotation.x=Math.PI/2;
         const rod=add(new THREE.CylinderGeometry(.035,.035,2.2,5),mPost,x+.6,1,z+.3,g);rod.rotation.z=.55});
       // casinha de pesca na beira
-      add(new THREE.BoxGeometry(1.8,1.4,1.6),mLogs,5.4,.7,1.4,g);const rf=add(new THREE.ConeGeometry(1.5,.9,4),mSnow,5.4,1.85,1.4,g);rf.rotation.y=Math.PI/4;
+      add(new THREE.BoxGeometry(1.8,1.4,1.6),mLogs,5.4,.7,1.4,g);const rf=add(new THREE.ConeGeometry(1.5,.9,4),mRoof,5.4,1.85,1.4,g);rf.rotation.y=Math.PI/4;
       add(new THREE.CylinderGeometry(.4,.35,.6,10),S({color:0x6a7a8a}),-4.6,.3,2.6,g)}
     else{
       // casinha de troncos com telhado de neve, janelas acesas e chaminé
       add(new THREE.BoxGeometry(3,2,2.6),mLogs,0,1,0,g);
-      [-1,1].forEach(sd=>{const r=add(new THREE.BoxGeometry(3.6,.25,2),mSnow,0,2.55,sd*.72,g);r.rotation.x=sd*.62});
+      [-1,1].forEach(sd=>{const r=add(new THREE.BoxGeometry(3.6,.25,2),mRoof,0,2.55,sd*.72,g);r.rotation.x=sd*.62});
       add(new THREE.BoxGeometry(.2,1.6,2.4),mLogs,1.5,2,0,g).scale.set(1,1,1);add(new THREE.BoxGeometry(.2,1.6,2.4),mLogs,-1.5,2,0,g);
       add(new THREE.BoxGeometry(.5,1,.5),S({map:TEX.rock(1,1),color:0x9a9aa6}),.9,3.2,-.4,g);
       const win=new THREE.MeshStandardMaterial({color:0xffd27a,emissive:0xffa630,emissiveIntensity:1.1});
@@ -104,13 +114,14 @@ function initHub(){
   for(let i=0;i<10;i++){const a=R()*Math.PI*2,r=9+R()*6;const fg=new THREE.Group();fg.position.set(Math.cos(a)*r,0,Math.sin(a)*r);fg.rotation.y=a;sc.add(fg);
     for(let k=0;k<3;k++)add(new THREE.BoxGeometry(.12,.8,.12),mPost,k*.8,.4,0,fg);add(new THREE.BoxGeometry(1.8,.1,.08),mWood,.8,.55,0,fg)}
   for(let i=0;i<46;i++){const a=i/46*Math.PI*2+R()*.08,r=20+R()*5.5,x=Math.cos(a)*r,z=Math.sin(a)*r;
-    if(STATIONS.some(s=>Math.hypot(s.x-x,s.z-z)<s.r+2.5))continue;const t=makeTree(1+R()*1.1);t.position.set(x,0,z);sc.add(t)}
-  for(let i=0;i<10;i++){const x=(R()-.5)*30,z=(R()-.5)*30;if(Math.hypot(x,z-3)<5||STATIONS.some(s=>Math.hypot(s.x-x,s.z-z)<s.r+3))continue;const t=makeTree(.8+R()*.6);t.position.set(x,0,z);sc.add(t)}
+    if(STATIONS.some(s=>Math.hypot(s.x-x,s.z-z)<s.r+2.5))continue;const t=makeTree(1+R()*1.1,clima);t.position.set(x,0,z);sc.add(t)}
+  for(let i=0;i<10;i++){const x=(R()-.5)*30,z=(R()-.5)*30;if(Math.hypot(x,z-3)<5||STATIONS.some(s=>Math.hypot(s.x-x,s.z-z)<s.r+3))continue;const t=makeTree(.8+R()*.6,clima);t.position.set(x,0,z);sc.add(t)}
   // pinguins
   const peng=[0,1].map(i=>{const k=makePenguin(new THREE.Color(COS_DEF[i].body).getHex(),new THREE.Color(COS_DEF[i].scarf).getHex());k.g.scale.setScalar(1.3);sc.add(k.g);return k});
   const ring=new THREE.Mesh(new THREE.RingGeometry(.55,.75,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7}));ring.rotation.x=-Math.PI/2;ring.position.y=.04;sc.add(ring);
   const NS=200,np=new Float32Array(NS*3);for(let i=0;i<NS;i++){np[i*3]=(Math.random()-.5)*40;np[i*3+1]=Math.random()*20;np[i*3+2]=(Math.random()-.5)*40}
-  const ng=new THREE.BufferGeometry();ng.setAttribute('position',new THREE.BufferAttribute(np,3));const snow=new THREE.Points(ng,new THREE.PointsMaterial({color:0xffffff,size:.12}));sc.add(snow);
+  const ng=new THREE.BufferGeometry();ng.setAttribute('position',new THREE.BufferAttribute(np,3));const snow=new THREE.Points(ng,new THREE.PointsMaterial({color:CL.fall||0xffffff,size:CL.fall?.22:.12}));snow.visible=!!(CL.snow||CL.fall);sc.add(snow);
+  if(CL.night){const sp=new Float32Array(300*3);for(let i=0;i<300;i++){const a=Math.random()*Math.PI*2,e=Math.random()*1.2+.1;sp[i*3]=Math.cos(a)*150*Math.cos(e);sp[i*3+1]=Math.sin(e)*150;sp[i*3+2]=Math.sin(a)*150*Math.cos(e)}const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));sc.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,fog:false})))}
   const parts=new THREE.InstancedMesh(new THREE.BoxGeometry(.12,.12,.12),new THREE.MeshBasicMaterial({color:0xffffff}),80);parts.count=0;parts.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(240),3);sc.add(parts);
   return{sc,cam,sun,peng,ring,snow,np,parts,cx:0,cz:4};
 }
@@ -123,6 +134,7 @@ function enterHub(){
   if(!HB){HB=initHub();applyCosAll()}
   hide('sHub');$('hctl').style.display='block';cv.style.display='none';$('g3').style.display='block';
   HP[0].x=-1.2;HP[1].x=1.2;HP.forEach(p=>{p.z=4;p.y=0;p.vy=0});
+  $('hClima').textContent='CLIMA: '+(CLIMAS[clima]||CLIMAS.verao).nome;
   $('hSt').textContent=mode==='solo'?'MUNDO · SOZINHO':'MUNDO · DUPLA CONECTADA';
 }
 function renderHub2d(){

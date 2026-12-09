@@ -33,6 +33,7 @@
   <div id="hSt" class="hst">MUNDO</div>
   <button id="hMenu" class="px pDark">SAIR</button>
   <button id="hLoja" class="px pYel">LOJINHA</button>
+  <button id="hClima" class="px pBlue">CLIMA</button>
 </div>
 
 <div id="fctl">
@@ -48,6 +49,7 @@
   <button class="big px pBlue" id="mHost">CRIAR SALA COM CÓDIGO<small>quem cria é o azul</small></button>
   <button class="big px pPink" id="mJoin">ENTRAR COM CÓDIGO<small>quem entra é o rosa</small></button>
   <button class="big px" id="mSolo">JOGAR SOZINHO<small>mundo, minigames e lojinha</small></button>
+  <button class="mini px pYel" id="mBicho">TROCAR BICHO</button>
   <button class="mini px pDark" id="mLite">VISUAL: 3D</button>
   <div class="help"><i class="ic" data-i="L" data-s="1"></i><i class="ic" data-i="R" data-s="1"></i> andar &nbsp; <i class="ic" data-i="up" data-s="1"></i> pular &nbsp; <i class="ic" data-i="grab" data-s="1"></i> segurar no chão ou na parede<br>pendurado: <i class="ic" data-i="L" data-s="1"></i><i class="ic" data-i="R" data-s="1"></i> balança · segura <i class="ic" data-i="up" data-s="1"></i> sobe na corda</div>
 </div>
@@ -66,6 +68,12 @@
   <button class="big px pPink" id="jGo">ENTRAR</button>
   <div class="st" id="jSt"></div>
   <button class="mini px pDark" id="jBack">VOLTAR</button>
+</div>
+
+<div class="scr" id="sBicho">
+  <div class="logo" style="font-size:16px">ESCOLHE TEU BICHO</div>
+  <div class="sub">dá pra trocar depois no menu · cada um escolhe o seu</div>
+  <div id="bcList" class="lji"></div>
 </div>
 
 <div class="scr" id="sHub">
@@ -114,6 +122,7 @@
 <script src="js/fotos.js"></script>
 <script src="js/tex.js"></script>
 <script src="js/render3d.js"></script>
+<script src="js/bichos.js"></script>
 <script src="js/hub.js"></script>
 <script src="js/pesca.js"></script>
 <script src="js/main.js"></script>

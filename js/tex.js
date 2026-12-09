@@ -46,7 +46,7 @@ const TEX={
 function photo(key,rx,ry){const k='f:'+key+':'+rx+':'+ry;if(TXC[k])return TXC[k];
   const t=new THREE.TextureLoader().load(FOTOS[key]);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);
   t.anisotropy=4;TXC[k]=t;return t}
-if(typeof FOTOS!=='undefined'){const P={rock:'pedra',snow:'neve',wood:'madeira',ice:'gelo',bark:'casca',mtn:'pedra'};
+if(typeof FOTOS!=='undefined'){const P={rock:'pedra',snow:'neve',wood:'madeira',ice:'gelo',bark:'casca',mtn:'pedra',grass:'grama',dirt:'terra',leaves:'folhas'};
   for(const k in P){const key=P[k];TEX[k]=(rx=1,ry=1)=>photo(key,rx,ry)}}
 function organic(geo,amp,freq=1.3,seed=1){
   const p=geo.attributes.position,v=new THREE.Vector3(),d=new THREE.Vector3();
@@ -58,15 +58,20 @@ function organic(geo,amp,freq=1.3,seed=1){
 function snowCapGeo(){const g=new THREE.BoxGeometry(1,1,1,4,1,4),p=g.attributes.position;
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(y>0)p.setY(i,y+.25*Math.cos(x*2.4)*Math.cos(z*1.1));}
   g.computeVertexNormals();return g}
-// pinheiro com galhos irregulares (geometria compartilhada, leve)
-let TREE=null;
-function makeTree(s){
-  if(!TREE){const M=o=>new THREE.MeshStandardMaterial({roughness:.95,metalness:0,...o});
-    TREE={trunk:new THREE.CylinderGeometry(.15,.21,.8,7,2),layers:[0,1,2].map(k=>organic(new THREE.ConeGeometry(1-k*.25,1.3,12,4),.09,3.2,k+1)),
-      caps:[0,1,2].map(k=>organic(new THREE.ConeGeometry((1-k*.25)*.55,.5,12,2),.05,5,k+4)),
-      mBark:M({map:TEX.bark(1,2),color:0x8a5a3a}),mPine:M({map:TEX.pine(2,1)}),mSnow:M({map:TEX.snow(1,1)})}}
-  const t=new THREE.Group(),add=(geo,mat,y)=>{const m=new THREE.Mesh(geo,mat);m.position.y=y;m.castShadow=true;t.add(m)};
-  add(TREE.trunk,TREE.mBark,.4);TREE.layers.forEach((g,k)=>{add(g,TREE.mPine,1+k*.7);add(TREE.caps[k],TREE.mSnow,1.42+k*.7)});
+// árvores: pinheiro nevado (neve/noite), pinheiro verde + árvore redonda (verão), árvore redonda laranja (outono)
+const TREES={};
+function makeTree(s,season='neve'){
+  const snowy=season==='neve'||season==='noite';
+  if(!TREES[season]){const M=o=>new THREE.MeshStandardMaterial({roughness:.95,metalness:0,...o});
+    TREES[season]={trunk:new THREE.CylinderGeometry(.15,.21,.8,7,2),layers:[0,1,2].map(k=>organic(new THREE.ConeGeometry(1-k*.25,1.3,12,4),.09,3.2,k+1)),
+      caps:[0,1,2].map(k=>organic(new THREE.ConeGeometry((1-k*.25)*.55,.5,12,2),.05,5,k+4)),ball:organic(new THREE.IcosahedronGeometry(1,2),.16,2.2,9),
+      mBark:M({map:TEX.bark(1,2),color:0x8a5a3a}),mPine:M({map:TEX.pine(2,1),color:snowy?0xffffff:0xd8ffd0}),mSnow:M({map:TEX.snow(1,1)}),
+      mLeaf:M({map:TEX.pine(2,2),color:season==='outono'?0xffa040:0xb8f0a0})}}
+  const T=TREES[season],t=new THREE.Group(),add=(geo,mat,y,sc=1)=>{const m=new THREE.Mesh(geo,mat);m.position.y=y;m.scale.setScalar(sc);m.castShadow=true;t.add(m);return m};
+  const round=season==='outono'||(season==='verao'&&(Math.round(s*10)%2===0));
+  add(T.trunk,T.mBark,.4);
+  if(round){add(T.trunk,T.mBark,1.1,.8);add(T.ball,T.mLeaf,2,1.05);add(T.ball,T.mLeaf,2.5,.7).position.x=.3;add(T.ball,T.mLeaf,1.8,.6).position.x=-.5}
+  else T.layers.forEach((g,k)=>{add(g,T.mPine,1+k*.7);if(snowy)add(T.caps[k],T.mSnow,1.42+k*.7)});
   t.scale.setScalar(s);t.rotation.y=s*7;return t}
 // montanha de pedra com neve no topo, toda irregular
 function makeMountain(r,h,col,seed){

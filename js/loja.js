@@ -1,7 +1,7 @@
 // ===== LOJINHA (tudo grátis) e visual de cada pinguim =====
 // myCos = o que ESTE celular escolheu. COSP[0] = pinguim azul (quem abre a sala), COSP[1] = rosa.
-const COS_DEF=[{body:'#3f74e6',scarf:'#ffd23f',hat:'nada',acc:'nada',rope:'#c98a4b',trail:'nada'},
-               {body:'#ff6fae',scarf:'#5fe3c6',hat:'nada',acc:'nada',rope:'#c98a4b',trail:'nada'}];
+const COS_DEF=[{animal:'pinguim',body:'#3f74e6',scarf:'#ffd23f',hat:'nada',acc:'nada',rope:'#c98a4b',trail:'nada'},
+               {animal:'pinguim',body:'#ff6fae',scarf:'#5fe3c6',hat:'nada',acc:'nada',rope:'#c98a4b',trail:'nada'}];
 const CAT={
   body:{nome:'COR',itens:['#3f74e6','#ff6fae','#2a2a3a','#7a4fd6','#2fb37a','#ff8a2a','#e8455a','#f2c230','#5fd0f0','#a0a6b8','#8b5a3c','#ffffff']},
   scarf:{nome:'CACHECOL',itens:['#ffd23f','#5fe3c6','#e8455a','#3f74e6','#ff6fae','#ffffff','#2fb37a','#7a4fd6','#1b1233','#ff8a2a']},
@@ -20,8 +20,8 @@ function applyCosAll(){
   COSP[myIdx()]=getMyCos();
   if(mode==='solo'||mode==='none')COSP[1]={...COS_DEF[1]};
   rebuildSprites();
-  if(typeof R3!=='undefined'&&R3)R3.peng.forEach((k,i)=>applyCos3d(k,COSP[i]));
-  if(typeof HB!=='undefined'&&HB)HB.peng.forEach((k,i)=>applyCos3d(k,COSP[i]));
+  if(typeof R3!=='undefined'&&R3){swapAnimals(R3.peng);R3.peng.forEach((k,i)=>applyCos3d(k,COSP[i]))}
+  if(typeof HB!=='undefined'&&HB){swapAnimals(HB.peng);HB.peng.forEach((k,i)=>applyCos3d(k,COSP[i]))}
 }
 function syncCos(){applyCosAll();if(mode==='host'||mode==='guest')send({t:'cos',c:getMyCos()})}
 function gotCos(c){COSP[1-myIdx()]={...COS_DEF[1-myIdx()],...c};applyCosAll()}

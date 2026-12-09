@@ -1,5 +1,6 @@
 // ===== INÍCIO =====
 gen();prerender();setVisual();camBottom=ROWS*T-H;resetGame();applyCosAll();
+if(!myCos||!myCos.animal)abrirBichos();
 {const a=$('art').getContext('2d');a.drawImage(SPRITES[0][0][0],10,4);a.drawImage(SPRITES[1][0][1],42,4);for(let x=20;x<44;x++){const y=Math.round(15+Math.sin((x-20)/24*Math.PI)*4);a.fillStyle='#6b3a1f';a.fillRect(x,y+1,1,1);a.fillStyle=(x%4<2)?'#d9965a':'#b8743d';a.fillRect(x,y,1,1)}}
 addEventListener('resize',()=>{fit();camBottom=ROWS*T-H;resize3d()});
 let last=performance.now(),acc=0,fn=0;
