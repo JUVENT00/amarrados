@@ -76,6 +76,7 @@ button[disabled]{opacity:.5}
 #sMenu{background:linear-gradient(#0e0820b3,#0e082000 45%,#0e082000 70%,#0e082066);justify-content:space-between;padding:max(26px,env(safe-area-inset-top)) 16px max(26px,env(safe-area-inset-bottom))}
 .mTopo{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:4vh}
 #logo{font-size:44px;letter-spacing:6px}
+.credito{font-size:9px;letter-spacing:2px;color:#c9b8ff;opacity:.85;margin-top:6px}.credito b{color:#ffe066;font-weight:normal}
 .mTopo .sub{text-shadow:2px 2px 0 #0e0820;color:#fff}
 .mBtns{display:flex;flex-direction:column;align-items:center;gap:10px}
 .mBtns .big{width:min(260px,80vw);font-size:13px;padding:14px 10px}
