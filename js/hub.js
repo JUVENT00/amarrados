@@ -33,7 +33,9 @@ function vivo(m,sat=1.35,con=1.08){m.onBeforeCompile=sh=>{sh.fragmentShader=sh.f
 // textura nítida de longe e de lado (filtro anisotrópico) e sem lascas: cor viva mas sem exagero
 function ilhaMat(src){const t=src.map;if(t&&R3){t.anisotropy=Math.min(8,R3.rd.capabilities.getMaxAnisotropy());t.needsUpdate=true}
   // ilha repintada com cores limpas; luz em faixas de desenho animado
-  const m=new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide});
+  // brilho: gelo e água brilham bastante, bandeirinhas um pouco, neve de leve (mapa models/ilha_brilho.webp)
+  const sp=new THREE.TextureLoader().load('models/ilha_brilho.webp');sp.flipY=false;
+  const m=new THREE.MeshPhongMaterial({map:t,specularMap:sp,specular:0xbfd4ff,shininess:55,side:THREE.DoubleSide});
   // trilhas e praça (mais baixas que a neve) ganham um lilás-azulado, pra ilha não ficar toda branca
   m.onBeforeCompile=sh=>{
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vWy;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWy=(modelMatrix*vec4(transformed,1.)).y;');
