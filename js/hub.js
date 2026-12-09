@@ -15,7 +15,7 @@ let ILHA_G=null;
 function addIlha(sc,src){const o=src.clone(true);const b=new THREE.Box3().setFromObject(o);const sz=b.getSize(new THREE.Vector3());const s=54/Math.max(sz.x,sz.z,.001);o.scale.setScalar(s);
   const b2=new THREE.Box3().setFromObject(o);const c=b2.getCenter(new THREE.Vector3());o.position.set(-c.x,-b2.max.y,-c.z);
   o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});sc.add(o);return o}
-if(typeof GLTFLoader!=='undefined'&&vis===0){new GLTFLoader().load('models/ilha-neve.glb',g=>{ILHA_G=g.scene;if(HB){HB.procIsl.forEach(o=>o.visible=false);addIlha(HB.sc,ILHA_G)}},undefined,()=>{})}
+if(typeof GLTFLoader!=='undefined'&&typeof DRACOLoader!=='undefined'&&vis===0){const dr=new DRACOLoader();dr.setDecoderPath('vendor/draco/');const gl=new GLTFLoader();gl.setDRACOLoader(dr);gl.load('models/ilha-neve.glb',g=>{ILHA_G=g.scene;if(HB){HB.procIsl.forEach(o=>o.visible=false);addIlha(HB.sc,ILHA_G)}},undefined,e=>console.warn('ilha 3D não carregou',e))}
 // clima do mundo (cada celular escolhe o seu)
 const CLIMAS={
   verao:{nome:'VERÃO',sky:0xbfe6ff,hemi:1.05,sun:1.6,sunC:0xfff4e0,ground:'grass',edge:'grass',path:'dirt',water:true,roof:'wood'},
