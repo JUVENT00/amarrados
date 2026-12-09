@@ -30,8 +30,10 @@ function glbLoader(){const dr=new DRACOLoader();dr.setDecoderPath('vendor/draco/
 function vivo(m,sat=1.35,con=1.08){m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',
   `#include <map_fragment>
   {vec3 c=diffuseColor.rgb;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,${sat.toFixed(2)});c=(c-.5)*${con.toFixed(2)}+.5;diffuseColor.rgb=clamp(c,0.,1.);}`)};m.needsUpdate=true;return m}
-function ilhaMat(src){const m=new THREE.MeshLambertMaterial({map:src.map,color:0xe6ecf8,side:THREE.DoubleSide});return vivo(m,1.3,1.14)}
-function addIlha(sc){const o=ILHA_G.clone(true);o.traverse(m=>{if(m.isMesh){m.material=ILHA_G.userData.mat;m.receiveShadow=vis===0;m.castShadow=false}});sc.add(o);return o}
+// textura nítida de longe e de lado (filtro anisotrópico) e sem lascas: cor viva mas sem exagero
+function ilhaMat(src){const t=src.map;if(t&&R3){t.anisotropy=Math.min(8,R3.rd.capabilities.getMaxAnisotropy());t.needsUpdate=true}
+  const m=new THREE.MeshLambertMaterial({map:t,color:0xeef2fa,side:THREE.DoubleSide});return vivo(m,1.2,1.06)}
+function addIlha(sc){const mt=ILHA_G.userData.mat;if(mt.map&&R3&&mt.map.anisotropy<2){mt.map.anisotropy=Math.min(8,R3.rd.capabilities.getMaxAnisotropy());mt.map.needsUpdate=true}const o=ILHA_G.clone(true);o.traverse(m=>{if(m.isMesh){m.material=ILHA_G.userData.mat;m.receiveShadow=vis===0;m.castShadow=false}});sc.add(o);return o}
 function hubStatus(t){const el=$('hSt');if(el)el.textContent=(el.dataset.base||'MUNDO')+(t?' · '+t:'')}
 if(vis<2&&typeof GLTFLoader!=='undefined'){
   glbLoader().load(vis===0?'models/ilha.glb':'models/ilha-leve.glb',g=>{ILHA_G=g.scene;let mat=null;ILHA_G.traverse(m=>{if(m.isMesh&&!mat)mat=ilhaMat(m.material)});ILHA_G.userData.mat=mat;
@@ -143,7 +145,7 @@ function renderHub(dt){
   S.cx+=(p.x-S.cx)*Math.min(1,dt*6);S.cz+=(p.z-S.cz)*Math.min(1,dt*6);
   HP.forEach(q=>{const g=ilhaAltura(q.x,q.z);q.gy=q.gy===undefined?g:q.gy+(g-q.gy)*Math.min(1,dt*10)});
   S.cy=(S.cy===undefined?p.gy:S.cy+(p.gy-S.cy)*Math.min(1,dt*4));
-  const land=W>H,oy=land?7:12,oz=land?9:14;let up=0;
+  const land=W>H,oy=land?8.5:13,oz=land?10.5:15;let up=0;
   for(up=0;up<1;up+=.1){const y=S.cy+oy+up*8,z=S.cz+oz*(1-up*.75);if(camLivre(S.cx,S.cy+1,S.cz,S.cx,y,z))break}
   S.up=(S.up===undefined?up:S.up+(up-S.up)*Math.min(1,dt*3));
   S.cam.position.set(S.cx,S.cy+oy+S.up*8,S.cz+oz*(1-S.up*.75));S.cam.lookAt(S.cx,S.cy+1.2,S.cz-(land?1.5:3)*(1-S.up));
