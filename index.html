@@ -23,17 +23,31 @@
   <div class="act px pBlue" id="bG"><i class="ic" data-i="grab" data-s="4"></i><small>SEGURAR</small></div>
   <div class="act px pPink" id="bJ"><i class="ic" data-i="up" data-s="6"></i><small>PULAR</small></div>
   <div class="act px pYel" id="bSw"><i class="ic" data-i="sw" data-s="4"></i><small>TROCAR</small></div>
-  <button id="bMenu" class="px pDark">MENU</button>
+  <button id="bMenu" class="px pDark">MUNDO</button>
+</div>
+
+<div id="hctl">
+  <div id="joy"><div id="joyK"></div></div>
+  <div class="act px pPink" id="hJump"><i class="ic" data-i="up" data-s="6"></i><small>PULAR</small></div>
+  <div class="act px pYel" id="hEnter"><b>ENTRAR</b><small></small></div>
+  <div id="hSt" class="hst">MUNDO</div>
+  <button id="hMenu" class="px pDark">SAIR</button>
+  <button id="hLoja" class="px pYel">LOJINHA</button>
+</div>
+
+<div id="fctl">
+  <div class="act px pYel" id="fBtn"><b>PESCAR</b><small>toca de novo no !</small></div>
+  <button id="fSair" class="px pDark">MUNDO</button>
 </div>
 
 <div class="scr show" id="sMenu">
   <div class="logo">AMARRADOS</div>
-  <div class="sub">2 pinguins · 1 corda · 1 montanha</div>
+  <div class="sub">mundo dos pinguins · minigames · lojinha</div>
   <canvas id="art" width="64" height="24"></canvas>
   <button class="big px pYel" id="mPub">SALA DO JOGO<small>sem código: os dois tocam aqui</small></button>
   <button class="big px pBlue" id="mHost">CRIAR SALA COM CÓDIGO<small>quem cria é o azul</small></button>
   <button class="big px pPink" id="mJoin">ENTRAR COM CÓDIGO<small>quem entra é o rosa</small></button>
-  <button class="big px" id="mSolo">TREINAR SOZINHO<small>controla os dois e troca</small></button>
+  <button class="big px" id="mSolo">JOGAR SOZINHO<small>mundo, minigames e lojinha</small></button>
   <button class="mini px pDark" id="mLite">VISUAL: 3D</button>
   <div class="help"><i class="ic" data-i="L" data-s="1"></i><i class="ic" data-i="R" data-s="1"></i> andar &nbsp; <i class="ic" data-i="up" data-s="1"></i> pular &nbsp; <i class="ic" data-i="grab" data-s="1"></i> segurar no chão ou na parede<br>pendurado: <i class="ic" data-i="L" data-s="1"></i><i class="ic" data-i="R" data-s="1"></i> balança · segura <i class="ic" data-i="up" data-s="1"></i> sobe na corda</div>
 </div>
@@ -54,11 +68,34 @@
   <button class="mini px pDark" id="jBack">VOLTAR</button>
 </div>
 
+<div class="scr" id="sHub">
+  <div class="logo" style="font-size:16px">MUNDO</div>
+  <div class="sub" id="hSt2"></div>
+  <div id="hbList" class="hbl"></div>
+  <button class="mini px pDark" id="hbSair">SAIR</button>
+</div>
+
+<div class="scr" id="sLoja">
+  <div class="logo" style="font-size:16px">LOJINHA</div>
+  <div class="sub">tudo grátis · toca pra usar</div>
+  <canvas id="ljPrev" width="48" height="40"></canvas>
+  <div id="ljTabs" class="ljt"></div>
+  <div id="ljItens" class="lji"></div>
+  <button class="big px pBlue" id="ljBack">PRONTO</button>
+</div>
+
+<div class="scr" id="sFimP">
+  <div class="logo" id="fpT" style="font-size:16px"></div>
+  <div class="sub" id="fpS"></div>
+  <button class="big px pBlue" id="fpA">JOGAR DE NOVO</button>
+  <button class="mini px pDark" id="fpB">VOLTAR PRO MUNDO</button>
+</div>
+
 <div class="scr" id="sMsg">
   <div class="logo" id="mT" style="font-size:16px;line-height:1.6"></div>
   <div class="sub" id="mS"></div>
   <button class="big px pBlue" id="mA">JOGAR DE NOVO</button>
-  <button class="mini px pDark" id="mB">MENU</button>
+  <button class="mini px pDark" id="mB">VOLTAR PRO MUNDO</button>
 </div>
 
 <script src="vendor/three.min.js"></script>
@@ -71,9 +108,12 @@
 <script src="js/controles.js"></script>
 <script src="js/online.js"></script>
 <script src="js/telas.js"></script>
+<script src="js/loja.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/render.js"></script>
 <script src="js/render3d.js"></script>
+<script src="js/hub.js"></script>
+<script src="js/pesca.js"></script>
 <script src="js/main.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>

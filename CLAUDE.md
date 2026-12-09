@@ -1,6 +1,6 @@
 # AMARRADOS
 
-Jogo 2D co-op em pixel art: dois pinguins (azul e rosa) presos por uma corda subindo uma montanha. Privado, feito pro Juvent jogar com uma amiga. O celular dela é fraco, então **leveza vem primeiro**.
+Mundo dos pinguins com minigames. Começou como AMARRADOS (jogo co-op: dois pinguins, azul e rosa, presos por uma corda subindo uma montanha) e virou um hub 3D aberto com minigames e lojinha. Privado, feito pro Juvent jogar com uma amiga. O celular dela é fraco, então **leveza vem primeiro**.
 
 ## Como o projeto é organizado
 - `index.html`: telas (menu, sala, entrar, mensagem) e botões. Carrega os scripts na ordem abaixo.
@@ -13,7 +13,10 @@ Jogo 2D co-op em pixel art: dois pinguins (azul e rosa) presos por uma corda sub
 - `js/controles.js`: toque e teclado. O pulo usa contador `jc` pra não perder toque rápido.
 - `vendor/`: Three.js e PeerJS guardados dentro do projeto (não depende de CDN).
 - `js/online.js`: PeerJS (SALA DO JOGO sem código, com id fixo: quem chega primeiro abre e é o azul; ou sala com código de 4 letras). Cada jogador simula o **próprio** pinguim e manda posição a 30Hz; o outro é interpolado.
-- `js/telas.js`: menu, vitória, botões das telas.
+- `js/telas.js`: menu, vitória, botões. Controla a cena atual (`scene`: menu, hub, climb, fish). `goScene(s)` troca de cena e avisa o outro celular (msg `go`).
+- `js/loja.js`: lojinha (tudo grátis): cor, cachecol, chapéu, acessório, cor da corda, efeito/rastro. `myCos` salvo no celular, `COSP[0/1]` = visual de cada pinguim, sincroniza com a dupla (msg `cos`). Aplica no 2D (`rebuildSprites`, sprites 12x17 com espaço pro chapéu) e no 3D (`applyCos3d`).
+- `js/hub.js`: o MUNDO, hub 3D aberto com joystick. Estações em `STATIONS` (AMARRADOS, LOJINHA, PESCA e os "em breve": guerra de neve, corrida no gelo, pista de dança, corrida de carro). Posição da dupla pela msg `h`. No 2D LEVE vira lista de botões (`sHub`).
+- `js/pesca.js`: minigame PESCA NO GELO (2D, 60s, sozinho contra o computador ou online, placar pela msg `fs`).
 - `js/fx.js`: partículas e animações (poeira ao cair, brilho do peixe, confete na bandeira, amassadinho ao pousar). Usado pelos dois visuais.
 - `js/render.js`: visual **2D leve** (pixel art em canvas). Também tem `zoneTick()` (banner das zonas, flash).
 - `js/render3d.js`: visual **3D (2.5D)** com Three.js r149: modelos 3D, câmera de lado seguindo os pinguins, resolução baixa pixelada (`Q3`). A física continua 2D; o 3D só desenha. Mapa aberto: sem paredes desenhadas (o limite dos lados é invisível), chão de neve com pinheiros, nuvens e montanhas. Botão VISUAL alterna `vis`: 0 = 3D ALTO, 1 = 3D LEVE, 2 = 2D LEVE.
@@ -21,6 +24,9 @@ Jogo 2D co-op em pixel art: dois pinguins (azul e rosa) presos por uma corda sub
 - `js/main.js`: inicia e roda o loop (passo fixo 1/60).
 
 Os scripts são clássicos (não módulos) e compartilham variáveis globais, então a **ordem no index.html importa**.
+
+## Próximos minigames pedidos
+Guerra de bola de neve, corrida no gelo, pista de dança (ritmo) e corrida de carro. Cada um vira uma estação ativa (`ok:true`) e uma cena nova.
 
 ## Regras
 - Mantém leve: além de Three.js e PeerJS, sem bibliotecas novas. O 3D roda em resolução baixa e o 2D leve tem que continuar funcionando pro celular fraco.

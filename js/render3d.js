@@ -7,7 +7,7 @@ const VIS_TXT=['3D ALTO','3D LEVE','2D LEVE'];
 
 function setVisual(){
   lite=vis===2;Q3=vis===0?2.6:1.5;
-  if(!lite&&!R3)R3=init3d();
+  if(!lite&&!R3){R3=init3d();if(R3&&window.applyCosAll)applyCosAll()}
   use3d=!lite&&!!R3;
   if(R3){const hi=vis===0;R3.rd.shadowMap.type=hi?THREE.PCFSoftShadowMap:THREE.BasicShadowMap;R3.sun.shadow.mapSize.set(hi?1024:512,hi?1024:512);
     if(R3.sun.shadow.map){R3.sun.shadow.map.dispose();R3.sun.shadow.map=null}R3.clouds.visible=hi;resize3d()}
@@ -23,22 +23,24 @@ function pxTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.he
 
 function makePenguin(body,scarf){
   const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.65,metalness:0});
+  const bodyMat=M(body),scarfMat=M(scarf);
   const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
   const sph=new THREE.SphereGeometry(1,18,14);
   const add=(geo,mat,x,y,z,sx=1,sy=1,sz=1,par=inner)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;par.add(m);return m};
-  add(sph,M(body),0,.46,0,.4,.46,.38);
+  add(sph,bodyMat,0,.46,0,.4,.46,.38);
   add(sph,M(0xf6f2ff),0,.42,.16,.32,.36,.26);
-  add(sph,M(body),0,.8,-.02,.27,.18,.25);
+  add(sph,bodyMat,0,.8,-.02,.27,.18,.25);
   const eyes=[-1,1].map(s=>{const e=add(sph,M(0x14102a),s*.13,.66,.31,.055,.065,.04);add(sph,M(0xffffff),s*.12+.015,.685,.345,.015,.015,.01);return e});
   add(sph,M(0xff8fb0),-.22,.56,.27,.05,.03,.02);add(sph,M(0xff8fb0),.22,.56,.27,.05,.03,.02);
   const beak=add(new THREE.ConeGeometry(.08,.22,8),M(0xff9a2e),0,.58,.42);beak.rotation.x=Math.PI/2;
-  const sc=add(new THREE.TorusGeometry(.33,.075,8,20),M(scarf),0,.36,0);sc.rotation.x=Math.PI/2;
+  const sc=add(new THREE.TorusGeometry(.33,.075,8,20),scarfMat,0,.36,0);sc.rotation.x=Math.PI/2;
   const tailPiv=new THREE.Group();tailPiv.position.set(.2,.34,.28);inner.add(tailPiv);
-  add(new THREE.BoxGeometry(.1,.26,.06),M(scarf),0,-.12,0,1,1,1,tailPiv);
+  add(new THREE.BoxGeometry(.1,.26,.06),scarfMat,0,-.12,0,1,1,1,tailPiv);
   const flip=[-1,1].map(s=>{const piv=new THREE.Group();piv.position.set(s*.38,.55,0);inner.add(piv);
-    add(sph,M(body),0,-.17,0,.06,.19,.12,piv);return piv});
+    add(sph,bodyMat,0,-.17,0,.06,.19,.12,piv);return piv});
   const feet=[-1,1].map(s=>add(sph,M(0xff9a2e),s*.14,.03,.08,.1,.04,.15));
-  return{g,inner,flip,feet,eyes,tail:tailPiv};
+  const hat=new THREE.Group();hat.position.y=.9;inner.add(hat);const acc=new THREE.Group();acc.position.y=.88;inner.add(acc);
+  return{g,inner,flip,feet,eyes,tail:tailPiv,bodyMat,scarfMat,hat,acc};
 }
 
 function init3d(){
@@ -120,7 +122,7 @@ function init3d(){
     // pinguins, corda, peixes, molas, bandeiras, partículas
     const peng=PAL.map(p=>{const k=makePenguin(new THREE.Color(p.b).getHex(),new THREE.Color(p.s).getHex());sc.add(k.g);return k});
     const marker=new THREE.Mesh(new THREE.ConeGeometry(.16,.3,4),new THREE.MeshBasicMaterial({color:0xffffff}));marker.rotation.x=Math.PI;sc.add(marker);
-    const rope=new THREE.InstancedMesh(new THREE.SphereGeometry(.085,6,5),S({color:0xc98a4b,roughness:.8}),56);rope.castShadow=true;sc.add(rope);
+    const rope=new THREE.InstancedMesh(new THREE.SphereGeometry(.085,6,5),S({color:0xc98a4b,roughness:.8}),56);rope.userData.mat=rope.material;rope.castShadow=true;sc.add(rope);
     const fishM=S({color:0xffb347,roughness:.4,emissive:0x5a3000}),tailM=S({color:0xff8a2a});
     const fish=FISH.map(f=>{const g=new THREE.Group();const b=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),fishM);b.scale.set(.34,.2,.14);g.add(b);
       const t=new THREE.Mesh(new THREE.ConeGeometry(.14,.22,4),tailM);t.rotation.z=Math.PI/2;t.position.x=.4;g.add(t);
@@ -184,7 +186,7 @@ function render3d(dt){
   const a=S.peng[0].g.position,b=S.peng[1].g.position,d=Math.hypot(b.x-a.x,b.y-a.y),sag=Math.max(0,ropeL/10-d)*.55;
   const mx=(a.x+b.x)/2+Math.sin(tNow*2)*sag*.15,my=(a.y+b.y)/2+.45-sag,n=S.rope.count;
   for(let i=0;i<n;i++){const t=i/(n-1),u=1-t;_d3.position.set(u*u*a.x+2*u*t*mx+t*t*b.x,u*u*(a.y+.45)+2*u*t*my+t*t*(b.y+.45),.32);_d3.scale.set(1,1,1);_d3.rotation.set(0,0,0);_d3.updateMatrix();S.rope.setMatrixAt(i,_d3.matrix)}
-  S.rope.instanceMatrix.needsUpdate=true;
+  S.rope.instanceMatrix.needsUpdate=true;S.rope.material.color.set(COSP[0].rope);
   FISH.forEach((f,i)=>{const g=S.fish[i];g.visible=!f.got;if(!f.got){g.rotation.y+=dt*2.2;g.position.y=-f.y/10+Math.sin(tNow*3+f.x)*.12;g.children[1].rotation.y=Math.sin(tNow*12+i)*.5}});
   SPR.forEach((s,i)=>{const g=S.spr[i];g.scale.y=s.t>0?.5:1+Math.sin(tNow*4+i)*.04;g.scale.x=g.scale.z=s.t>0?1.25:1});
   S.flags.forEach((fl,i)=>{if(fl){fl.material.color.set(i<=cp?0xffd23f:0x8b84a8);fl.rotation.y=Math.sin(tNow*4+i)*.3}});

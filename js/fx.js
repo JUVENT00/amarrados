@@ -13,6 +13,7 @@ function fxTick(dt){
     if(g&&!FXS.pg[i]){emit(p.x+4,p.y+p.h,7,'#ffffff',34,12,.45);p.sq=.3}          // poeira de neve ao cair
     if(!g&&FXS.pg[i]&&p.vy<-50){emit(p.x+4,p.y+p.h,4,'#dfe8ff',22,0,.3);p.st=.22} // pulo
     if(g&&Math.abs(p.vx)>40&&Math.random()<dt*9)emit(p.x+4,p.y+p.h,1,'#f3f5ff',12,8,.35); // passinhos
+    if(Math.abs(p.vx)>20&&Math.random()<dt*14){const tc=trailCol(i);if(tc)emit(p.x+4,p.y+4,1,tc,14,4,.7,2)} // efeito da lojinha
     FXS.pg[i]=g;p.sq=Math.max(0,(p.sq||0)-dt);p.st=Math.max(0,(p.st||0)-dt)});
   if(!FXS.fish)FXS.fish=FISH.map(f=>f.got);
   FISH.forEach((f,i)=>{if(f.got&&!FXS.fish[i])emit(f.x,f.y,14,'#ffd23f',65,25,.6);FXS.fish[i]=f.got});
