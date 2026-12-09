@@ -216,7 +216,7 @@ function hubTick(dt){
 function renderHub(dt){
   tNow+=dt;const S=HB,me=myIdx(),p=HP[me];
   S.cx+=(p.x-S.cx)*Math.min(1,dt*6);S.cz+=(p.z-S.cz)*Math.min(1,dt*6);
-  const land=W>H;S.cam.position.set(S.cx,land?6.5:9.5,S.cz+(land?8.5:11.5));S.cam.lookAt(S.cx,1.4,S.cz-(land?1.5:3));
+  const land=W>H;S.cam.position.set(S.cx,land?11:19,S.cz+(land?14:24));S.cam.lookAt(S.cx,1.4,S.cz-(land?1.5:3));
   S.sun.position.set(S.cx+12,25,S.cz+14);S.sun.target.position.set(S.cx,0,S.cz);
   HP.forEach((q,i)=>{const k=S.peng[i],t=tNow+i*1.7;k.g.position.set(q.x,q.y,q.z);
     let d=q.ry-k.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));k.g.rotation.y+=d*Math.min(1,dt*12);
