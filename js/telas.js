@@ -3,7 +3,7 @@
 const show=id=>$(id).classList.add('show'),hide=id=>$(id).classList.remove('show');
 let scene='menu';
 const MINI={}; // minigames novos se registram aqui: MINI.snow={start,tick}
-const ALLSCR=['sMenu','sNome','sModo','sMulti','sOpc','sLobby','sJoin','sMsg','sLoja','sFimP','sJogos'];
+const ALLSCR=['sMenu','sNome','sModo','sMulti','sOpc','sLobby','sJoin','sMsg','sLoja','sFimP','sJogos','sBicho','sOnline','sCodigo'];
 // ---- nickname: salvo no celular, vai junto com as roupinhas pra quem joga contigo ----
 let NOME='';try{NOME=localStorage.getItem('amarrados-nome')||''}catch(e){}
 const NICKS=['','']; // nome de quem tá do outro lado (0 azul, 1 rosa)
@@ -14,7 +14,7 @@ function rotDupla(){return nomeDupla()||'DUPLA'}
 let nomeDepois=null;
 function abrirNome(depois){nomeDepois=depois||null;$('nNome').value=NOME;show('sNome');setTimeout(()=>{try{$('nNome').focus()}catch(e){}},80)}
 function salvaNome(){NOME=limpaNome($('nNome').value);try{localStorage.setItem('amarrados-nome',NOME)}catch(e){}hide('sNome');SFX.moeda();
-  if(mode==='host'||mode==='guest')syncCos();const f=nomeDepois;nomeDepois=null;if(f)f()}
+  if(mode==='host'||mode==='guest')syncCos();if(window.prLiga){prLiga();PR.k=''}const f=nomeDepois;nomeDepois=null;if(f)f()}
 // troca de uma tela de menu pra outra (sem a transição grandona)
 function vaiPara(de,para){hide(de);show(para)}
 // esconde os controles de todas as cenas
@@ -31,14 +31,18 @@ function abreCena(s){
     $('ctl').style.display='block';$('hud').style.display='flex';$('bSw').style.display=mode==='solo'?'flex':'none';resetGame();tocar('montanha');
     setTimeout(()=>{if(scene==='climb')banner('SEGURA O AZUL PRA AGARRAR','juntos até o topo')},700)}
 }
-function goScene(s){MSEED=1+Math.floor(Math.random()*1e6);if(mode==='host'||mode==='guest')send({t:'go',s,sd:MSEED});startScene(s)}
+// troca de lugar e avisa a dupla. Quem criou a sala numera as trocas; se a dupla pediu outra coisa antes de ver a minha, vale a minha
+function goScene(s){MSEED=1+Math.floor(Math.random()*1e6);
+  if(mode==='host')send({t:'go',s,sd:MSEED,n:++NET.goN});else if(mode==='guest')send({t:'go',s,sd:MSEED,vi:NET.goVi});
+  startScene(s)}
 const online=()=>(mode==='host'||mode==='guest')&&conn&&conn.open;
 function toHub(){if(mode==='solo'||online())goScene('hub');else toMenu()}
-function toMenu(){trocaTela(()=>{scene='menu';$('lCopy').style.display='';semControles();ALLSCR.forEach(hide);
-  if(mode==='host')send({t:'bye'});cleanNet();mode='none';resetGame();applyCosAll();show('sMenu');tocar('menu')})}
+function toMenu(){trocaTela(()=>{scene='menu';semControles();ALLSCR.forEach(hide);
+  netSai();netAviso(0);
+  mode='none';NICKS[0]=NICKS[1]='';resetGame();applyCosAll();show('sMenu');tocar('menu')})}
 function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function showWin(s){ganhou('climb');const g=FISH.filter(f=>f.got).length;PL.forEach(p=>p.feliz=99);showMsg('VOCÊS CHEGARAM<br>NO TOPO!','Tempo: '+fmt(s)+'<br>Peixes: '+g+'/'+FISH.length,mode!=='guest')}
-function showMsg(t,s,again){$('mT').innerHTML=t;$('mS').innerHTML=s+(mode==='guest'&&!again&&won?'<br><br>Esperando o azul reiniciar':'');$('mA').style.display=again?'block':'none';show('sMsg')}
+function showMsg(t,s,again){$('mB').style.display='block';$('mC').style.display='none';$('mD').style.display='none';$('mT').innerHTML=t;$('mS').innerHTML=s+(mode==='guest'&&!again&&won?'<br><br>Esperando o azul reiniciar':'');$('mA').style.display=again?'block':'none';show('sMsg')}
 function deitar(){try{const d=document.documentElement;if(document.fullscreenElement)return;const p=d.requestFullscreen?d.requestFullscreen():null;if(p)p.then(()=>{if(screen.orientation&&screen.orientation.lock)return screen.orientation.lock('landscape')}).catch(()=>{})}catch(e){}}
 // tela inicial
 $('mJogar').onclick=()=>{deitar();SFX.abre();if(!NOME){hide('sMenu');abrirNome(()=>show('sModo'))}else vaiPara('sMenu','sModo')};
@@ -50,15 +54,19 @@ $('mSolo').onclick=()=>{deitar();hide('sModo');startGame('solo')};
 $('mMulti').onclick=()=>{SFX.abre();vaiPara('sModo','sMulti')};
 $('moBack').onclick=()=>{SFX.volta();vaiPara('sModo','sMenu')};
 $('muBack').onclick=()=>{SFX.volta();vaiPara('sMulti','sModo')};
-$('mHost').onclick=()=>{deitar();vaiPara('sMulti','sLobby');hostRoom()};
-$('mJoin').onclick=()=>{deitar();vaiPara('sMulti','sJoin');$('jSt').textContent='';setTimeout(()=>$('jCode').focus(),50)};
-$('mPub').onclick=()=>{deitar();vaiPara('sMulti','sLobby');publicRoom()};
+$('mHost').onclick=()=>{deitar();vaiPara('sMulti','sLobby');criarSala('lSt')};
+$('mJoin').onclick=()=>{deitar();vaiPara('sMulti','sJoin');$('jSt').textContent='';$('jSt').classList.remove('dots');setTimeout(()=>$('jCode').focus(),50)};
+$('mOnline').onclick=()=>{deitar();hide('sMulti');abrirOnline(()=>show('sMulti'))};
 $('lBack').onclick=toMenu;$('jBack').onclick=toMenu;$('mB').onclick=toHub;$('bMenu').onclick=toHub;
 $('hMenu').onclick=toMenu;$('hOpc').onclick=()=>abrirOpc();$('hLoja').onclick=()=>abrirLoja();$('ljBack').onclick=()=>{hide('sLoja');SFX.volta()};$('ljBicho').onclick=()=>abrirBichos(()=>renderLoja());
 $('fSair').onclick=toHub;$('fpB').onclick=toHub;$('fpA').onclick=()=>{hide('sFimP');goScene(FIMP.cena||'fish')};
-$('lCopy').onclick=()=>{try{navigator.clipboard.writeText($('lCode').textContent)}catch(e){}};
+$('lCopy').onclick=()=>{try{navigator.clipboard.writeText($('lCode').textContent);netSt('Código copiado!')}catch(e){}};
+$('lShare').onclick=()=>compartilhaSala();
+function joinRoom(){const code=$('jCode').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(code)){$('jSt').classList.remove('dots');$('jSt').textContent='O código tem 4 letras';return}entrarSala(code,'jSt')}
 $('jGo').onclick=()=>{unlock();joinRoom()};
 $('jCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});
+$('mC').onclick=()=>sozinhoAgora();$('mD').onclick=()=>{hide('sMsg');toMenu()};
+$('naS2').onclick=()=>{netAviso(0);netSai();sozinhoAgora()};$('naM').onclick=()=>{netAviso(0);toMenu()};
 $('mA').onclick=()=>{resetGame();hide('sMsg');if(mode==='host')send({t:'reset'})};
 // fim de minigame (placar): mesma tela pra todos os minigames
 const FIMP={cena:null};

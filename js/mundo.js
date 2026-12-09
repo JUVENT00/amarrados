@@ -216,9 +216,11 @@ function desUrso(g,LT,noite){const x=1768,w=88,wy=LT-38,cx=x+w/2;
 function camadaFrente(){const w=Math.ceil(W+WW*1.15)+40,[c,g]=mkC(w,24);const R=rng(77);
   for(let x=0;x<w;x+=50+R()*90){monteNeve(g,x,24,30+R()*30,6+R()*6,Math.floor(R()*99))}return c}
 
-function buildMundo(){const ck=climaAgora();MW={ck,W,H,ceu:ceu(ck),longe:camadaLonge(ck),meio:camadaMeio(ck),vila:camadaVila(ck),frente:camadaFrente(),fx:MW_FX,luzes:LUZES.slice(),cam:0};
+function buildMundo(){const ck=climaAgora(),LTa=MW?MW.LT:null;MW={ck,W,H,LT:laneTop(),ceu:ceu(ck),longe:camadaLonge(ck),meio:camadaMeio(ck),vila:camadaVila(ck),frente:camadaFrente(),fx:MW_FX,luzes:LUZES.slice(),cam:0};
   // brilho das luzes (só à noite): bolinha pontilhada que soma luz
-  MW.glow={};}
+  MW.glow={};
+  // a tela girou (em pé ↔ deitado): o chão mudou de altura, leva os bichos junto
+  if(LTa!=null&&LTa!==MW.LT)HP.forEach(q=>{q.y+=MW.LT-LTa})}
 function glowSpr(r,c){const k=r+c;if(MW.glow[k])return MW.glow[k];const s=Math.ceil(r*2+2),[cv2,g]=mkC(s,s),rgb=hexRGB(c);
   for(let y=0;y<s;y++)for(let x=0;x<s;x++){const d=Math.hypot(x-s/2,y-s/2)/r;if(d>1)continue;const a=(1-d)*(1-d)*.55;if(BAYER[y&3][x&3]/16<a*1.6){g.fillStyle=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a.toFixed(2)})`;g.fillRect(x,y,1,1)}}
   return MW.glow[k]=cv2}
@@ -257,8 +259,9 @@ function hubTick(dt){
   // a dupla: online vem pela rede; sozinho, segue tu (ou vem no trenó amarrado atrás)
   if(mode==='solo'){if(!o.treno){const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy),vm=p.mv===2?7:3.2;if(d>26){const kk=Math.min(1,dt*vm);o.x+=dx*kk*(1-26/d);o.y+=dy*kk*(1-26/d);o.mv=p.mv===2&&d>40?2:1;o.face=dx>0?1:-1}else o.mv=0}
     o.z=Math.max(0,o.z+(o.vz-=520*dt)*dt);if(o.z===0)o.vz=0;if(p.vz>100&&o.z===0&&Math.random()<.5)o.vz=140}
-  else if(o.has){const kk=Math.min(1,dt*12);o.x+=(o.tx-o.x)*kk;o.y+=(o.ty-o.y)*kk;o.z+=(o.tz-o.z)*kk}
-  if(mode!=='solo'&&fn%3===0)send({t:'h',p:[Math.round(p.x),Math.round(p.y),p.face,Math.round(p.z),p.mv]});
+  else if(o.has){const kk=Math.min(1,dt*12),ty=LT+Math.max(4,Math.min(44,o.ry));o.x+=(o.tx-o.x)*kk;o.y+=(ty-o.y)*kk;o.z+=(o.tz-o.z)*kk}
+  // a altura vai em relação ao chão: em pé e deitado o chão fica em lugares diferentes da tela
+  if(mode!=='solo'&&fn%3===0)send({t:'h',p:[Math.round(p.x),Math.round(p.y-LT),p.face,Math.round(p.z),p.mv]});
   HP.forEach(q=>{q.t+=dt*(q.mv===2?1.8:1);q.sq=Math.max(0,(q.sq||0)-dt)});
   const b=$('hEnter');if(hubNear){b.style.display='flex';b.className='act px '+(hubNear.ok?'pYel':'pDark');b.querySelector('b').textContent=hubNear.ok?'ENTRAR':'EM BREVE';b.querySelector('small').textContent=hubNear.nome}else b.style.display='none';
   const alvo=Math.max(0,Math.min(WW-W,p.x-W/2+(RIDE.on?p.face*W*.12:0)));MW.cam+=(alvo-MW.cam)*Math.min(1,dt*(RIDE.on?11:5));
@@ -299,7 +302,8 @@ function trenoSpr(dir){const k=dir>0?'d':'e';if(TRENO[k])return TRENO[k];const G
   for(let x=4;x<=22;x+=6)gSet(G,x,10,'D');gSet(G,2,10,'D');
   gOutline(G,'o');return TRENO[k]=gCanvas(G,{L:'#f2c07a',M:'#c98048',D:'#8a4e24',o:'#3a1e14'},dir<0)}
 const HPART=[];
-function gotHub(a){const o=HP[1-myIdx()];o.tx=a[0];o.ty=a[1];o.face=a[2]>0?1:-1;o.tz=a[3];o.mv=a[4];if(!o.has){o.x=o.tx;o.y=o.ty;o.z=o.tz}o.has=true}
+function gotHub(a){if(!Array.isArray(a)||a.length<5)return;const o=HP[1-myIdx()];o.tx=Math.max(0,Math.min(WW,+a[0]||0));o.ry=+a[1]||20;o.face=a[2]>0?1:-1;o.tz=Math.max(0,+a[3]||0);o.mv=a[4]|0;
+  if(!o.has){o.x=o.tx;o.y=laneTop()+Math.max(4,Math.min(44,o.ry));o.z=o.tz}o.has=true}
 function petQuadro(q){if(q.z>0)return petAnimFr(q.vz>0?'jump':'fall',q.t);if(q.mv)return petAnimFr('walk',q.t);return petAnimFr(q.feliz>0?'happy':'idle',q.t)}
 
 // efeitos animados da vila: fumaça, pisca-pisca, brilhos, globo da discoteca, bandeiras e brilho das luzes à noite
@@ -350,7 +354,7 @@ function renderMundo(dt){
   g.drawImage(MW.frente,-Math.round(cam*1.15),H-14);
   SNOW_H.forEach((s,i)=>{if(LEVE()&&i%2)return;s.y+=s.v*dt;s.x+=Math.sin(tNow+s.o)*6*dt;if(s.y>H){s.y=-2;s.x=Math.random()*W}g.fillStyle=noite?'#dfe4ffcc':'#ffffffdd';g.fillRect(Math.round(((s.x-cam*.3)%W+W)%W),Math.round(s.y),s.s,s.s)});
 }
-function cordaEntre(g,ax,ay,bx,by,cor){const mx=(ax+bx)/2,my=Math.max(ay,by)+3,n=Math.ceil(Math.abs(bx-ax))+2;for(let i=0;i<=n;i++){const t=i/n,u=1-t,x=Math.round(u*u*ax+2*u*t*mx+t*t*bx),y=Math.round(u*u*ay+2*u*t*my+t*t*by);pPix(g,x,y+1,'#6b3a1f');pPix(g,x,y,(i%4<2)?cor:cMix(cor,'#ffffff',.25))}}
+function cordaEntre(g,ax,ay,bx,by,cor){const mx=(ax+bx)/2,my=Math.max(ay,by)+3,n=Math.ceil(Math.abs(bx-ax))+2,sb=cordaSombra(cor);for(let i=0;i<=n;i++){const t=i/n,u=1-t,x=Math.round(u*u*ax+2*u*t*mx+t*t*bx),y=Math.round(u*u*ay+2*u*t*my+t*t*by);pPix(g,x,y+1,sb);pPix(g,x,y,cordaCor(cor,i))}}
 const SNOW_H=Array.from({length:46},()=>({x:Math.random()*420,y:Math.random()*220,v:9+Math.random()*16,s:Math.random()<.25?2:1,o:Math.random()*6}));
 
 // joystick

@@ -126,29 +126,34 @@ const HATPX={
   bone:{r:["...GGGG....","..GGGGGG...","..GHGGGGGGG"],b:2},
   flor:{r:["..p.....y..",".pyp...yry.","..pG.G.Gy..","...GGGGG..."],b:3},
   aureola:{r:["..yyyyyy..",".y......y.","..yyyyyy.."],b:5},
-  gato:{r:[".k......k.","kpk....kpk","kkk....kkk"],b:2}};
+  gato:{r:[".k......k.","kpk....kpk","kkk....kkk"],b:2},
+  // presentes (códigos): coroa de gelo e chapéu de mago
+  coroagelo:{r:["....w.....","...waz....",".w.aAz.w..",".az.aAzaz.",".aAaAAaAz.","zAzAzzAzAz"],b:5},
+  mago:{r:["kk.........","kVvk.......",".kVvvk.....",".kVvyvk....",".kVyyyvk...",".kppyppvk..","kvvvvvvvvvk"],b:6}};
 const HAT_BASE={pinguim:6,pinguina:6,gato:7,coelho:7};
 // acessórios: ref = onde encaixa (olho, peito, nariz ou costas)
 const ACCPX={
   oculos:{r:["...OOOO.","OOOc..wO","..Oc..cO","..Oc..cO","...OOOO."],ref:'olho',dx:-4,dy:-1},
   gravata:{r:["RR","rr","rR","rR","rR",".R"],ref:'peito',dx:2,dy:-1},
   bigode:{r:[".bbbb.","b....b"],ref:'nariz',dx:-3,dy:1},
-  mochila:{r:[".oo.","oMMo","omMo","oMMo","oMMo",".oo."],ref:'costas',dx:0,dy:0}};
+  mochila:{r:[".oo.","oMMo","omMo","oMMo","oMMo",".oo."],ref:'costas',dx:0,dy:0},
+  // presente: asinhas brancas saindo das costas (ficam atrás do corpo)
+  asas:{r:["oo....","oWo...","oWWo..","oXWWo.",".oXWWo","..oXWo","...oo."],ref:'costas',dx:-1,dy:-8,atras:1,pos:{gato:[-1,5],coelho:[-1,7]}}};
 const NARIZ={pinguim:[16,13],pinguina:[16,13],gato:[16,13],coelho:[16,14]};
 function accPos(type,a){const F=PET_FORM[type],[ex,ey]=F.eye;
   if(a.ref==='olho')return[ex+a.dx,ey+a.dy];if(a.ref==='peito')return[ex+a.dx,F.neck+2+a.dy];
   if(a.ref==='nariz')return[NARIZ[type][0]+a.dx,NARIZ[type][1]+a.dy];return[Math.round(F.body[0]-F.body[2])-2+a.dx,F.neck+1+a.dy]}
 // mochila usa as cores do bicho por baixo
 Object.assign(PET_PAL.pinguim,{M:'#8b5a3c',m:'#c98a4b'});Object.assign(PET_PAL.pinguina,{M:'#8b5a3c',m:'#c98a4b'});Object.assign(PET_PAL.gato,{M:'#6b4a2c',m:'#a8763f'});Object.assign(PET_PAL.coelho,{M:'#8b5a3c',m:'#c98a4b'});
-const HAT_COL={b:'#4a2a18',O:'#4a3d78',c:'rgba(170,225,255,.55)',w:'#ffffff',r:'#e8455a',R:'#b8283e',k:'#1d1634',K:'#3a2f5c',y:'#ffd23f',g:'#aab4c8',h:'#6a7090',i:'#fff2d6',I:'#d8c49a',G:'#2fb37a',H:'#7fe0a8',p:'#ff8fc8',M:'#8b5a3c',m:'#c98a4b'};
+const HAT_COL={a:'#c8f4ff',A:'#62c6f4',z:'#2a7cc0',v:'#5b34b0',V:'#8f63e6',b:'#4a2a18',O:'#4a3d78',c:'rgba(170,225,255,.55)',w:'#ffffff',r:'#e8455a',R:'#b8283e',k:'#1d1634',K:'#3a2f5c',y:'#ffd23f',g:'#aab4c8',h:'#6a7090',i:'#fff2d6',I:'#d8c49a',G:'#2fb37a',H:'#7fe0a8',p:'#ff8fc8',M:'#8b5a3c',m:'#c98a4b'};
 
 // imagem final de um quadro, com as cores do cachecol e o que estiver vestindo
 // (chapéu e acessório vão numa camada própria, com cores próprias)
 function petFrame(type,f,cos,flip){
   const G=petFrameGrid(type,f),F=PET_FORM[type],dy=-PET_FR[f][2],H=gGrid(FW,FH);
   const st=tons(cos.scarf||'#ffd23f');
-  const pal={...PET_PAL[type],o:PET_OUT,k:PET_OUT,e:'#ffffff',S:st.d,s:st.m,q:'#ff4f6d',Q:'#c22a48'};
-  const ac=ACCPX[cos.acc];if(ac){const[ax,ay]=accPos(type,ac);gStamp(cos.acc==='mochila'?G:H,ac.r,ax,ay+dy)}
+  const pal={...PET_PAL[type],o:PET_OUT,k:PET_OUT,e:'#ffffff',S:st.d,s:st.m,q:'#ff4f6d',Q:'#c22a48',W:'#ffffff',X:'#c9d6f2'};
+  const ac=ACCPX[cos.acc];if(ac){const[ax,ay]=ac.pos&&ac.pos[type]||accPos(type,ac);if(ac.atras)gStampAtras(G,ac.r,ax,ay+dy);else gStamp(cos.acc==='mochila'?G:H,ac.r,ax,ay+dy)}
   const hp=HATPX[cos.hat];if(hp){
     if(F.laco)for(let y=0;y<9+dy;y++)for(let x=9;x<FW;x++)if('qQ'.includes(G[y][x])||(G[y][x]==='o'&&!'BLDo'.includes(gGet(G,x,y+1))))G[y][x]='.';
     gStamp(H,hp.r,Math.round(F.head[0]-5),HAT_BASE[type]-hp.b+dy)}

@@ -31,7 +31,7 @@ function render(dt){
     pRect(ctx,x-1,y-27,3,3,CP.y1);pPix(ctx,x,y-28,CP.y1);pPix(ctx,x-2,y-26,CP.y1);pPix(ctx,x+2,y-26,CP.y1)}}
   // corda
   const ax=A.x+4,ay=A.y+1-cy,bx=B.x+4,by=B.y+1-cy,d=Math.hypot(bx-ax,by-ay),sag=Math.max(0,ropeL-d)*.55,mx=(ax+bx)/2,my=(ay+by)/2+sag,n=Math.max(8,Math.ceil(d/1.2+sag));
-  for(let i=0;i<=n;i++){const t=i/n,u=1-t,x=u*u*ax+2*u*t*mx+t*t*bx,y=u*u*ay+2*u*t*my+t*t*by;ctx.fillStyle='#6b3a1f';ctx.fillRect(Math.round(x),Math.round(y)+1,1,1);ctx.fillStyle=COSP[0].rope;ctx.globalAlpha=(i%4<2)?1:.8;ctx.fillRect(Math.round(x),Math.round(y),1,1);ctx.globalAlpha=1}
+  for(let i=0;i<=n;i++){const t=i/n,u=1-t,x=u*u*ax+2*u*t*mx+t*t*bx,y=u*u*ay+2*u*t*my+t*t*by;ctx.fillStyle=cordaSombra(COSP[0].rope);ctx.fillRect(Math.round(x),Math.round(y)+1,1,1);ctx.fillStyle=cordaCor(COSP[0].rope,i);ctx.fillRect(Math.round(x),Math.round(y),1,1)}
   // pinguins
   const me=mode==='host'?0:mode==='guest'?1:mode==='solo'?act:-1;
   PART.forEach(q=>{ctx.globalAlpha=Math.min(1,q.l/q.ml*1.5);ctx.fillStyle=q.c;const s=q.s>1?2:1;ctx.fillRect(Math.round(q.x),Math.round(q.y-cy),s,s)});ctx.globalAlpha=1;

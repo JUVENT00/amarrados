@@ -5,6 +5,8 @@
 // grade de letras (pra montar os bichos em camadas antes de virar imagem)
 function gGrid(w,h){return Array.from({length:h},()=>Array(w).fill('.'))}
 function gStamp(G,rows,ox,oy){rows.forEach((r,y)=>{for(let x=0;x<r.length;x++){const ch=r[x];if(ch==='.'||ch===' ')continue;const yy=oy+y,xx=ox+x;if(yy>=0&&yy<G.length&&xx>=0&&xx<G[0].length)G[yy][xx]=ch}})}
+// carimba só onde tá vazio (fica "atrás" do que já tem desenhado)
+function gStampAtras(G,rows,ox,oy){rows.forEach((r,y)=>{for(let x=0;x<r.length;x++){const ch=r[x];if(ch==='.'||ch===' ')continue;const yy=oy+y,xx=ox+x;if(yy>=0&&yy<G.length&&xx>=0&&xx<G[0].length&&G[yy][xx]==='.')G[yy][xx]=ch}})}
 function gSet(G,x,y,ch){if(y>=0&&y<G.length&&x>=0&&x<G[0].length)G[y][x]=ch}
 function gGet(G,x,y){return y>=0&&y<G.length&&x>=0&&x<G[0].length?G[y][x]:'.'}
 // contorno automático: qualquer vazio colado num pixel pintado vira contorno (só onde não tem contorno ainda)

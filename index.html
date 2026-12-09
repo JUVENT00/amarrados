@@ -33,6 +33,7 @@
   <div class="act px pYel" id="hEnter"><b>ENTRAR</b><small></small></div>
   <button id="hJogos" class="px pYel"><i class="ic" data-i="pad" data-s="3"></i>JOGOS</button>
   <div id="hSt" class="hst">MUNDO</div>
+  <button id="hOn" class="px pDark" style="display:none"><i class="dot"></i>ONLINE<b id="hOnN"></b></button>
   <button id="hMenu" class="px pDark">SAIR</button>
   <button id="hLoja" class="px pPink">LOJINHA</button>
   <button id="hOpc" class="px pBlue">OPÇÕES</button>
@@ -61,6 +62,7 @@
     <button class="big px pBlue" id="mOpc">OPÇÕES</button>
     <button class="big px pPink" id="mBicho">TROCAR BICHO</button>
   </div>
+  <div class="onMenu" id="onMenu"></div>
   <div class="credito">DESENVOLVIDO POR <b>JUVENT</b></div>
 </div>
 
@@ -80,9 +82,9 @@
 
 <div class="scr" id="sMulti">
   <div class="tit">MULTIPLAYER</div>
-  <button class="big px pYel" id="mPub">SALA DO JOGO<small>sem código: os dois tocam aqui</small></button>
-  <button class="big px pBlue" id="mHost">CRIAR SALA COM CÓDIGO<small>quem cria é o azul</small></button>
-  <button class="big px pPink" id="mJoin">ENTRAR COM CÓDIGO<small>quem entra é o rosa</small></button>
+  <button class="big px pYel" id="mOnline">ONLINE AGORA<small>vê quem tá no jogo e chama pra jogar</small></button>
+  <button class="big px pBlue" id="mHost">CRIAR SALA<small>manda o convite pra um amigo</small></button>
+  <button class="big px pPink" id="mJoin">ENTRAR COM CÓDIGO<small>digita o código que te mandaram</small></button>
   <button class="mini px pDark" id="muBack">VOLTAR</button>
 </div>
 
@@ -97,6 +99,7 @@
     <div class="orow"><span>CLIMA DA VILA</span><div class="tog" data-k="clima" data-v="auto,dia,tarde,noite" data-n="AUTO,DIA,TARDE,NOITE"></div></div>
     <div class="orow"><span>TEU NOME</span><button class="mini px pBlue" id="oNome"></button></div>
     <div class="orow"><span>VIBRAR</span><div class="tog" data-k="vib" data-v="1,0" data-n="SIM,NÃO"></div></div>
+    <div class="orow"><span>CÓDIGO DE PRESENTE</span><button class="mini px pYel" id="oCod">RESGATAR</button></div>
   </div>
   <div class="mini2">GRÁFICO LEVE: menos detalhe e menos efeito, pra celular mais fraco</div>
   <button class="big px pBlue" id="oBack">PRONTO</button>
@@ -105,9 +108,34 @@
 <div class="scr" id="sLobby">
   <div class="sub">CÓDIGO DA SALA</div>
   <div class="code" id="lCode">····</div>
-  <button class="mini px pDark" id="lCopy">COPIAR CÓDIGO</button>
-  <div class="st dots" id="lSt">Criando sala</div>
+  <div class="lBts"><button class="big px pYel" id="lShare">MANDAR CONVITE<small>link pro WhatsApp</small></button><button class="mini px pDark" id="lCopy">COPIAR CÓDIGO</button></div>
+  <div class="st dots" id="lSt">Abrindo a sala</div>
   <button class="mini px pDark" id="lBack">VOLTAR</button>
+</div>
+
+<div class="scr" id="sOnline">
+  <div class="tit">QUEM TÁ ONLINE</div>
+  <div class="sub" id="onSub"></div>
+  <div id="onList"></div>
+  <div class="st" id="onSt"></div>
+  <button class="mini px pDark" id="onBack">VOLTAR</button>
+</div>
+
+<div class="scr" id="sConv">
+  <div class="cvBox"><canvas id="cvIco" width="22" height="26"></canvas><div class="cvTx"><b id="cvT"></b><span id="cvS"></span></div></div>
+  <div class="cvBarra"><i id="cvBar"></i></div>
+  <div class="cvBts"><button class="big px pYel" id="cvSim">BORA!</button><button class="big px pDark" id="cvNao">AGORA NÃO</button></div>
+  <div class="st" id="cvSt"></div>
+</div>
+
+<div class="scr" id="sCodigo">
+  <div class="tit">CÓDIGO DE PRESENTE</div>
+  <div class="sub" id="cdSub">digita o código que tu ganhou</div>
+  <canvas id="cdCv" width="108" height="96"></canvas>
+  <input id="cdIn" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CÓDIGO">
+  <button class="big px pYel" id="cdOk">RESGATAR</button>
+  <div class="st" id="cdSt"></div>
+  <button class="mini px pDark" id="cdBack">VOLTAR</button>
 </div>
 
 <div class="scr" id="sJoin">
@@ -151,8 +179,12 @@
   <div class="logo" id="mT" style="font-size:16px;line-height:1.6"></div>
   <div class="sub" id="mS"></div>
   <button class="big px pBlue" id="mA">JOGAR DE NOVO</button>
+  <button class="big px pBlue" id="mC" style="display:none">CONTINUAR SOZINHO</button>
   <button class="mini px pDark" id="mB">VOLTAR PRO MUNDO</button>
+  <button class="mini px pDark" id="mD" style="display:none">MENU</button>
 </div>
+
+<div id="netAv"><div class="naBox"><i class="naGira"></i><b id="naT">RECONECTANDO</b><span id="naS"></span></div><div class="naBts" id="naB"><button class="mini px pBlue" id="naS2">SEGUIR SOZINHO</button><button class="mini px pDark" id="naM">MENU</button></div></div>
 
 <script src="vendor/peerjs.min.js"></script>
 <script src="js/config.js"></script>
@@ -180,6 +212,8 @@
 <script src="js/kart.js"></script>
 <script src="js/fps.js"></script>
 <script src="js/menu.js"></script>
+<script src="js/presenca.js"></script>
+<script src="js/presentes.js"></script>
 <script src="js/main.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>

@@ -93,8 +93,14 @@ footer{margin-top:50px;text-align:center;color:var(--mu);font-size:13px}
 <h2 id="jogo"><b>02</b>O JOGO HOJE</h2>
 <p><b>PENGU</b> (até 09/12/2026 se chamava AMARRADOS) é uma vila de neve em pixel art com minigames e lojinha. Roda no navegador, é instalável como app (PWA) e tem online de 2 celulares pelo PeerJS. "AMARRADOS" continua sendo o nome do primeiro jogo, o da montanha.</p>
 <h3>FLUXO DAS TELAS</h3>
-<p>Tela inicial (a vila passa atrás e os dois bichos andam amarrados pela corda) → <b>JOGAR</b>, <b>OPÇÕES</b> ou <b>TROCAR BICHO</b>. JOGAR → <b>SOZINHO</b> (tu e um bicho do computador) ou <b>MULTIPLAYER</b> (SALA DO JOGO sem código: quem chega primeiro abre e é o azul; ou sala com código de 4 letras). Depois de conectar, os dois vão pra vila.</p>
-<p><b>OPÇÕES:</b> volume geral, música e efeitos (barrinhas), música da vila (10 faixas), gráfico ALTO/LEVE (LEVE = 30 quadros por segundo e menos efeito), clima da vila (automático pela hora, dia, tarde, noite) e vibrar.</p>
+<p>Tela inicial (a vila passa atrás e os dois bichos andam amarrados pela corda; embaixo aparece quantos estão online) → <b>JOGAR</b>, <b>OPÇÕES</b> ou <b>TROCAR BICHO</b>. JOGAR → <b>SOZINHO</b> (tu e um bicho do computador) ou <b>MULTIPLAYER</b>:</p>
+<ul>
+  <li><b>ONLINE AGORA</b>: lista de quem tá com o jogo aberto (nome, bicho e onde tá: QUER JOGAR, NA VILA, NO MENU, JOGANDO SOZINHO, JOGANDO EM DUPLA). Toca em alguém → chega um convite pra pessoa (BORA! / AGORA NÃO). Aceitou, viram dupla. Sem chat. Também abre pelo botão ONLINE da vila.</li>
+  <li><b>CRIAR SALA</b>: código de 4 letras e botão <b>MANDAR CONVITE</b> (link <code>?sala=ABCD</code> pelo WhatsApp: quem toca entra direto). Dá pra sair do jogo pra mandar: a sala espera, e quem entra fica procurando por 2,5 min.</li>
+  <li><b>ENTRAR COM CÓDIGO</b>: digita as 4 letras.</li>
+</ul>
+<p>Depois de conectar, os dois vão pra vila. Se a internet cair ou um sair do app, aparece <b>ESPERANDO FULANO VOLTAR</b> e os dois se reconectam sozinhos (até 2 min). Se a dupla sair, dá pra <b>CONTINUAR SOZINHO</b>.</p>
+<p><b>OPÇÕES:</b> volume geral, música e efeitos (barrinhas), música da vila (10 faixas), gráfico ALTO/LEVE (LEVE = 30 quadros por segundo e menos efeito), clima da vila (automático pela hora, dia, tarde, noite), teu nome, vibrar e <b>CÓDIGO DE PRESENTE</b> (o Juvent dá códigos pra algumas pessoas; cada um libera um item exclusivo que aparece na lojinha com a etiqueta PRESENTE).</p>
 <h3>A VILA (HUB)</h3>
 <p>Vila de neve vista de lado, 1920 px de largura, com fundo em camadas (céu, serras, morros com pinheiros, vila, neve da frente). Joystick anda pros lados e pra frente/trás numa faixa de chão, botão PULAR. Segurando o joystick firme pra um lado, o bicho corre. Chegou na porta de uma casinha, aparece ENTRAR. À noite tem aurora, estrelas, janelas acesas e brilho nos postes. Botões no canto: <b>JOGOS</b> (cartinhas de todos os jogos; toca numa e o bicho vai de trenó até lá e entra), SAIR, LOJINHA, OPÇÕES. Quando um jogo acaba, os bichos voltam na porta daquele jogo.</p>
 <table>
@@ -127,6 +133,7 @@ footer{margin-top:50px;text-align:center;color:var(--mu);font-size:13px}
   <li><b>09/12/2026:</b> o jogo passa a se chamar <b>PENGU</b> e vira jogo pra várias pessoas (textos sem "ela", nada de nome de jogo dos outros). A vila ganha o botão JOGOS com viagem de trenó, corrida segurando o joystick e volta na porta do jogo (ver <a href="#agora">AGORA</a>).</li>
   <li><b>09/12/2026, depois:</b> na GUERRA DE URSINHO as mãozinhas estavam finas "parecendo palito". Viraram patinhas gordinhas com a cara de cada bicho (dedinhos e meia no gato, pelo no coelho, asa com pá larga nos pinguins), balançam quando a câmera gira e seguram uma bola de neve maior. Ele ainda achou com cara de forma geométrica, então as mãos foram <b>redesenhadas pixel por pixel</b> numa grade (como os bichos), e não mais com bolinha e cápsula feitas por código.</li>
   <li><b>Nickname:</b> cada jogador escolhe um nome (até 10 letras) no primeiro JOGAR ou em OPÇÕES. Aparece numa plaquinha em cima do bicho na vila, vai pra quem joga contigo e entra nos placares no lugar de "a dupla".</li>
+  <li><b>09/12/2026, tarde (revisão grande):</b> ele mandou print do multiplayer com o bicho da dupla voando no céu: quem joga em pé e quem joga deitado têm o chão em alturas diferentes e a altura ia em pixels da tela. Agora vai em relação ao chão. Também: quem criava a sala e saía pra mandar o código no WhatsApp perdia a sala; agora a sala espera, o código se repete por 30 min, a página volta sozinha se recarregar, tem convite por link e reconexão automática. A SALA DO JOGO (id fixo, um par por vez) virou <b>ONLINE AGORA</b> (lista de quem tá online + convite). Vieram os <b>códigos de presente</b> (5 itens exclusivos). Testado com navegadores de verdade conectados por WebRTC (servidor de salas local).</li>
 </ol>
 
 <h2 id="codigo"><b>04</b>COMO O CÓDIGO É ORGANIZADO</h2>
@@ -189,14 +196,21 @@ async def main():
             elif k=='up':await pg.keyboard.up(arg)
         print(errs[:12]);await b.close()
 asyncio.run(main())</code></pre>
-<h3>TESTAR O ONLINE SEM DOIS CELULARES</h3>
-<p>O ambiente de teste não consegue fazer WebRTC de verdade. Dá pra fingir a conexão e injetar as mensagens que o outro celular mandaria:</p>
+<h3>TESTAR O ONLINE DE VERDADE (VÁRIOS NAVEGADORES)</h3>
+<p>Dá pra testar o online com WebRTC de verdade: sobe um servidor de salas PeerJS local e abre vários navegadores do Playwright (cada um num <code>new_context</code>, com localStorage próprio) apontando pra ele. O jogo aceita <code>window.PEER_CFG</code> (só existe nos testes):</p>
+<pre><code>npm install peer@1
+node node_modules/.bin/peerjs -H 127.0.0.1 --port 9000 --path / --key peerjs &amp;
+# no add_init_script de cada navegador:
+window.PEER_CFG={host:'127.0.0.1',port:9000,path:'/',secure:false,key:'peerjs',config:{iceServers:[]}};
+# lançar o chromium com: --disable-features=WebRtcHideLocalIpsWithMdns</code></pre>
+<p>Pra simular "app no fundo" (JS parado), roda um laço ocupado no navegador por 20 s (<code>while(Date.now()-t&lt;20000){}</code>) numa tarefa separada; pra simular a internet caindo, <code>conn.peerConnection.close()</code> ou <code>peer.disconnect()</code>. Recarregar a página testa a volta automática da sala. A bateria usada em 09/12 cobriu: par em pé × deitado, todos os minigames entrando e saindo pelos dois lados, conflito de cena, reconexão, app no fundo, recarregar dos dois lados, sala cheia, link de convite, lista online com 4 jogadores, convite aceito/recusado/cancelado e a praça saindo.</p>
+<p>Também dá pra fingir a conexão e injetar as mensagens que o outro celular mandaria:</p>
 <pre><code>// no console da página (ou num passo "js" do flow.py)
 mode='host'; conn={open:true,send:d=&gt;(window.ENV=window.ENV||[]).push(d)};
 goScene('kart');                       // depois de alguns segundos:
 onData({t:'g',c:'kart', /* campos que o kart.js espera */});
 window.ENV.slice(-3)                   // o que este celular mandou</code></pre>
-<div class="card warn"><p><b>Atenção:</b> os minigames novos (neve, gelo, dança, carro, kart, ursinho) só foram testados online assim, simulados. Nunca em dois celulares de verdade. Se o Juvent reclamar de algo no online, comece por aí.</p></div>
+<div class="card warn"><p><b>Atenção:</b> o online foi testado com navegadores de verdade no mesmo computador, mas ainda não em dois celulares em redes diferentes (4G, Wi-Fi com bloqueio). Se o Juvent reclamar de conexão, comece pelos servidores TURN em <code>PCFG</code>.</p></div>
 <h3>OUTRAS COISAS QUE AJUDAM</h3>
 <ul>
   <li>Teste também com <code>OPC.graf='leve'</code> (o modo do celular fraco).</li>
@@ -215,22 +229,9 @@ window.ENV.slice(-3)                   // o que este celular mandou</code></pre>
 
 <h2 id="agora"><b>08</b>O QUE ESTÁ EM ANDAMENTO</h2>
 <div class="card info">
-  <span class="tag t-y">PEDIDO DE 09/12/2026</span>
-  <p><b>"Ajeita o hub de jogos, cansa ir até o final."</b> A vila tem 1920 px e o bicho anda a 78 px/s: ir da praça até a GUERRA DE URSINHO leva uns 16 segundos, e depois de cada jogo o bicho voltava pra praça.</p>
-  <p><b>Plano:</b></p>
-  <ul>
-    <li><b>Botão JOGOS</b> no canto de cima da vila → tela com uma cartinha pra cada jogo, com uma foto tirada da própria vila (recorte das camadas já desenhadas, então combina com o clima da hora).</li>
-    <li><b>Viagem de trenó:</b> tocou num jogo, o bicho sobe num trenó, desliza rapidinho pela vila até a casinha (a câmera acompanha) e entra no jogo. Sozinho, o bicho do computador vai num segundo trenó amarrado atrás pela corda. Online, a dupla vê o teu bicho passando de trenó.</li>
-    <li><b>Voltar pra porta do jogo:</b> quando um jogo acaba e volta pra vila, os bichos aparecem na frente da casinha daquele jogo, não mais na praça.</li>
-    <li><b>Correr:</b> segurando o joystick firme pra um lado por meio segundo, o bicho acelera e corre (mais que o dobro da velocidade), com poeirinha.</li>
-  </ul>
-  <p id="status"><span class="tag t-g">FEITO</span> Publicado em 09/12/2026. Junto veio um contador de vitórias em cada cartinha (salvo no celular).</p>
-</div>
-
-<div class="card warn">
-  <span class="tag t-r">PRÓXIMO PASSO SUGERIDO</span>
-  <p><b>SALA DO JOGO com muita gente.</b> O Juvent vai mandar o jogo pra várias pessoas. A SALA DO JOGO (sem código) usa um id fixo (<code>PFX+'publica-1'</code> em <code>js/online.js</code>): só um par por vez consegue usar, um terceiro fica esperando até dar erro, e gente que não se conhece cai junto.</p>
-  <p>Ideia: vagas <code>publica-1</code>, <code>publica-2</code>... Quem chega tenta abrir a vaga 1; se já existe, entra nela; se o dono já está jogando com alguém, ele responde <code>{t:'cheia'}</code> antes de fechar e quem chegou tenta a próxima vaga. Ou mudar o botão pra "SALA RÁPIDA (com quem estiver esperando)" e indicar as salas com código pra jogar com amigo. Ainda não foi falado com ele: pergunte qual prefere. Precisa testar com dois celulares de verdade.</p>
+  <span class="tag t-y">PEDIDO DE 09/12/2026, TARDE</span>
+  <p><b>"Revisão completa":</b> nada flutuando nem fora de ordem (ele citou a pesca e a patinação), multiplayer bugado (bicho da dupla voando no céu), modo online pra ver quem tá jogando e chamar pra jogar (sem chat), 5 códigos de presente nas OPÇÕES, mais animação e detalhe ("mais chique, tá meio básico"), e muitos testes como se fosse alguém jogando.</p>
+  <p id="status"><span class="tag t-g">FEITO</span> Multiplayer consertado (altura em relação ao chão, reconexão, sala que espera, link de convite), ONLINE AGORA com convite e códigos de presente. <span class="tag t-y">EM ANDAMENTO</span> revisão visual da vila e dos minigames e animações novas.</p>
 </div>
 
 <h2 id="ideias"><b>09</b>IDEIAS PRA DEPOIS (JÁ CONVERSADAS COM ELE)</h2>
@@ -253,6 +254,9 @@ window.ENV.slice(-3)                   // o que este celular mandou</code></pre>
   <li><b>Servidor local morrendo</b> no ambiente de teste: rode com <code>setsid nohup python3 -m http.server 8765 &amp;</code>.</li>
   <li><b>Mãozinhas do FPS:</b> ele reclamou de mão fina "parecendo palito". Mantenha as patinhas gordinhas (<code>fpBraco</code>).</li>
   <li><b>FPS:</b> nascer virado pra parede, nuvem de neve gigante colada na câmera e ursinho flutuando ao lado da mão já foram corrigidos. Cuidado ao mexer em <code>FP_SPAWN</code> e em <code>fpMaos</code>.</li>
+  <li><b>Posição na rede em pixels da tela:</b> a altura do chão muda entre em pé e deitado (<code>laneTop()</code>). Mande sempre coordenada do mundo ou em relação ao chão, nunca y da tela.</li>
+  <li><b>Duas trocas de cena ao mesmo tempo:</b> a transição chamava as duas e a segunda ganhava. Agora <code>trocaTela</code> guarda só a última enquanto a tela fecha, e a rede numera as trocas do host.</li>
+  <li><b>Códigos de presente são segredo:</b> o repositório é público. Só o hash fica no <code>presentes.js</code>. Nunca escreva os códigos em arquivo nem em commit.</li>
 </ul>
 
 <footer>

@@ -1,6 +1,7 @@
 // ===== INÍCIO =====
 gen();prerender();camBottom=ROWS*T-H;resetGame();applyCosAll();tocar('menu');
 if(!myCos||!myCos.animal||!BICHOS[myCos.animal])abrirBichos();
+netInicio();
 addEventListener('resize',()=>{fit();camBottom=ROWS*T-H});
 let last=performance.now(),acc=0,fn=0,acc30=0;
 function loop(now){

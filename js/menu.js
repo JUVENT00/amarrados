@@ -2,14 +2,16 @@
 // Tela inicial: a vila passa atrás e os dois bichos andam amarrados pela corda. JOGAR → SOZINHO ou MULTIPLAYER.
 
 // ---------- transição: losangos de pixel fecham a tela, troca a cena e abrem de novo ----------
-const TR={on:false};
+// se pedirem outra troca enquanto a tela tá fechando, vale a última (as duas não brigam)
+const TR={on:false,fase:0,fn:null};
 function trocaTela(fn){
+  if(TR.on&&TR.fase===0){TR.fn=fn;return}
   if(TR.on||document.hidden){fn();return}
-  TR.on=true;const c=$('tr');c.style.display='block';
+  TR.on=true;TR.fase=0;TR.fn=fn;const c=$('tr');c.style.display='block';
   const cw=Math.ceil(innerWidth/6),ch=Math.ceil(innerHeight/6);c.width=cw;c.height=ch;const g=c.getContext('2d');
   const cel=8,nx=Math.ceil(cw/cel)+1,ny=Math.ceil(ch/cel)+1,dur=240;let t0=performance.now(),fase=0;
   const passo=now=>{let p=(now-t0)/dur;
-    if(p>=1){if(fase===0){fase=1;t0=now;p=0;try{fn()}catch(e){console.error(e)}}else{c.style.display='none';TR.on=false;return}}
+    if(p>=1){if(fase===0){fase=1;TR.fase=1;t0=now;p=0;const f=TR.fn;TR.fn=null;try{f()}catch(e){console.error(e)}}else{c.style.display='none';TR.on=false;TR.fase=0;return}}
     g.clearRect(0,0,cw,ch);
     for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const d=(i+j)/(nx+ny),k=Math.max(0,Math.min(1,p*1.7-d*.7)),a=fase===0?k:1-k;if(a<=0)continue;
       const r=Math.round(a*cel),cx=i*cel,cy=j*cel;
@@ -30,7 +32,7 @@ function menuTick(dt){
   renderMundo(dt)}
 // corda entre os dois (só na tela inicial): cai um pouquinho no meio
 function cordaMenu(g,cam){const a=HP[0],b=HP[1],ax=a.x-cam,ay=a.y-9,bx=b.x-cam,by=b.y-9,mx=(ax+bx)/2,my=Math.max(ay,by)+4,cor=COSP[0].rope||'#c98a4b';
-  const n=Math.ceil(Math.abs(bx-ax))+2;for(let i=0;i<=n;i++){const t=i/n,u=1-t,x=Math.round(u*u*ax+2*u*t*mx+t*t*bx),y=Math.round(u*u*ay+2*u*t*my+t*t*by);pPix(g,x,y+1,'#6b3a1f');pPix(g,x,y,(i%4<2)?cor:cMix(cor,'#ffffff',.25))}}
+  const n=Math.ceil(Math.abs(bx-ax))+2,sb=cordaSombra(cor);for(let i=0;i<=n;i++){const t=i/n,u=1-t,x=Math.round(u*u*ax+2*u*t*mx+t*t*bx),y=Math.round(u*u*ay+2*u*t*my+t*t*by);pPix(g,x,y+1,sb);pPix(g,x,y,cordaCor(cor,i))}}
 
 // letras do título pulando uma de cada vez
 {const l=$('logo');l.innerHTML=l.textContent.split('').map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')}
