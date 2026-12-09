@@ -18,6 +18,8 @@ Mundo dos pinguins com minigames. Começou como AMARRADOS (jogo co-op: dois ping
 - `js/hub.js`: o MUNDO, hub 3D aberto com joystick. Estações em `STATIONS` (AMARRADOS, LOJINHA, PESCA e os "em breve": guerra de neve, corrida no gelo, pista de dança, corrida de carro). Posição da dupla pela msg `h`. No 2D LEVE vira lista de botões (`sHub`).
 - `js/pesca.js`: minigame PESCA NO GELO (2D, 60s, sozinho contra o computador ou online, placar pela msg `fs`).
 - `js/fx.js`: partículas e animações (poeira ao cair, brilho do peixe, confete na bandeira, amassadinho ao pousar). Usado pelos dois visuais.
+- `js/fotos.js`: fotos de textura reais (CC0 do ambientCG: neve, pedra, madeira, gelo, casca), reduzidas pra 128px e embutidas em base64 (cópias em `texturas/`).
+- `js/tex.js`: texturas pixel art geradas no código + `photo()` pras fotos, `organic()` que entorta formas (pedra, árvore, montanha não ficam lisas), `makeTree()` e `makeMountain()`.
 - `js/render.js`: visual **2D leve** (pixel art em canvas). Também tem `zoneTick()` (banner das zonas, flash).
 - `js/render3d.js`: visual **3D (2.5D)** com Three.js r149: modelos 3D, câmera de lado seguindo os pinguins, resolução baixa pixelada (`Q3`). A física continua 2D; o 3D só desenha. Mapa aberto: sem paredes desenhadas (o limite dos lados é invisível), chão de neve com pinheiros, nuvens e montanhas. Botão VISUAL alterna `vis`: 0 = 3D ALTO, 1 = 3D LEVE, 2 = 2D LEVE.
 - `manifest.webmanifest`, `sw.js`, `icones/`: deixam o jogo instalável como app (pelo link do GitHub Pages).
@@ -31,5 +33,5 @@ Guerra de bola de neve, corrida no gelo, pista de dança (ritmo) e corrida de ca
 ## Regras
 - Mantém leve: além de Three.js e PeerJS, sem bibliotecas novas. O 3D roda em resolução baixa e o 2D leve tem que continuar funcionando pro celular fraco.
 - Visual em pixel art, sem emoji e sem cara de template.
-- Texturas novas vão em `texturas/`.
+- Texturas novas vão em `texturas/` e embutidas no `js/fotos.js` (só CC0 ou liberadas). Nada de forma geométrica lisa: usa textura e `organic()`.
 - Fala com o Juvent em português, direto e curto. Ele não programa: explica o que mudou, não o código.

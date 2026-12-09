@@ -23,12 +23,12 @@ function pxTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.he
 
 function makePenguin(body,scarf){
   const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.65,metalness:0});
-  const bodyMat=M(body),scarfMat=M(scarf);
+  const bodyMat=M(body),scarfMat=M(scarf);bodyMat.map=TEX.feather(2,2);scarfMat.map=TEX.feather(3,1);
   const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
   const sph=new THREE.SphereGeometry(1,18,14);
   const add=(geo,mat,x,y,z,sx=1,sy=1,sz=1,par=inner)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;par.add(m);return m};
   add(sph,bodyMat,0,.46,0,.4,.46,.38);
-  add(sph,M(0xf6f2ff),0,.42,.16,.32,.36,.26);
+  {const bm=M(0xf6f2ff);bm.map=TEX.feather(2,2);add(sph,bm,0,.42,.16,.32,.36,.26)}
   add(sph,bodyMat,0,.8,-.02,.27,.18,.25);
   const eyes=[-1,1].map(s=>{const e=add(sph,M(0x14102a),s*.13,.66,.31,.055,.065,.04);add(sph,M(0xffffff),s*.12+.015,.685,.345,.015,.015,.01);return e});
   add(sph,M(0xff8fb0),-.22,.56,.27,.05,.03,.02);add(sph,M(0xff8fb0),.22,.56,.27,.05,.03,.02);
@@ -57,11 +57,7 @@ function init3d(){
     Object.assign(sun.shadow.camera,{left:-14,right:14,top:16,bottom:-16,near:1,far:90});sc.add(sun,sun.target);
     const rim=new THREE.DirectionalLight(0x9fb8ff,.55);rim.position.set(-20,10,-30);sc.add(rim);
 
-    const rockT=pxTex(16,16,(g,w,h)=>{g.fillStyle='#4a2a63';g.fillRect(0,0,w,h);const R=rng(5);for(let i=0;i<50;i++){g.fillStyle=R()<.6?'#5e3a7c':'#331a48';g.fillRect(R()*w|0,R()*h|0,1+(R()<.3),1)}});
-    const woodT=pxTex(16,8,(g,w,h)=>{g.fillStyle='#9a5a32';g.fillRect(0,0,w,h);g.fillStyle='#c27b45';g.fillRect(0,0,w,1);g.fillStyle='#5a2f17';g.fillRect(0,h-1,w,1);g.fillStyle='#6a3a1d';g.fillRect(5,1,1,h-2);g.fillRect(12,1,1,h-2);g.fillStyle='#b06a3a';g.fillRect(2,3,2,1);g.fillRect(8,5,3,1)});
-    const snowDraw=(g,w,h)=>{g.fillStyle='#f3f5ff';g.fillRect(0,0,w,h);const R=rng(9);for(let i=0;i<22;i++){g.fillStyle=R()<.5?'#dfe6ff':'#ffffff';g.fillRect(R()*w|0,R()*h|0,1,1)}};
-    const snowT=pxTex(16,16,snowDraw),groundT=pxTex(16,16,snowDraw);
-    groundT.wrapS=groundT.wrapT=THREE.RepeatWrapping;groundT.repeat.set(40,22);
+    const rockT=TEX.rock(1,1),woodT=TEX.wood(1,1),snowT=TEX.snow(1,1),groundT=TEX.snow(36,20),iceT=TEX.ice(1,1);
     const S=o=>new THREE.MeshStandardMaterial({roughness:.9,metalness:0,...o});
 
     // fase em instâncias (poucas chamadas de desenho)
@@ -78,10 +74,10 @@ function init3d(){
     const inst=(geo,mat,arr,cast)=>{const m=new THREE.InstancedMesh(geo,mat,Math.max(1,arr.length));
       arr.forEach((a,i)=>{dm.position.set(a[0],a[1],a[2]);dm.scale.set(a[3]||1,a[4]||1,a[5]||1);dm.rotation.set(a.length===3?Math.PI:0,0,0);dm.updateMatrix();m.setMatrixAt(i,dm.matrix)});
       m.count=arr.length;m.receiveShadow=true;m.castShadow=!!cast;sc.add(m);return m};
-    inst(box,S({map:rockT}),lists.rock,true);
-    inst(box,S({map:snowT}),lists.snow);
+    inst(organic(new THREE.BoxGeometry(1,1,1,3,3,3),.05,4,2),S({map:rockT,color:0xa58ad6}),lists.rock,true);
+    inst(snowCapGeo(),S({map:snowT}),lists.snow);
     inst(box,S({map:woodT,roughness:.8}),lists.wood,true);
-    inst(box,new THREE.MeshStandardMaterial({color:0x8fdcff,roughness:.15,metalness:.1,transparent:true,opacity:.85}),lists.ice);
+    inst(box,new THREE.MeshStandardMaterial({map:iceT,color:0xffffff,roughness:.15,metalness:.1,transparent:true,opacity:.9}),lists.ice);
     inst(new THREE.ConeGeometry(.2,.5,6),S({color:0xdfe8ff,roughness:.4}),lists.spike);
     inst(new THREE.ConeGeometry(.07,.4,5),new THREE.MeshStandardMaterial({color:0xcfefff,roughness:.2,transparent:true,opacity:.8}),lists.ici);
 
@@ -90,20 +86,17 @@ function init3d(){
     const ground=new THREE.Mesh(new THREE.BoxGeometry(160,1,90),S({map:groundT,color:0xc9d0ea}));ground.position.set(9,floorY-.5,-30);ground.receiveShadow=true;sc.add(ground);
     const tR=rng(21);
     for(let i=0;i<26;i++){const x=9+(tR()<.5?-1:1)*(12+tR()*40),z=-4-tR()*45,s=1.4+tR()*2.2,t=new THREE.Group();
-      const tr=new THREE.Mesh(new THREE.CylinderGeometry(.15*s,.2*s,.8*s,6),S({color:0x5a3520}));tr.position.y=.4*s;t.add(tr);
-      for(let k=0;k<3;k++){const c=new THREE.Mesh(new THREE.ConeGeometry((1-k*.25)*s,1.3*s,7),S({color:k%2?0x2f6e5a:0x3d8a6c}));c.position.y=(1+k*.7)*s;c.castShadow=true;t.add(c);
-        const sn=new THREE.Mesh(new THREE.ConeGeometry((1-k*.25)*s*.55,.5*s,7),S({color:0xf3f5ff}));sn.position.y=(1.42+k*.7)*s;t.add(sn)}
-      t.position.set(x,floorY,z);sc.add(t)}
+      t.add(makeTree(1));t.scale.setScalar(s);t.position.set(x,floorY,z);sc.add(t)}
 
     // montanhas ao fundo
     const mg=new THREE.Group();sc.add(mg);
     [[-44,-110,26,40,0x7458c2],[-8,-135,36,58,0x5f47a8],[26,-118,30,46,0x7458c2],[60,-145,38,62,0x4f3a96],[-70,-145,34,54,0x4f3a96],[12,-95,18,26,0x8268d4],[90,-130,30,44,0x6a50b8]].forEach(([x,z,r,h,col])=>{
-      const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),new THREE.MeshStandardMaterial({color:col,flatShading:true,roughness:1}));m.position.set(9+x,h/2,z);mg.add(m);
-      const cap=new THREE.Mesh(new THREE.ConeGeometry(r*.32,h*.32,7),new THREE.MeshStandardMaterial({color:0xf2ecff,flatShading:true,roughness:1}));cap.position.set(9+x,h-h*.16+.2,z);mg.add(cap)});
+      const mt=makeMountain(r,h,col,x*.1+z*.03);mt.position.set(9+x,0,z);mg.add(mt)});
 
     // nuvens passando devagar
+    const CLOUDG=organic(new THREE.SphereGeometry(1,14,10),.12,2.5,3);
     const clouds=new THREE.Group();sc.add(clouds);const cM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.75});const cR=rng(33);
-    for(let i=0;i<9;i++){const g=new THREE.Group();for(let k=0;k<4;k++){const b=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),cM);const s=1.2+cR()*1.6;b.scale.set(s*1.4,s*.8,s);b.position.set(k*1.6-2.4,cR()*.6,cR());g.add(b)}
+    for(let i=0;i<9;i++){const g=new THREE.Group();for(let k=0;k<4;k++){const b=new THREE.Mesh(CLOUDG,cM);const s=1.2+cR()*1.6;b.scale.set(s*1.4,s*.8,s);b.position.set(k*1.6-2.4,cR()*.6,cR());g.add(b)}
       g.position.set(-40+cR()*100,(cR()-.5)*34,-70-cR()*30);g.scale.setScalar(1.6);g.userData.v=.4+cR()*.8;clouds.add(g)}
 
     // estrelas e lua

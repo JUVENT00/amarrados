@@ -27,33 +27,30 @@ function initHub(){
   const sun=new THREE.DirectionalLight(0xffe6cc,1.5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.001;
   Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:80});sc.add(sun,sun.target);
   const S=o=>new THREE.MeshStandardMaterial({roughness:.9,metalness:0,...o}),add=(geo,mat,x,y,z,par=sc)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;par.add(m);return m};
-  const snowT=pxTex(16,16,(g,w,h)=>{g.fillStyle='#f3f5ff';g.fillRect(0,0,w,h);const R=rng(9);for(let i=0;i<22;i++){g.fillStyle=R()<.5?'#dfe6ff':'#ffffff';g.fillRect(R()*w|0,R()*h|0,1,1)}});
-  snowT.wrapS=snowT.wrapT=THREE.RepeatWrapping;snowT.repeat.set(30,30);
-  const ground=add(new THREE.CylinderGeometry(40,40,1,40),S({map:snowT,color:0xdde3f5}),0,-.5,0);ground.castShadow=false;
+  const snowT=TEX.snow(26,26);
+  const ground=add(new THREE.CylinderGeometry(40,40,1,40),S({map:snowT}),0,-.5,0);ground.castShadow=false;
   // caminho até as estações
-  const pathM=S({color:0xb9c3e6});STATIONS.forEach(s=>{const d=Math.hypot(s.x,s.z-4),p=add(new THREE.BoxGeometry(1.6,.04,d),pathM,s.x/2,.02,(s.z+4)/2);p.rotation.y=Math.atan2(s.x,s.z-4);p.castShadow=false});
-  add(new THREE.CylinderGeometry(3,3,.06,24),S({color:0xb9c3e6}),0,.03,4).castShadow=false;
+  const pathM=S({map:TEX.path(1,6)});STATIONS.forEach(s=>{const d=Math.hypot(s.x,s.z-4),p=add(new THREE.BoxGeometry(1.6,.04,d),pathM,s.x/2,.02,(s.z+4)/2);p.rotation.y=Math.atan2(s.x,s.z-4);p.castShadow=false});
+  add(new THREE.CylinderGeometry(3,3,.06,24),S({map:TEX.path(3,3)}),0,.03,4).castShadow=false;
   // pinheiros em volta
   const tR=rng(77);
   for(let i=0;i<34;i++){const a=i/34*Math.PI*2+tR()*.1,r=26+tR()*9,s=1.4+tR()*1.8,x=Math.cos(a)*r,z=Math.sin(a)*r,t=new THREE.Group();
-    add(new THREE.CylinderGeometry(.15*s,.2*s,.8*s,6),S({color:0x5a3520}),0,.4*s,0,t);
-    for(let k=0;k<3;k++){add(new THREE.ConeGeometry((1-k*.25)*s,1.3*s,7),S({color:k%2?0x2f6e5a:0x3d8a6c}),0,(1+k*.7)*s,0,t);add(new THREE.ConeGeometry((1-k*.25)*s*.55,.5*s,7),S({color:0xf3f5ff}),0,(1.42+k*.7)*s,0,t)}
-    t.position.set(x,0,z);sc.add(t)}
+    t.add(makeTree(s));t.position.set(x,0,z);sc.add(t)}
   // montanhas longe
-  [[-30,-60,22,34],[0,-75,30,48],[32,-62,24,38],[-60,-40,20,30],[60,-40,22,32]].forEach(([x,z,r,h])=>{add(new THREE.ConeGeometry(r,h,7),new THREE.MeshStandardMaterial({color:0x7458c2,flatShading:true}),x,h/2,z);add(new THREE.ConeGeometry(r*.32,h*.32,7),new THREE.MeshStandardMaterial({color:0xf2ecff,flatShading:true}),x,h-h*.16,z)});
+  [[-30,-60,22,34],[0,-75,30,48],[32,-62,24,38],[-60,-40,20,30],[60,-40,22,32]].forEach(([x,z,r,h])=>{const m=makeMountain(r,h,0xb7a6ee,x*.1);m.position.set(x,0,z);sc.add(m)});
   // estações
   const lab=[];
   STATIONS.forEach(s=>{const g=new THREE.Group();g.position.set(s.x,0,s.z);sc.add(g);
-    if(s.id==='climb'){add(new THREE.ConeGeometry(4,8,7),new THREE.MeshStandardMaterial({color:0x5a43a0,flatShading:true}),0,4,0,g);add(new THREE.ConeGeometry(1.4,2.8,7),new THREE.MeshStandardMaterial({color:0xf3f5ff,flatShading:true}),0,6.6,0,g);
-      for(let k=0;k<4;k++)add(new THREE.BoxGeometry(1.6,.2,.8),S({color:0x9a5a32}),Math.sin(k*1.7)*1.6,1.4+k*1.5,3.2-k*.75,g);
+    if(s.id==='climb'){g.add(makeMountain(4,8,0x8f7ad8,5));
+      for(let k=0;k<4;k++)add(new THREE.BoxGeometry(1.6,.2,.8),S({map:TEX.wood(1,1)}),Math.sin(k*1.7)*1.6,1.4+k*1.5,3.2-k*.75,g);
       add(new THREE.CylinderGeometry(.06,.06,2,6),S({color:0xffffff}),0,8.9,0,g);add(new THREE.BoxGeometry(.9,.35,.05),S({color:0x3f74e6}),.45,9.6,0,g);add(new THREE.BoxGeometry(.9,.35,.05),S({color:0xff6fae}),.45,9.25,0,g)}
-    else if(s.id==='loja'){add(new THREE.SphereGeometry(2.6,20,12,0,Math.PI*2,0,Math.PI/2),S({color:0xf6f8ff}),0,0,0,g);
+    else if(s.id==='loja'){add(new THREE.SphereGeometry(2.6,24,12,0,Math.PI*2,0,Math.PI/2),S({map:TEX.brick(6,3)}),0,0,0,g);
       const door=add(new THREE.CylinderGeometry(.9,.9,1.2,16,1,false,0,Math.PI),S({color:0x2a1c4e}),0,0,2.2,g);door.rotation.x=Math.PI/2;door.rotation.z=Math.PI;
       ['#ff6fae','#ffd23f','#5fe3c6','#3f74e6','#e8455a'].forEach((col,i)=>{const f=add(new THREE.ConeGeometry(.2,.35,3),S({color:col}),-1.6+i*.8,2.1-Math.abs(i-2)*.25,1.6,g);f.rotation.x=Math.PI})}
-    else if(s.id==='fish'){const ice=add(new THREE.CylinderGeometry(3.6,3.6,.08,28),new THREE.MeshStandardMaterial({color:0x9fe3ff,roughness:.1,metalness:.1}),0,.05,0,g);ice.castShadow=false;
+    else if(s.id==='fish'){const ice=add(new THREE.CylinderGeometry(3.6,3.6,.08,28),new THREE.MeshStandardMaterial({map:TEX.ice(3,3),color:0xffffff,roughness:.1,metalness:.1}),0,.05,0,g);ice.castShadow=false;
       [-1.3,1.3].forEach(x=>{add(new THREE.CylinderGeometry(.6,.6,.1,16),S({color:0x10304a}),x,.08,0,g);const rod=add(new THREE.CylinderGeometry(.03,.03,1.8,5),S({color:0x6a3a1d}),x+.5,.8,.4,g);rod.rotation.z=.5});
       add(new THREE.BoxGeometry(.8,.5,.5),S({color:0x3f74e6}),-2.8,.25,1.2,g)}
-    else{add(new THREE.BoxGeometry(2.4,1.8,2),S({color:0x8f5a3a}),0,.9,0,g);const roof=add(new THREE.ConeGeometry(2,1.2,4),S({color:0xf3f5ff}),0,2.4,0,g);roof.rotation.y=Math.PI/4;add(new THREE.BoxGeometry(.7,1.1,.05),S({color:0x2a1c4e}),0,.55,1.02,g)}
+    else{add(new THREE.BoxGeometry(2.4,1.8,2),S({map:TEX.logs(2,2)}),0,.9,0,g);const roof=add(organic(new THREE.ConeGeometry(2,1.2,4,3),.06,3,s.x),S({map:TEX.snow(2,2)}),0,2.4,0,g);roof.rotation.y=Math.PI/4;add(new THREE.BoxGeometry(.7,1.1,.05),S({color:0x2a1c4e}),0,.55,1.02,g)}
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTex(s.nome,s.sub,s.ok?(s.id==='loja'?'#e8b52a':'#5a3fa0'):'#5a5470'),fog:false}));
     sp.scale.set(5,1.25,1);sp.position.set(s.x,s.id==='climb'?11:s.id==='loja'?4.3:3.6,s.z);sc.add(sp);lab.push(sp)});
   // pinguins
