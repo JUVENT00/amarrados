@@ -123,7 +123,7 @@ function render3d(dt){
   tNow+=dt;
   const S=R3,maxCam=ROWS*T-H,prog=Math.max(0,Math.min(1,1-camY/maxCam));
   if(S.yc0===null)S.yc0=-(camBottom+H/2)/10;
-  const land=W>H,D=land?19:27,half=Math.tan(Math.PI/9)*D*W/H,lo=Math.min(half-.6,9),hi=Math.max(18.6-half,9);
+  const land=W>H,D=land?14:22,half=Math.tan(Math.PI/9)*D*W/H,lo=Math.min(half-.6,9),hi=Math.max(18.6-half,9);
   const mxp=((A.x+B.x)/2+4)/10;S.cx=S.cx===undefined?mxp:S.cx+(Math.max(lo,Math.min(hi,mxp))-S.cx)*Math.min(1,dt*4);
   const pm=Math.max(-((A.y+B.y)/2+9)/10+(land?1.4:.6),-(ROWS-1)+(land?5.2:4.6));S.cy=S.cy===undefined||Math.abs(S.cy-pm)>30?pm:S.cy+(pm-S.cy)*Math.min(1,dt*5);
   if(flash>.95)S.shake=.35;S.shake=Math.max(0,S.shake-dt);const sk=S.shake*.5;
@@ -139,7 +139,7 @@ function render3d(dt){
   // pinguins com animação
   const me=mode==='host'?0:mode==='guest'?1:mode==='solo'?act:-1;
   PL.forEach((p,i)=>{const k=S.peng[i],f=frameOf(p),t=tNow+i*1.7;
-    k.g.position.set((p.x+4)/10,-(p.y+p.h)/10,0);
+    k.g.position.set((p.x+4)/10,-(p.y+p.h)/10,0);k.g.scale.setScalar(1.3);
     const ry=p.face>0?.95:-.95;k.g.rotation.y+=(ry-k.g.rotation.y)*Math.min(1,dt*14);
     let bob=0,tilt=0,sy=1,sx=1,fl=.15,look=0;
     if(f===4){sy=.8;sx=1.08;fl=-.5}
