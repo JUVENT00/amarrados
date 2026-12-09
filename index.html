@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
-<div id="wrap"><canvas id="c"></canvas><canvas id="g3"></canvas></div>
+<div id="wrap"><canvas id="c"></canvas></div>
 <div id="flash"></div>
 <div id="hud"><span><i class="ic" data-i="mt" data-s="2"></i><b id="hH">0m</b></span><span><b id="hT">00:00</b></span><span><i class="ic" data-i="fish" data-s="2"></i><b id="hF">0</b></span></div>
 <div id="banner"></div>
@@ -43,14 +43,13 @@
 
 <div class="scr show" id="sMenu">
   <div class="logo">AMARRADOS</div>
-  <div class="sub">mundo dos pinguins · minigames · lojinha</div>
-  <canvas id="art" width="64" height="24"></canvas>
+  <div class="sub">vila dos bichos · minigames · lojinha</div>
+  <canvas id="art" width="84" height="30"></canvas>
   <button class="big px pYel" id="mPub">SALA DO JOGO<small>sem código: os dois tocam aqui</small></button>
   <button class="big px pBlue" id="mHost">CRIAR SALA COM CÓDIGO<small>quem cria é o azul</small></button>
   <button class="big px pPink" id="mJoin">ENTRAR COM CÓDIGO<small>quem entra é o rosa</small></button>
   <button class="big px" id="mSolo">JOGAR SOZINHO<small>mundo, minigames e lojinha</small></button>
   <button class="mini px pYel" id="mBicho">TROCAR BICHO</button>
-  <button class="mini px pDark" id="mLite">VISUAL: 3D</button>
   <div class="help"><i class="ic" data-i="L" data-s="1"></i><i class="ic" data-i="R" data-s="1"></i> andar &nbsp; <i class="ic" data-i="up" data-s="1"></i> pular &nbsp; <i class="ic" data-i="grab" data-s="1"></i> segurar no chão ou na parede<br>pendurado: <i class="ic" data-i="L" data-s="1"></i><i class="ic" data-i="R" data-s="1"></i> balança · segura <i class="ic" data-i="up" data-s="1"></i> sobe na corda</div>
 </div>
 
@@ -76,18 +75,11 @@
   <div id="bcList" class="lji"></div>
 </div>
 
-<div class="scr" id="sHub">
-  <div class="logo" style="font-size:16px">MUNDO</div>
-  <div class="sub" id="hSt2"></div>
-  <div id="hbList" class="hbl"></div>
-  <button class="mini px pDark" id="hbSair">SAIR</button>
-</div>
-
 <div class="scr" id="sLoja">
   <div class="logo" style="font-size:16px">LOJINHA</div>
   <div class="sub">tudo grátis · toca pra usar</div>
   <div class="ljWrap">
-    <div class="ljPv"><canvas id="ljCv" width="220" height="220"></canvas><canvas id="ljPrev" width="48" height="40"></canvas><button class="mini px pYel" id="ljBicho">TROCAR BICHO</button></div>
+    <div class="ljPv"><canvas id="ljCv" width="54" height="48"></canvas><button class="mini px pYel" id="ljBicho">TROCAR BICHO</button></div>
     <div class="ljSide"><div id="ljTabs" class="ljt"></div><div id="ljItens" class="lji"></div></div>
   </div>
   <button class="big px pBlue" id="ljBack">PRONTO</button>
@@ -107,9 +99,9 @@
   <button class="mini px pDark" id="mB">VOLTAR PRO MUNDO</button>
 </div>
 
-<script src="vendor/three.min.js"></script>
 <script src="vendor/peerjs.min.js"></script>
 <script src="js/config.js"></script>
+<script src="js/pixel.js"></script>
 <script src="js/icones.js"></script>
 <script src="js/fase.js"></script>
 <script src="js/fisica.js"></script>
@@ -117,19 +109,12 @@
 <script src="js/controles.js"></script>
 <script src="js/online.js"></script>
 <script src="js/telas.js"></script>
+<script src="js/bichos.js"></script>
 <script src="js/loja.js"></script>
 <script src="js/fx.js"></script>
+<script src="js/cenario.js"></script>
 <script src="js/render.js"></script>
-<script src="js/fotos.js"></script>
-<script src="js/tex.js"></script>
-<script src="js/toon.js"></script>
-<script src="js/render3d.js"></script>
-<script src="js/bichos.js"></script>
-<script src="vendor/toTriangles.js"></script>
-<script src="vendor/DRACOLoader.js"></script>
-<script src="vendor/GLTFLoader.js"></script>
-<script src="js/ilha_mapa.js"></script>
-<script src="js/hub.js"></script>
+<script src="js/mundo.js"></script>
 <script src="js/pesca.js"></script>
 <script src="js/main.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>

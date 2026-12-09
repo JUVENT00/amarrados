@@ -7,8 +7,8 @@ const mkFisher=()=>({st:'idle',t:0,score:0,lbl:'',lt:0,lastFish:null,pop:0});
 function pickFish(){let r=Math.random()*100;for(const f of FISHES){if((r-=f.w)<0)return f}return FISHES[0]}
 function startFish(){
   scene='fish';PS.on=true;PS.t=60;PS.cd=3.2;PS.over=false;PS.me=mkFisher();PS.ot=mkFisher();PS.cpu=1+Math.random();
-  ['sHub','sLoja','sFimP'].forEach(hide);$('hctl').style.display='none';$('ctl').style.display='none';$('hud').style.display='none';
-  $('fctl').style.display='block';cv.style.display='block';$('g3').style.display='none';
+  ['sLoja','sFimP'].forEach(hide);$('hctl').style.display='none';$('ctl').style.display='none';$('hud').style.display='none';
+  $('fctl').style.display='block';
 }
 function fishTap(){unlock();const f=PS.me;if(!PS.on||PS.cd>0||PS.over)return;
   if(f.st==='idle'){f.st='wait';f.t=1.2+Math.random()*3.3;SFX.grip();fsSend()}
@@ -36,33 +36,57 @@ function fishEnd(){if(scene!=='fish')return;const a=PS.me.score,b=PS.ot.score;
   $('fpS').innerHTML='Você: '+a+' pontos<br>Dupla: '+b+' pontos';
   $('fpA').style.display=mode==='guest'?'none':'block';show('sFimP');SFX.win()}
 
+// ---- desenho em pixel art ----
+let PBG=null;
+const PEIXES_PX={};
+function peixePx(f){if(PEIXES_PX[f.n])return PEIXES_PX[f.n];
+  const pal={o:'#1d1634',y:f.c,Y:cMix(f.c,'#1d1634',.3),k:'#1d1634',w:'#ffffff'};
+  const r=f.p?["....oooo..","oo.oyyyyo.","oyoyyyyyko","oyyyyywyyo","oyoyYYYyyo","oo.oYYYYo.","....oooo.."]:["..oooo....",".oyyyyo...",".oyyyyo...",".oyyyyoooo","oyYyyyyyyo","oyyyyyyyyo",".oooooooo."];
+  return PEIXES_PX[f.n]=pxSprite(r,pal)}
+function fundoPesca(){const[c,g]=mkC(W,H),hz=Math.round(H*(W>H?.4:.34));
+  pGradV(g,0,0,W,hz,[[0,'#3a86ec'],[.6,'#8cc8ff'],[1,'#dff2ff']]);
+  const R=rng(23);let x=-20;while(x<W+40){const mw=70+R()*70,mh=40+R()*40;montanha(g,x+mw/2,hz+2,mw,mh,Math.floor(R()*999),'rgba(160,190,240,.3)');x+=mw*.6}
+  for(let x2=2;x2<W;x2+=7+R()*10)pinheiro(g,x2,hz+3-R()*5,12+R()*14,Math.floor(R()*9999));
+  // lago congelado
+  pRect(g,0,hz+2,W,H-hz-2,CP.i1);pDither(g,0,hz+2,W,6,CP.i0,CP.i1,.5);
+  for(let i=0;i<40;i++){const y=hz+8+R()*(H-hz-20),xx=R()*W,l=6+R()*24;pRect(g,xx,y,l,1,CP.i0);if(R()<.4)pRect(g,xx+3,y+1,l*.6,1,CP.i2)}
+  for(let i=0;i<6;i++){let cx2=R()*W,cy2=hz+10+R()*(H-hz-20);for(let j=0;j<12;j++){pPix(g,cx2,cy2,CP.i3);cx2+=1;cy2+=(R()-.5)*2}}
+  // neve na beira de baixo
+  for(let x2=0;x2<W;x2++){const b=Math.round(Math.sin(x2*.15)*1.5+Math.sin(x2*.05)*2);pRect(g,x2,H-8+b,1,10,CP.s1);pPix(g,x2,H-8+b,CP.s0);pPix(g,x2,H-7+b,CP.s2)}
+  monteNeve(g,14,H-4,26,8,3);monteNeve(g,W-16,H-4,30,9,5);
+  // cabaninha de pesca lá no fundo
+  const hx=Math.round(W*.86);paredeTroncos(g,hx-12,hz-10,24,14);telhado(g,hx-12,hz-10,24,10,9,2);pRect(g,hx-3,hz-6,6,10,CP.blu2);
+  return{c,hz}}
 function drawFish(){
-  const g=ctx,w=W,h=H,land=w>h;
-  const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#e7a8d8');gr.addColorStop(.35,'#f6dff2');gr.addColorStop(.36,'#dbe9fb');gr.addColorStop(1,'#b8d4f4');g.fillStyle=gr;g.fillRect(0,0,w,h);
-  g.fillStyle='#c9b6e8';for(let i=0;i<5;i++){const x=i*w/4-20,b=h*.36;g.beginPath();g.moveTo(x,b);g.lineTo(x+30,b-26-(i%2)*14);g.lineTo(x+60,b);g.fill()}
-  g.fillStyle='#ffffff';for(let i=0;i<30;i++){const x=(i*47+tNow*8)%w,y=(i*83+tNow*14)%h;g.fillRect(x|0,y|0,1,1)}
-  // dois buracos e os pinguins
-  const hy=Math.round(h*(land?.66:.62)),pos=[w*.3,w*.7];
-  [PS.me,PS.ot].forEach((f,k)=>{const idx=k===0?myIdx():1-myIdx(),hx=Math.round(pos[k]);
-    g.fillStyle='#8fb4dc';g.beginPath();g.ellipse(hx,hy,22,8,0,0,7);g.fill();g.fillStyle='#173352';g.beginPath();g.ellipse(hx,hy,18,6,0,0,7);g.fill();
-    g.fillStyle='#2b5a86';g.fillRect(hx-12,hy-1,24,1);
-    const px=hx+(k===0?-28:16),py=hy-14;const spr=SPRITES[idx][f.st==='bite'?3:0][k===0?0:1];g.drawImage(spr,px-6+6,py-17+12);
+  const g=ctx,w=W,h=H;g.imageSmoothingEnabled=false;
+  if(!PBG||PBG.c.width!==W||PBG.c.height!==H)PBG=fundoPesca();
+  g.drawImage(PBG.c,0,0);
+  for(let i=0;i<30;i++){const x=(i*47+tNow*8)%w,y=(i*83+tNow*14)%h;pPix(g,x|0,y|0,'#ffffff')}
+  const land=w>h,hy=Math.round(h*(land?.7:.62)),pos=[Math.round(w*.3),Math.round(w*.7)];
+  [PS.me,PS.ot].forEach((f,k)=>{const idx=k===0?myIdx():1-myIdx(),hx=pos[k],dir=k===0?1:-1;
+    // buraco no gelo: beirada de neve, água escura que mexe
+    pOval(g,hx,hy,15,6,CP.s1);pOval(g,hx,hy,14,5,CP.s0);pOval(g,hx,hy+1,12,4,CP.i4);pOval(g,hx,hy+1,10,3,'#123a6a');
+    const wv=Math.floor(tNow*3)%3;pRect(g,hx-7+wv*3,hy,4,1,CP.i3);pRect(g,hx+1-wv*2,hy+2,3,1,CP.i3);
+    // bicho em pé na beirada, olhando pro buraco
+    const px2=hx-dir*24,fr=f.st==='bite'?4:f.st==='got'?3:((tNow+k)%3.2<.14?6:0),spr=SPRITES[idx][fr][dir>0?0:1];
+    g.globalAlpha=.28;pOval(g,px2,hy+5,7,2,'#1d1634');g.globalAlpha=1;
+    const hop=f.st==='got'?Math.round(Math.abs(Math.sin(tNow*10))*3):0;g.drawImage(spr,px2-Math.floor(FW/2),hy+5-FH+1-hop);
     // vara e linha
-    const rx=px+(k===0?14:-2),ry=py-8,tipx=hx+(k===0?-6:6),tipy=hy-26;
-    g.strokeStyle='#6a3a1d';g.lineWidth=1;g.beginPath();g.moveTo(rx,ry);g.lineTo(tipx,tipy);g.stroke();
-    if(f.st==='wait'||f.st==='bite'){const bob=f.st==='bite'?Math.sin(tNow*30)*2:Math.sin(tNow*3);g.strokeStyle='#ffffffaa';g.beginPath();g.moveTo(tipx,tipy);g.lineTo(hx,hy+bob);g.stroke();
-      g.fillStyle='#e8455a';g.fillRect(hx-1,hy-2+bob,3,3);g.fillStyle='#fff';g.fillRect(hx-1,hy-2+bob,3,1)}
-    if(f.st==='bite'){g.fillStyle='#ffd23f';g.font='16px "Press Start 2P",monospace';g.textAlign='center';g.fillText('!',hx,hy-34+Math.sin(tNow*20)*2)}
-    if(f.pop>0&&f.lastFish){const fy=hy-10-(1-f.pop)*30;g.fillStyle=f.lastFish.c;if(f.lastFish.p){g.fillRect(hx-5,fy,9,4);g.fillRect(hx+4,fy-1,3,6);g.fillStyle='#1b1233';g.fillRect(hx-3,fy+1,1,1)}else{g.fillRect(hx-3,fy-4,5,8);g.fillRect(hx-3,fy+2,9,3)}}
-    if(f.lt>0){g.globalAlpha=Math.min(1,f.lt*2);g.fillStyle='#1b1233';g.font='7px "Press Start 2P",monospace';g.textAlign='center';g.fillText(f.lbl,hx,hy+24);g.globalAlpha=1}
-    g.fillStyle=k===0?'#1b1233':'#5a3fa0';g.font='7px "Press Start 2P",monospace';g.textAlign='center';g.fillText(k===0?'VOCÊ':'DUPLA',hx,hy+38);
+    const rx=px2+dir*5,ry=hy-6,tipx=hx-dir*6,tipy=hy-22-(f.st==='bite'?Math.round(Math.sin(tNow*30)*2):0);
+    pLine(g,rx,ry,tipx,tipy,CP.w3);pPix(g,tipx,tipy,CP.red1);
+    if(f.st==='wait'||f.st==='bite'){const bob=f.st==='bite'?Math.round(Math.sin(tNow*30)*2):Math.round(Math.sin(tNow*3));pLine(g,tipx,tipy,hx,hy-1+bob,'#ffffffaa');
+      pRect(g,hx-1,hy-2+bob,3,3,CP.red1);pRect(g,hx-1,hy-2+bob,3,1,'#ffffff')}
+    if(f.st==='bite'){const y=hy-38+Math.round(Math.sin(tNow*20)*2);pRect(g,hx-2,y,5,9,'#1d1634');pRect(g,hx-1,y+1,3,5,CP.y1);pRect(g,hx-1,y+7,3,2,CP.y1)}
+    if(f.pop>0&&f.lastFish){const fy=Math.round(hy-10-(1-f.pop)*34),pf=peixePx(f.lastFish);g.drawImage(pf,hx-5,fy);if(f.lastFish.p>=5&&Math.floor(tNow*8)%2){pPix(g,hx-7,fy-2,'#ffffff');pPix(g,hx+6,fy,'#ffffff')}}
+    if(f.lt>0){g.globalAlpha=Math.min(1,f.lt*2);const tw=pxTextW(f.lbl.toUpperCase());pRect(g,hx-tw/2-3,hy+9,tw+6,10,'#1d1634');pxTextC(g,f.lbl,hx,hy+12,'#ffffff');g.globalAlpha=1}
+    const tag=k===0?'VOCÊ':'DUPLA';pRect(g,hx-pxTextW(tag)/2-3,hy+21,pxTextW(tag)+6,9,k===0?CP.blu2:CP.pk3);pxTextC(g,tag,hx,hy+23,'#ffffff');
+    // placar em cima de cada um
+    {const sc=String(f.score),bw=Math.max(24,pxTextW(sc)*2+10);pRect(g,hx-bw/2-1,4,bw+2,20,'#1d1634');pRect(g,hx-bw/2,5,bw,18,k===0?CP.blu2:CP.pk3);pRect(g,hx-bw/2,5,bw,1,k===0?CP.blu0:CP.pk1);pxTextC(g,sc,hx,9,'#ffffff',null,2)}
   });
-  // placar e tempo
-  g.textAlign='center';g.font='10px "Press Start 2P",monospace';
-  g.fillStyle='#1b1233';g.fillRect(w/2-36,6,72,18);g.fillStyle='#fff';g.fillText(String(Math.ceil(PS.t)).padStart(2,'0')+'s',w/2,20);
-  g.fillStyle='#3f74e6';g.fillText(PS.me.score,w*.3,20);g.fillStyle='#ff5fa0';g.fillText(PS.ot.score,w*.7,20);
-  if(PS.cd>0){g.fillStyle='#1b1233cc';g.fillRect(0,h/2-26,w,40);g.fillStyle='#fff';g.font='20px "Press Start 2P",monospace';g.fillText(PS.cd>.6?Math.ceil(PS.cd-.6):'VAI!',w/2,h/2+2)}
-  else if(PS.me.st==='idle'&&PS.t>57){g.fillStyle='#1b1233';g.font='7px "Press Start 2P",monospace';g.fillText('TOCA EM PESCAR, ESPERA O ! E TOCA DE NOVO',w/2,h*.3)}
+  // tempo
+  const tt=String(Math.ceil(PS.t)).padStart(2,'0');pRect(g,w/2-20,5,40,19,'#1d1634');pRect(g,w/2-19,6,38,17,'#3a2f6a');pxTextC(g,tt,w/2,9,'#ffffff',null,2);
+  if(PS.cd>0){pRect(g,0,h/2-16,w,30,'#1d1634cc');pxTextC(g,PS.cd>.6?String(Math.ceil(PS.cd-.6)):'VAI!',w/2,h/2-9,'#ffd84a','#1d1634',3)}
+  else if(PS.me.st==='idle'&&PS.t>57){const t2='TOCA EM PESCAR, ESPERA O ! E TOCA DE NOVO';pRect(g,w/2-pxTextW(t2)/2-4,h*.3-3,pxTextW(t2)+8,11,'#1d1634cc');pxTextC(g,t2,w/2,h*.3,'#ffffff')}
 }
 $('fBtn').addEventListener('pointerdown',e=>{e.preventDefault();fishTap()});
 addEventListener('keydown',e=>{if(scene==='fish'&&(e.code==='Space'||e.code==='ArrowUp')&&!e.repeat)fishTap()});

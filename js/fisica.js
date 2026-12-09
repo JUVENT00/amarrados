@@ -1,15 +1,5 @@
-// ===== PINGUINS =====
-const BASE=["....kkkk....","...kbbbbk...","..kbbbbbbk..","..kbbwwewk..","..kbwwwwook.","..kssssssk..",".kbswwwwbk..",".kbbwwwwbk..",".kbbwwwwbk..","..kbwwwwk...","...kkkkk....","...oo..oo..."];
-function frameRows(f){const r=BASE.slice();
-  if(f==1)r[11]="..oo....oo..";
-  if(f==2)r[11]="....oooo....";
-  if(f==3){r[6]="kbbswwwwbbk.";r[11]="....oooo...."}
-  if(f==4){r[8]="kbbbwwwwbbk.";r[3]="..kbbwwkwk.."}
-  return r}
-const PAL=[{b:'#3f74e6',s:'#ffd23f'},{b:'#ff6fae',s:'#5fe3c6'}];
-const SPRITES=PAL.map(p=>{const col={k:'#1b1233',b:p.b,w:'#f6f2ff',o:'#ff9a2e',e:'#14102a',s:p.s};
-  return[0,1,2,3,4].map(f=>{const rows=frameRows(f);return[0,1].map(fl=>{const c=document.createElement('canvas');c.width=c.height=12;const g=c.getContext('2d');
-    rows.forEach((row,y)=>{for(let x=0;x<12;x++){const ch=row[fl?11-x:x];if(ch!=='.'){g.fillStyle=col[ch];g.fillRect(x,y,1,1)}}});return c})})});
+// ===== BICHOS (os desenhos ficam em bichos.js; SPRITES[jogador][quadro][lado]) =====
+let SPRITES=[[],[]];
 
 function mkP(i){return{i,x:0,y:0,vx:0,vy:0,w:8,h:9,face:i?-1:1,ground:false,surf:'.',anch:false,wallL:false,wallR:false,coy:0,jb:0,jh:false,jumping:false,tx:0,ty:0}}
 const A=mkP(0),B=mkP(1),PL=[A,B];
