@@ -1,4 +1,8 @@
-# AMARRADOS
+# PENGU (antes AMARRADOS)
+
+**Leia também `LEIA-ME-CLAUDE.html`**: história do projeto, como o Juvent gosta de trabalhar, como testar, como publicar e o que está em andamento.
+
+O jogo se chama **PENGU** desde 09/12/2026 (logo, título e nome do app). Por dentro continua `amarrados`: repositório, link do GitHub Pages, chaves salvas no celular (`amarrados-opc`, `amarrados-cos`, `amarrados-clima2`) e prefixo das salas (`PFX`). **Não renomear isso**: o app instalado dela para de abrir e as escolhas salvas somem. AMARRADOS continua sendo o nome do jogo da montanha.
 
 Vila dos bichos com minigames, tudo em **pixel art 2D**. Começou como AMARRADOS (jogo co-op: dois bichos presos por uma corda subindo uma montanha) e virou uma vila de neve com minigames e lojinha. Privado, feito pro Juvent jogar com uma amiga. O celular dela é fraco, então **leveza vem primeiro**. Não tem mais 3D (foi tirado em dez/2026: pesava e travava).
 

@@ -35,7 +35,7 @@ function evt(k,i,x){if(SFX[k])SFX[k]();if(mode==='host'||mode==='guest')send({t:
 // Cada música: bpm e canais. Cada canal é uma lista de passos (colcheias). Nota tipo "E5" ou "A#4", "." segura a nota de antes, "-" silêncio.
 // Bateria: k = bumbo, s = caixa, h = chimbal (pode juntar: "ks").
 const SONGS={
-  menu:{nome:'TEMA DOS AMARRADOS',bpm:100,
+  menu:{nome:'TEMA DO PENGU',bpm:100,
     lead:'E5 . G5 . C6 . B5 A5 G5 . E5 . A5 . . G5 F5 . A5 . C6 . D6 C6 B5 . G5 . D5 . . . E5 G5 C6 E6 D6 . C6 . A5 . G5 E5 G5 . A5 . F5 . E5 F5 A5 . G5 F5 E5 . D5 . C5 . - -',
     bass:'C3 . C4 . C3 . G3 . A2 . A3 . A2 . E3 . F2 . F3 . F2 . C3 . G2 . G3 . G2 . D3 . C3 . C4 . C3 . G3 . A2 . A3 . A2 . E3 . F2 . F3 . F2 . C3 . G2 . G3 . C3 . - -',
     arp:'- C5 E5 G5 - C5 E5 G5 - A4 C5 E5 - A4 C5 E5 - F4 A4 C5 - F4 A4 C5 - G4 B4 D5 - G4 B4 D5',

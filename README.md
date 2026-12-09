@@ -1,15 +1,15 @@
-# AMARRADOS
+# PENGU
 
-Dois pinguins, uma corda, uma montanha. Jogo 2D co-op em pixel art.
+Vila de neve dos bichos com minigames e lojinha, tudo em pixel art 2D. Joga sozinho ou com a dupla, cada um no seu celular.
+(Até dezembro de 2026 se chamava AMARRADOS, que continua sendo o nome do jogo da montanha.)
 
-## Jogar
-Abre o `index.html` (no Acode: abrir a pasta e rodar o preview).
+**Jogar:** https://juvent00.github.io/amarrados/ (dá pra instalar como app pelo navegador)
 
-- **Criar sala**: tu é o azul, passa o código de 4 letras.
-- **Entrar na sala**: ela é a rosa, digita o código.
-- **Treinar sozinho**: controla os dois e troca no botão amarelo.
+## O que tem
+- Vila de neve com casinhas: AMARRADOS (montanha com corda), LOJINHA (tudo grátis), PESCA NO GELO, GUERRA DE NEVE, CORRIDA NO GELO, PISTA DE DANÇA, CORRIDA DE CARRO, KART e GUERRA DE URSINHO.
+- 4 bichos: pinguim, pinguina, gato e coelho.
+- Online com a dupla pela SALA DO JOGO (sem código) ou por sala com código de 4 letras.
 
-## Controles
-- Setas: andar
-- Pular (rosa): pula. Pendurado, segurar sobe na corda
-- Segurar (azul, âncora): gruda no chão ou na parede pra aguentar o outro
+## Pra quem vai mexer no código
+- `LEIA-ME-CLAUDE.html`: história do projeto, como o Juvent gosta de trabalhar, como testar e publicar, e o que está em andamento.
+- `CLAUDE.md`: mapa de cada arquivo.

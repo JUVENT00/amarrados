@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PENGU · passagem de bastão pro próximo Claude</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0820;--p1:#1b1233;--p2:#2a1c4e;--ln:#3a2a66;--tx:#ece6ff;--mu:#b6a8e0;--y:#ffd23f;--pk:#ff6fae;--bl:#7fa6ff;--gr:#5fe3c6;--rd:#ff6b7d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 16px 80px}
+main{max-width:860px;margin:0 auto}
+h1,h2,h3,.px{font-family:"Press Start 2P",monospace;font-weight:normal}
+header{padding:42px 0 26px;text-align:center}
+h1{font-size:30px;letter-spacing:3px;color:#fff;text-shadow:3px 3px 0 var(--pk),6px 6px 0 #3f74e6;margin-bottom:18px}
+header p{color:var(--mu);max-width:620px;margin:0 auto}
+h2{font-size:14px;color:var(--y);text-shadow:2px 2px 0 #3b1a6b;margin:46px 0 16px;line-height:1.7;scroll-margin-top:16px}
+h2 b{color:var(--pk);font-weight:normal;margin-right:8px}
+h3{font-size:10px;color:var(--bl);margin:26px 0 10px;line-height:1.7}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px 22px}li{margin:4px 0}
+a{color:var(--gr)}
+code{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#22163f;border:1px solid var(--ln);padding:1px 5px;color:#ffe9a6}
+pre{background:#140c2a;border:3px solid #0b0618;box-shadow:inset 3px 3px 0 #22163f;padding:14px;overflow-x:auto;margin:0 0 16px}
+pre code{background:none;border:0;padding:0;color:#d8ffe9;font-size:13px}
+.card{background:var(--p1);border:3px solid #0b0618;box-shadow:inset -4px -4px 0 #160d2c,inset 4px 4px 0 var(--ln);padding:16px 18px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px}
+.grid .card{margin:0}
+.card h3{margin-top:0}
+.tag{display:inline-block;font:8px/1 "Press Start 2P",monospace;padding:6px 7px;border:2px solid #0b0618;margin:0 4px 6px 0;color:#fff}
+.t-y{background:#9c7410}.t-p{background:#b8326b}.t-b{background:#23459c}.t-g{background:#1f7a66}.t-r{background:#8e2033}
+.warn{border-left:6px solid var(--rd)}.ok{border-left:6px solid var(--gr)}.info{border-left:6px solid var(--bl)}
+table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:2px solid #22163f}
+th{font:9px/1.6 "Press Start 2P",monospace;color:var(--y);background:#140c2a}
+td:first-child{white-space:nowrap;color:#ffe9a6;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:22px}
+nav a{font:8px/1 "Press Start 2P",monospace;color:#fff;text-decoration:none;background:var(--p2);border:3px solid #0b0618;box-shadow:inset -3px -3px 0 #160d2c,inset 3px 3px 0 #45327a;padding:9px 10px}
+.mu{color:var(--mu)}
+.big{font-size:18px}
+footer{margin-top:50px;text-align:center;color:var(--mu);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>PENGU</h1>
+  <p>Passagem de bastão pro próximo Claude. Aqui tem tudo do jogo: o que ele é, como o Juvent gosta de trabalhar, o que já foi feito, como o código é organizado, como testar, como publicar e o que está em andamento.</p>
+  <nav>
+    <a href="#juvent">O JUVENT</a><a href="#jogo">O JOGO</a><a href="#historia">HISTÓRIA</a><a href="#codigo">CÓDIGO</a><a href="#regras">REGRAS</a><a href="#testar">TESTAR</a><a href="#publicar">PUBLICAR</a><a href="#agora">AGORA</a><a href="#ideias">IDEIAS</a><a href="#licoes">CUIDADOS</a>
+  </nav>
+</header>
+
+<div class="card info">
+  <p class="big"><b>Comece por aqui:</b></p>
+  <ol>
+    <li>Leia este arquivo inteiro e depois o <code>CLAUDE.md</code> (ele é o mapa de cada arquivo e é mantido atualizado a cada mudança).</li>
+    <li>Jogo no ar: <a href="https://juvent00.github.io/amarrados/">juvent00.github.io/amarrados</a> (GitHub Pages, branch <code>main</code>).</li>
+    <li>Repositório: <code>JUVENT00/amarrados</code>. Um nome antigo (<code>cha-casa-nova</code>) ainda redireciona pra ele.</li>
+    <li>Antes de mexer, rode o jogo localmente e tire prints (seção <a href="#testar">TESTAR</a>). Nunca publique sem testar.</li>
+  </ol>
+</div>
+
+<h2 id="juvent"><b>01</b>QUEM É O JUVENT E COMO TRABALHAR COM ELE</h2>
+<div class="grid">
+  <div class="card"><h3>ELE NÃO PROGRAMA</h3><p>Ele tem as ideias e você escreve todo o código. Quando terminar, explique <b>o que mudou no jogo</b> (o que ele vai ver e sentir jogando), nunca o código. Português do Brasil, direto e curto. Zoeira é bem-vinda.</p></div>
+  <div class="card"><h3>VÁ ALÉM DA IDEIA</h3><p>Ele pede explicitamente: se existe um jeito melhor do que ele pediu, fale logo e faça o melhor ("olha, Juvent, tem uma coisa melhor"). Não fique preso só no que ele trouxe, mas também não mude o que ele já aprovou.</p></div>
+  <div class="card"><h3>MENSAGENS COM ERRO</h3><p>Ele escreve rápido ou por voz, então vem erro de digitação ("perdeu a exencia", "Pengu E outra coisa"). Interprete pelo contexto e siga. Pergunte só quando errar sairia caro.</p></div>
+  <div class="card"><h3>PRA QUEM É O JOGO</h3><p>Jogo privado pra ele jogar com uma amiga, cada um no seu celular. <b>O celular dela é fraco</b>: leveza vem antes de tudo. Os dois jogam quase sempre com o celular deitado.</p></div>
+</div>
+<div class="card warn">
+  <h3>O QUE ELE NÃO QUER (JÁ FALOU COM TODAS AS LETRAS)</h3>
+  <ul>
+    <li><b>Só GitHub.</b> Nada de Railway nem servidor pago. Tudo grátis, inclusive os recursos (sons, imagens).</li>
+    <li><b>Nada de emoji</b> no jogo. Ícones são pixel art (<code>js/icones.js</code>).</li>
+    <li><b>Odeia "forma geométrica"</b>: círculo liso, retângulo chapado, cara de template. Tudo tem que ser pixel art caprichada, com contorno, luz, sombra e neve em cima.</li>
+    <li><b>Não trocar o estilo dos bichos.</b> Os 4 bichos em pixel 22x26 são o estilo que ele ama. Uma versão HD (44x52) foi feita e ele disse que "perdeu a essência". Voltamos pro antigo.</li>
+    <li><b>Nada de 3D de verdade.</b> O jogo teve uma fase 3D (Three.js, ilha 3D, modelos do Meshy e do Triverse) e foi tudo tirado: pesava, travava e ficava borrado. Hoje "parece 3D" só com truque 2D (kart em modo 7 e FPS com raycasting).</li>
+  </ul>
+</div>
+<div class="card ok">
+  <h3>O QUE ELE CURTE</h3>
+  <ul>
+    <li>Pixel art bem feita, com animaçãozinha em tudo (bicho piscando, comemorando, poeirinha, transições).</li>
+    <li>Jogos que "parecem 3D mas não são" (ele adorou o kart estilo Mario Kart do Super Nintendo).</li>
+    <li>Coisas fofas e com a cara dos bichos: ursinho, bola de neve, peixe, corda.</li>
+    <li>Resposta final curta: o que mudou, como usar, e uma ideia do próximo passo.</li>
+  </ul>
+</div>
+
+<h2 id="jogo"><b>02</b>O JOGO HOJE</h2>
+<p><b>PENGU</b> (até 09/12/2026 se chamava AMARRADOS) é uma vila de neve em pixel art com minigames e lojinha. Roda no navegador, é instalável como app (PWA) e tem online de 2 celulares pelo PeerJS. "AMARRADOS" continua sendo o nome do primeiro jogo, o da montanha.</p>
+<h3>FLUXO DAS TELAS</h3>
+<p>Tela inicial (a vila passa atrás e os dois bichos andam amarrados pela corda) → <b>JOGAR</b>, <b>OPÇÕES</b> ou <b>TROCAR BICHO</b>. JOGAR → <b>SOZINHO</b> (tu e um bicho do computador) ou <b>MULTIPLAYER</b> (SALA DO JOGO sem código: quem chega primeiro abre e é o azul; ou sala com código de 4 letras). Depois de conectar, os dois vão pra vila.</p>
+<p><b>OPÇÕES:</b> volume geral, música e efeitos (barrinhas), música da vila (10 faixas), gráfico ALTO/LEVE (LEVE = 30 quadros por segundo e menos efeito), clima da vila (automático pela hora, dia, tarde, noite) e vibrar.</p>
+<h3>A VILA (HUB)</h3>
+<p>Vila de neve vista de lado, 1920 px de largura, com fundo em camadas (céu, serras, morros com pinheiros, vila, neve da frente). Joystick anda pros lados e pra frente/trás numa faixa de chão, botão PULAR. Chegou na porta de uma casinha, aparece ENTRAR. À noite tem aurora, estrelas, janelas acesas e brilho nos postes. Botões no canto: SAIR, LOJINHA, OPÇÕES.</p>
+<table>
+  <tr><th>Lugar</th><th>O que é</th></tr>
+  <tr><td>AMARRADOS</td><td>O jogo original: os dois bichos presos por uma corda sobem uma montanha (estilo Bread &amp; Fred). Andar, pular, SEGURAR (vira âncora pra aguentar o outro), checkpoints, peixinhos, molas, gelo. Sozinho controla os dois e troca no botão amarelo.</td></tr>
+  <tr><td>LOJINHA</td><td>Tudo grátis: cachecol, chapéu, acessório, cor da corda, efeito/rastro. Prévia animada. Sincroniza com a dupla.</td></tr>
+  <tr><td>PESCA NO GELO</td><td>60 s, quem pesca mais. Sozinho contra o computador ou online.</td></tr>
+  <tr><td>GUERRA DE NEVE</td><td>Segura BOLA pra encher a força e solta (a bola faz curva). ABAIXA atrás do muro protege. 3 bolas que recarregam.</td></tr>
+  <tr><td>CORRIDA NO GELO</td><td>Duas pistas. Toca IMPULSO no verde do medidor (PERFEITO), PULA montes e rachaduras, flechas azuis dão turbo. Pista igual pros dois.</td></tr>
+  <tr><td>PISTA DE DANÇA</td><td>Jogo de ritmo: setas saem da melodia da música, PERFEITO/BOM/ERROU, combo. 3 voltas da música (~50 s).</td></tr>
+  <tr><td>CORRIDA DE CARRO</td><td>Estrada de 3 faixas, SOBE/DESCE troca de faixa, TURBO gasta o tanque (peixe enche). Cone, barril e caminhão batem, poça de gelo escorrega.</td></tr>
+  <tr><td>KART</td><td>Estilo Mario Kart do SNES: chão em perspectiva (modo 7), derrapagem que dá turbo (faísca azul → laranja), placas de turbo, peixes, 3 voltas, semáforo, mini mapa. Sozinho contra os 3 outros bichos; online só os dois.</td></tr>
+  <tr><td>GUERRA DE URSINHO</td><td>Primeira pessoa estilo Wolfenstein (raycasting). Aparecem só as mãozinhas do teu bicho segurando o ursinho. TROCA alterna ursinho (reto e longe) e bola de neve (curva, recarrega rápido). Joystick anda, arrastar na direita gira a câmera, mira com ajudinha. 90 s. Sozinho contra 3, online 1 contra 1.</td></tr>
+</table>
+<h3>OS BICHOS</h3>
+<p>Pinguim (azul, topete), pinguina (rosa, laço), gato (laranja, listrado) e coelho. Pixel 22x26, 11 quadros (parado, 4 de andar, pulando, segurando, caindo, piscando, 2 de comemorar). Também existem de frente e de costas (FPS) e de costas/lado no kart. Chapéus e acessórios têm encaixe próprio em cada bicho.</p>
+<h3>SOM</h3>
+<p>Tudo gerado na hora com WebAudio: músicas chiptune próprias por lugar (menu, vila, montanha, pesca, neve, gelo, dança, carro, kart, ursinho) e efeitos 8-bit. Nenhum arquivo de áudio.</p>
+
+<h2 id="historia"><b>03</b>HISTÓRIA (O QUE JÁ FOI FEITO, EM ORDEM)</h2>
+<ol>
+  <li><b>08/12/2026, começo:</b> jogo co-op estilo Bread &amp; Fred com dois pinguins presos por uma corda subindo uma montanha. Botões próprios, sem emoji, arquivos separados, publicado no GitHub Pages. Online com PeerJS (sala com código e depois SALA DO JOGO sem código). Virou app instalável (manifest, ícone dos dois pinguins, service worker).</li>
+  <li><b>Fase 3D (08 e 09/12):</b> mundo 3D com minigames, lojinha grátis e pesca no gelo; ilha flutuante; texturas; modelos 3D. Ele reclamou de borrado, cor estranha e "forma geométrica". <b>Tudo foi tirado.</b></li>
+  <li><b>Virada pro pixel art:</b> vila de neve vista de lado, 4 bichos em pixel e fim do 3D. Ele adorou ("o erro leva à perfeição").</li>
+  <li><b>Interface nova:</b> tela inicial, OPÇÕES com volume e música, músicas chiptune, transição de losangos de pixel, botões com som e vibração.</li>
+  <li><b>Quatro minigames:</b> guerra de neve, corrida no gelo, pista de dança, corrida de carro.</li>
+  <li><b>Bichos HD testados e rejeitados</b> → voltaram pro pixel de antes; itens da lojinha encaixados em cada bicho.</li>
+  <li><b>KART</b> com modo 7 e estação nova na vila.</li>
+  <li><b>GUERRA DE URSINHO</b> em primeira pessoa e bichos de frente e de costas.</li>
+  <li><b>09/12/2026:</b> o jogo passa a se chamar <b>PENGU</b>, e começa a melhoria da vila descrita em <a href="#agora">AGORA</a>.</li>
+</ol>
+
+<h2 id="codigo"><b>04</b>COMO O CÓDIGO É ORGANIZADO</h2>
+<p>O mapa completo, arquivo por arquivo, está no <code>CLAUDE.md</code>. O essencial:</p>
+<ul>
+  <li><b>Sem build, sem framework.</b> <code>index.html</code> carrega scripts clássicos (não módulos) que dividem variáveis globais. <b>A ordem dos scripts no index.html importa.</b> Um <code>const</code> com nome repetido em dois arquivos quebra o jogo inteiro.</li>
+  <li><b>Tela do jogo pequena e inteira:</b> uns 180 px de altura com o celular deitado (<code>W</code>, <code>H</code> em <code>js/config.js</code>; <code>dims()</code> escolhe a escala inteira <code>PXS</code>). Tudo é desenhado em coordenadas do jogo com <code>pRect</code>, <code>pPix</code>, <code>pOval</code>, <code>pLine</code> (<code>js/pixel.js</code>). Nada de <code>arc</code>, <code>ellipse</code> ou linha borrada.</li>
+  <li><b>Cenas:</b> variável <code>scene</code> = <code>menu</code>, <code>hub</code>, <code>fish</code>, <code>climb</code> ou o id de um minigame. O loop está em <code>js/main.js</code>. <code>goScene(id)</code> troca de cena pros dois celulares (manda a mensagem <code>go</code>) e <code>trocaTela(fn)</code> faz a transição.</li>
+  <li><b>Minigame novo:</b> registra em <code>MINI[id]={start,tick,net}</code> e usa a base de <code>js/minis.js</code> (<code>mgStart</code>, <code>mgTempo</code>, botões em <code>GIN</code>, <code>mgSend</code>, <code>mgAcabou</code> → <code>fimMini</code> mostra o placar). Pra aparecer na vila: entra em <code>STATIONS</code> e ganha casinha desenhada numa função <code>des*()</code> em <code>js/mundo.js</code>; música em <code>SONGS</code> (<code>js/som.js</code>) e em <code>musicaDaCena()</code> (<code>js/menu.js</code>); layout dos botões em <code>#gctl.&lt;classe&gt;</code> no CSS.</li>
+  <li><b>Online (<code>js/online.js</code>):</b> cada celular simula o próprio bicho e manda a posição; o do outro é interpolado. Quem leva a bolada avisa (<code>ai</code>) e o outro ganha o ponto. Mensagens: <code>h</code> (vila), <code>go</code> (troca de cena, leva a semente <code>sd</code> pra pista sair igual), <code>g</code> (minigames), <code>cos</code> (roupinhas), <code>fs</code> (pesca), <code>s</code>/<code>e</code>/<code>hello</code>/<code>reset</code> (montanha), <code>bye</code>.</li>
+  <li><b>Leveza:</b> desenho pesado (camadas da vila, blocos da montanha, texturas do kart e do FPS) é feito uma vez e guardado em canvas; por quadro só se copia imagem. Kart e FPS escrevem pixel a pixel num ImageData. No modo LEVE eles usam metade da resolução horizontal.</li>
+  <li><b>Pastas:</b> <code>js/</code> (todo o jogo), <code>css/estilo.css</code>, <code>vendor/</code> (só o PeerJS, guardado no projeto), <code>icones/</code> (ícone do app), <code>_dev/</code> (páginas de prévia usadas pra testar desenhos, não fazem parte do jogo), <code>TAREFAS.md</code> (recado pro Claude Code do tablet dele, ver abaixo).</li>
+</ul>
+<div class="card info">
+  <h3>O TABLET DO JUVENT</h3>
+  <p>Ele também tem um Claude Code num tablet com uma cópia do jogo em <code>/sdcard/amarrados</code>. Quando ele fala "puxa do GitHub", aquele Claude roda <code>git pull</code>. O <code>TAREFAS.md</code> é onde se deixa tarefa pra ele.</p>
+</div>
+
+<h2 id="regras"><b>05</b>REGRAS DE OURO</h2>
+<div class="card warn">
+<ul>
+  <li><b>Não renomear o repositório</b> nem mudar a pasta do GitHub Pages: o link mudaria e o app instalado no celular dela pararia de abrir.</li>
+  <li><b>Não trocar as chaves salvas</b> no celular (<code>amarrados-opc</code>, <code>amarrados-cos</code>, <code>amarrados-clima2</code>) nem o prefixo das salas online (<code>PFX='amarrados-jv-'</code>). Mudar apaga as escolhas deles e quebra o online. O nome PENGU é só o que aparece pra quem joga.</li>
+  <li><b>Sem biblioteca nova.</b> Só canvas 2D e PeerJS. Nada de CDN novo (o jogo funciona sem internet depois de instalado).</li>
+  <li><b>Pixel art sempre:</b> paleta <code>CP</code> (cenário) e <code>PET_PAL</code> (bichos), contorno da própria cor, luz de cima-esquerda, sombra, neve nas partes de cima, degradê pontilhado (<code>pDither</code>, <code>pGradV</code>). Botões são blocos de pixel (<code>.px</code> + <code>.pBlue</code>/<code>.pPink</code>/<code>.pYel</code>/<code>.pDark</code>).</li>
+  <li><b>Botão nenhum cobre o jogo:</b> nos minigames o chão fica a 62% da altura (<code>AGY=112</code>) pra sobrar lugar pros botões. Teste sempre deitado e em pé.</li>
+  <li><b>A cada publicação:</b> sobe o número do cache em <code>sw.js</code>, atualiza o <code>CLAUDE.md</code> e este arquivo (seção AGORA).</li>
+</ul>
+</div>
+
+<h2 id="testar"><b>06</b>COMO TESTAR</h2>
+<p>Servidor local na pasta do jogo e prints com Playwright (Chromium headless). Tamanhos usados: <b>800x360</b> (celular deitado) e <b>390x800</b> (em pé). Sempre olhe os prints e a lista de erros do console.</p>
+<pre><code>cd amarrados &amp;&amp; python3 -m http.server 8765
+pip install playwright &amp;&amp; python3 -m playwright install chromium</code></pre>
+<p>Script de passos que foi usado o tempo todo (<code>flow.py</code>). Exemplo: <code>python3 flow.py kart 800 360 "click #mJogar;;click #mSolo;;wait 1200;;js goScene('kart');;wait 4000;;shot a"</code></p>
+<pre><code>import asyncio,sys
+from playwright.async_api import async_playwright
+# uso: flow.py prefixo largura altura "passo;;passo;;..." [bicho]
+# passos: click #id | js codigo | wait ms | shot nome | key Tecla | down Tecla | up Tecla
+PFX=sys.argv[1];VW=int(sys.argv[2]);VH=int(sys.argv[3]);STEPS=sys.argv[4].split(';;');AN=sys.argv[5] if len(sys.argv)&gt;5 else 'pinguim'
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
+        pg=await b.new_page(viewport={'width':VW,'height':VH},device_scale_factor=3)
+        errs=[];pg.on('pageerror',lambda e:errs.append('ERR '+str(e)))
+        pg.on('console',lambda m:errs.append(m.type+' '+m.text) if m.type in('error','warning') else None)
+        await pg.add_init_script("Element.prototype.requestFullscreen=undefined;localStorage.setItem('amarrados-cos',JSON.stringify({animal:'%s',hat:'nada'}));localStorage.setItem('amarrados-clima2','dia')"%AN)
+        await pg.goto('http://localhost:8765/index.html');await pg.wait_for_timeout(900)
+        for st in STEPS:
+            k,_,arg=st.strip().partition(' ')
+            if k=='click':await pg.click(arg)
+            elif k=='js':
+                r=await pg.evaluate(arg)
+                if r is not None:print('JS:',r)
+            elif k=='wait':await pg.wait_for_timeout(int(arg))
+            elif k=='shot':await pg.screenshot(path='/tmp/%s_%s.png'%(PFX,arg))
+            elif k=='key':await pg.keyboard.press(arg)
+            elif k=='down':await pg.keyboard.down(arg)
+            elif k=='up':await pg.keyboard.up(arg)
+        print(errs[:12]);await b.close()
+asyncio.run(main())</code></pre>
+<h3>TESTAR O ONLINE SEM DOIS CELULARES</h3>
+<p>O ambiente de teste não consegue fazer WebRTC de verdade. Dá pra fingir a conexão e injetar as mensagens que o outro celular mandaria:</p>
+<pre><code>// no console da página (ou num passo "js" do flow.py)
+mode='host'; conn={open:true,send:d=&gt;(window.ENV=window.ENV||[]).push(d)};
+goScene('kart');                       // depois de alguns segundos:
+onData({t:'g',c:'kart', /* campos que o kart.js espera */});
+window.ENV.slice(-3)                   // o que este celular mandou</code></pre>
+<div class="card warn"><p><b>Atenção:</b> os minigames novos (neve, gelo, dança, carro, kart, ursinho) só foram testados online assim, simulados. Nunca em dois celulares de verdade. Se o Juvent reclamar de algo no online, comece por aí.</p></div>
+<h3>OUTRAS COISAS QUE AJUDAM</h3>
+<ul>
+  <li>Teste também com <code>OPC.graf='leve'</code> (o modo do celular fraco).</li>
+  <li>Mede o tempo do quadro: kart ~1,5 ms e FPS ~1,1 ms no computador. Se passar muito disso, o celular dela vai sofrer.</li>
+  <li>Os quatro bichos: troque o último argumento do <code>flow.py</code> (<code>pinguim</code>, <code>pinguina</code>, <code>gato</code>, <code>coelho</code>). Item novo da lojinha tem que ser testado nos quatro.</li>
+</ul>
+
+<h2 id="publicar"><b>07</b>COMO PUBLICAR</h2>
+<ol>
+  <li>Sobe o número do cache em <code>sw.js</code> (ex.: <code>pengu-v8</code> → <code>pengu-v9</code>). O service worker pega da rede primeiro, mas o número novo garante que a cópia velha seja apagada.</li>
+  <li>Atualiza o <code>CLAUDE.md</code> e a seção <a href="#agora">AGORA</a> deste arquivo.</li>
+  <li>Commit na <code>main</code> com mensagem em português descrevendo o que mudou pro jogador, e push. O GitHub Pages atualiza em mais ou menos 1 minuto.</li>
+  <li>Confere abrindo <code>https://juvent00.github.io/amarrados/sw.js</code> e vendo o número novo.</li>
+  <li>Avisa o Juvent em poucas linhas: o que mudou, onde está no jogo e que é só atualizar a página (ou fechar e abrir o app).</li>
+</ol>
+
+<h2 id="agora"><b>08</b>O QUE ESTÁ EM ANDAMENTO</h2>
+<div class="card info">
+  <span class="tag t-y">PEDIDO DE 09/12/2026</span>
+  <p><b>"Ajeita o hub de jogos, cansa ir até o final."</b> A vila tem 1920 px e o bicho anda a 78 px/s: ir da praça até a GUERRA DE URSINHO leva uns 16 segundos, e depois de cada jogo o bicho voltava pra praça.</p>
+  <p><b>Plano:</b></p>
+  <ul>
+    <li><b>Botão JOGOS</b> no canto de cima da vila → tela com uma cartinha pra cada jogo, com uma foto tirada da própria vila (recorte das camadas já desenhadas, então combina com o clima da hora).</li>
+    <li><b>Viagem de trenó:</b> tocou num jogo, o bicho sobe num trenó, desliza rapidinho pela vila até a casinha (a câmera acompanha) e entra no jogo. Sozinho, o bicho do computador vai num segundo trenó amarrado atrás pela corda. Online, a dupla vê o teu bicho passando de trenó.</li>
+    <li><b>Voltar pra porta do jogo:</b> quando um jogo acaba e volta pra vila, os bichos aparecem na frente da casinha daquele jogo, não mais na praça.</li>
+    <li><b>Correr:</b> segurando o joystick firme pra um lado por meio segundo, o bicho acelera e corre (mais que o dobro da velocidade), com poeirinha.</li>
+  </ul>
+  <p id="status"><span class="tag t-p">STATUS</span> Em andamento. Se esta linha ainda estiver assim, o trabalho não foi publicado: confira o último commit e a vila no jogo, e termine a partir do plano acima.</p>
+</div>
+
+<h2 id="ideias"><b>09</b>IDEIAS PRA DEPOIS (JÁ CONVERSADAS COM ELE)</h2>
+<ul>
+  <li><b>GUERRA DE NEVE em primeira pessoa</b>, usando o mesmo motor do <code>js/fps.js</code> (ele falou de "seguir a bola de neve e focar em mim").</li>
+  <li>Outros jogos "parece 3D": <b>descida de trenó</b> montanha abaixo desviando de pinheiro (motor do kart), <b>esconde-esconde</b> em primeira pessoa, <b>labirinto de gelo</b>, <b>boliche de pinguim</b>, <b>tiro ao alvo</b> num parque de neve.</li>
+  <li>Mais roupinhas na lojinha, conquistas, ranking dos minigames salvo no celular.</li>
+  <li>Teste do online com os dois celulares de verdade.</li>
+</ul>
+
+<h2 id="licoes"><b>10</b>CUIDADOS (COISAS QUE JÁ DERAM PROBLEMA)</h2>
+<ul>
+  <li><b>Nome global repetido:</b> <code>MG</code> era o volume geral do som e foi usado de novo nos minigames, e o jogo inteiro parou. A base dos minigames virou <code>MJ</code>. Antes de criar um nome global, procure se já existe.</li>
+  <li><b>Primeiro quadro com tempo negativo</b> gerava quadro de animação inválido e quebrava o desenho. O loop limita o <code>dt</code> entre 0 e 0,1.</li>
+  <li><b>Chapéu flutuando, auréola no pé, óculos parecendo caixa preta:</b> cada bicho tem a cabeça numa altura. Use <code>HAT_BASE</code> e <code>accPos</code> e teste nos 4 bichos.</li>
+  <li><b>Botões cobrindo a arena</b> na guerra de neve: por isso o chão dos minigames é a 62% da altura.</li>
+  <li><b>Textos curtos nos botões:</b> o texto pequeno embaixo do nome do botão estourava. Use 2 ou 3 palavras.</li>
+  <li><b>Dança longa demais:</b> 6 voltas da música davam 100 s. Ficou em 3 (~50 s).</li>
+  <li><b>Servidor local morrendo</b> no ambiente de teste: rode com <code>setsid nohup python3 -m http.server 8765 &amp;</code>.</li>
+  <li><b>FPS:</b> nascer virado pra parede, nuvem de neve gigante colada na câmera e ursinho flutuando ao lado da mão já foram corrigidos. Cuidado ao mexer em <code>FP_SPAWN</code> e em <code>fpMaos</code>.</li>
+</ul>
+
+<footer>
+  <p>Escrito pelo Claude que fez o jogo com o Juvent, em 09/12/2026. Quem continuar: mantenha este arquivo e o CLAUDE.md atualizados pro próximo.</p>
+</footer>
+</main>
+</body>
+</html>

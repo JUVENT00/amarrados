@@ -1,7 +1,7 @@
 {
-  "name": "Amarrados",
-  "short_name": "Amarrados",
-  "description": "Dois pinguins, uma corda, uma montanha.",
+  "name": "Pengu",
+  "short_name": "Pengu",
+  "description": "Vila de neve dos bichos com minigames, em pixel art.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",

@@ -75,6 +75,7 @@ button[disabled]{opacity:.5}
 #tr{position:fixed;inset:0;width:100%;height:100%;z-index:40;display:none;image-rendering:pixelated;pointer-events:auto}
 #sMenu{background:linear-gradient(#0e0820b3,#0e082000 45%,#0e082000 70%,#0e082066);justify-content:space-between;padding:max(26px,env(safe-area-inset-top)) 16px max(26px,env(safe-area-inset-bottom))}
 .mTopo{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:4vh}
+#logo{font-size:44px;letter-spacing:6px}
 .mTopo .sub{text-shadow:2px 2px 0 #0e0820;color:#fff}
 .mBtns{display:flex;flex-direction:column;align-items:center;gap:10px}
 .mBtns .big{width:min(260px,80vw);font-size:13px;padding:14px 10px}
@@ -111,7 +112,7 @@ button[disabled]{opacity:.5}
   .opc{display:grid;grid-template-columns:1fr 1fr;width:min(820px,96vw)}
   .orow{flex-direction:column;align-items:flex-start;gap:6px}
 }
-@media (orientation:landscape) and (max-height:520px){.mTopo{gap:6px}.tit{font-size:12px;margin-bottom:0}.opc{gap:6px}.orow{padding:6px 8px}.mBtns .big{padding:11px 14px;font-size:11px}#mJogar{font-size:14px;padding:12px 14px}}
+@media (orientation:landscape) and (max-height:520px){#logo{font-size:34px}.mTopo{gap:6px}.tit{font-size:12px;margin-bottom:0}.opc{gap:6px}.orow{padding:6px 8px}.mBtns .big{padding:11px 14px;font-size:11px}#mJogar{font-size:14px;padding:12px 14px}}
 
 /* ===== botões dos minigames ===== */
 #gctl{position:fixed;inset:0;display:none;z-index:4;pointer-events:none}
