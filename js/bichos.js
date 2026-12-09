@@ -157,7 +157,7 @@ function petFrame(type,f,cos,flip){
 // todos os quadros de um jogador: SPR[quadro][0=direita,1=esquerda]
 const PET_NF=PET_FR.length;
 // qual quadro mostrar em cada estado: idle (pisca de vez em quando), walk, jump, fall, grab, happy
-function petAnimFr(st,t,s){t+=(s||0)*1.7;switch(st){
+function petAnimFr(st,t,s){t=Math.abs(t+(s||0)*1.7);switch(st){
   case'walk':return[1,7,2,8][Math.floor(t*10)%4];case'jump':return 3;case'fall':return 5;case'grab':return 4;
   case'happy':return Math.floor(t*6)%2?10:9;
   default:return(t%3.4)<.14?6:0}}

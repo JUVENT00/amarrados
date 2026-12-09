@@ -36,7 +36,7 @@ function cordaMenu(g,cam){const a=HP[0],b=HP[1],ax=a.x-cam,ay=a.y-9,bx=b.x-cam,b
 {const l=$('logo');l.innerHTML=l.textContent.split('').map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')}
 
 // ---------- OPÇÕES ----------
-const FAIXAS=['vila','menu','montanha','pesca','neve','gelo','danca','carro'];
+const FAIXAS=['vila','menu','montanha','pesca','neve','gelo','danca','carro','kart'];
 let opcVolta=null;
 function abrirOpc(depois){opcVolta=depois||null;renderOpc();show('sOpc')}
 function renderOpc(){
@@ -67,4 +67,4 @@ $('oBack').onclick=()=>{hide('sOpc');SFX.volta();tocar(musicaDaCena());if(opcVol
 function vibra(ms){if(OPC.vib&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
 document.addEventListener('pointerdown',e=>{unlock();const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled){SFX.click();vibra(8)}},true);
 // música de cada lugar
-function musicaDaCena(){return{menu:'menu',hub:OPC.faixa,climb:'montanha',fish:'pesca',snow:'neve',race:'gelo',dance:'danca',car:'carro'}[scene]||'menu'}
+function musicaDaCena(){return{menu:'menu',hub:OPC.faixa,climb:'montanha',fish:'pesca',snow:'neve',race:'gelo',dance:'danca',car:'carro',kart:'kart'}[scene]||'menu'}

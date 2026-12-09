@@ -5,7 +5,7 @@ addEventListener('resize',()=>{fit();camBottom=ROWS*T-H});
 let last=performance.now(),acc=0,fn=0,acc30=0;
 function loop(now){
   requestAnimationFrame(loop);
-  let dt=Math.min(.1,(now-last)/1000);last=now;
+  let dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;
   // gráfico LEVE: desenha 30 vezes por segundo (metade do trabalho)
   if(LEVE()){acc30+=dt;if(acc30<1/32)return;dt=Math.min(.1,acc30);acc30=0}
   fn++;

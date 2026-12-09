@@ -130,3 +130,4 @@ button[disabled]{opacity:.5}
 #gctl.neve #gA,#gctl.neve #gB,#gctl.gelo #gA,#gctl.gelo #gB,#gctl.carro #gA{display:flex}
 #gctl.gelo #gB{right:auto;left:16px;width:130px;height:110px}
 #gctl.danca #gSetas{display:flex}
+#gctl.kart #gPad,#gctl.kart #gA{display:flex}

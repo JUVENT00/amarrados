@@ -1,7 +1,7 @@
 // ===== MUNDO: vila de neve em pixel art, vista de lado =====
 // Anda pros lados e pra frente/trás numa faixa de chão. Cada lugar tem sua casinha; chega na porta e toca ENTRAR.
 // Fundo em camadas que andam em velocidades diferentes (montanhas longe, pinheiros, vila, neve na frente).
-const WW=1520;
+const WW=1720;
 const STATIONS=[
   {id:'climb',nome:'AMARRADOS',sub:'subam a montanha amarrados',ok:true,x:168},
   {id:'loja',nome:'LOJINHA',sub:'roupinhas grátis',ok:true,x:338},
@@ -9,7 +9,8 @@ const STATIONS=[
   {id:'snow',nome:'GUERRA DE NEVE',sub:'acerta a dupla com bola de neve',ok:true,x:915},
   {id:'race',nome:'CORRIDA NO GELO',sub:'patina até a chegada',ok:true,x:1085},
   {id:'dance',nome:'PISTA DE DANÇA',sub:'acerta as setas no ritmo',ok:true,x:1255},
-  {id:'car',nome:'CORRIDA DE CARRO',sub:'desvia e pega os peixes',ok:true,x:1418}];
+  {id:'car',nome:'CORRIDA DE CARRO',sub:'desvia e pega os peixes',ok:true,x:1418},
+  {id:'kart',nome:'KART',sub:'3 voltas, derrapa pra ganhar turbo',ok:true,x:1612}];
 const SPAWN=520;
 let hubNear=null,MW=null;
 const HP=[{x:SPAWN-14,y:0,z:0,vz:0,face:1,mv:0,t:0},{x:SPAWN+14,y:0,z:0,vz:0,face:-1,mv:0,t:0}]; // 0 azul, 1 rosa
@@ -65,9 +66,9 @@ function camadaVila(ck){const LT=laneTop(),[c,g]=mkC(WW,H);LUZES=[];MW_FX={fumac
   for(let i=0;i<70;i++){const x=R()*WW|0,y=LT+8+R()*(H-LT-14)|0;pPix(g,x,y,CP.s3);pPix(g,x+2,y+1,CP.s3)} // pegadas
   for(let i=0;i<26;i++){const x=R()*WW|0,y=LT+4+R()*(H-LT-8)|0;pRect(g,x,y,1,2,CP.w2);pPix(g,x+1,y-1,CP.w1);pPix(g,x-1,y,CP.w3)} // matinhos
   // pinheiros do fundo da vila
-  [24,48,272,404,612,836,1000,1176,1336,1496,10,1508].forEach((x,i)=>pinheiro(g,x,LT-3,26+((x*7)%16),x+5));
-  desMontanha(g,LT,noite);desLoja(g,LT,noite);desPraca(g,LT,noite);desPesca(g,LT,noite);desForte(g,LT,noite);desPista(g,LT,noite);desDisco(g,LT,noite);desGaragem(g,LT,noite);
-  [282,412,606,842,996,1172,1334].forEach(x=>poste(g,x,LT-1));
+  [24,48,272,404,612,836,1000,1176,1336,1496,10,1508,1540,1700,1712].forEach((x,i)=>pinheiro(g,x,LT-3,26+((x*7)%16),x+5));
+  desMontanha(g,LT,noite);desLoja(g,LT,noite);desPraca(g,LT,noite);desPesca(g,LT,noite);desForte(g,LT,noite);desPista(g,LT,noite);desDisco(g,LT,noite);desGaragem(g,LT,noite);desKart(g,LT,noite);
+  [282,412,606,842,996,1172,1334,1530].forEach(x=>poste(g,x,LT-1));
   let out=c;if(ck!=='dia'){out=tingir(c,noite?'#6a70c4':'#ffd2c4');if(noite){const g2=out.getContext('2d');LUZES.forEach(l=>{if(l.q){pRect(g2,l.q[0],l.q[1],l.q[2],l.q[3],CP.y1);pRect(g2,l.q[0],l.q[1]+l.q[3]-2,l.q[2],2,CP.y2);pPix(g2,l.q[0]+1,l.q[1]+1,CP.y0)}})}}
   return out}
 let MW_FX={fumaca:[],piscas:[],bandeiras:[],brilhos:[],disco:null};
@@ -179,6 +180,20 @@ function desGaragem(g,LT,noite){const x=1370,w=96,wy=LT-40;
   const cx=1338,cy=LT-2;pRect(g,cx,cy-10,26,7,CP.red1);pRect(g,cx+5,cy-15,14,6,CP.red1);pRect(g,cx+7,cy-14,4,4,CP.i1);pRect(g,cx+13,cy-14,5,4,CP.i1);pRect(g,cx,cy-10,26,1,CP.red0);pRect(g,cx,cy-4,26,1,CP.red2);
   pRect(g,cx+24,cy-8,2,2,CP.y1);pRect(g,cx+5,cy-16,14,1,CP.s0);[cx+5,cx+20].forEach(x=>{pOval(g,x,cy-2,3,3,CP.out);pPix(g,x,cy-2,CP.g1)});
   placa(g,1418,LT-60,'CORRIDA DE CARRO',CP.g3)}
+
+// KART: portal xadrez de largada, pedacinho de pista com zebra, pneus empilhados e um kartzinho
+function desKart(g,LT,noite){const x0=1566,x1=1658,cx=(x0+x1)/2;
+  pRect(g,x0-16,LT-8,x1-x0+32,8,'#56537a');pRect(g,x0-16,LT-8,x1-x0+32,1,'#6e6b94');for(let i=x0-16;i<x1+16;i+=4){pRect(g,i,LT-9,4,2,Math.floor(i/4)%2?'#e8455a':'#ffffff');pRect(g,i,LT,4,1,Math.floor(i/4)%2?'#ffffff':'#e8455a')}
+  for(let j=0;j<2;j++)for(let i=0;i<4;i++)pRect(g,cx-4+i*2,LT-8+j*4,2,4,(i+j)%2?'#1d1634':'#ffffff');
+  [x0+6,x1-9].forEach(px=>{pRect(g,px,LT-48,4,40,CP.out);pRect(g,px+1,LT-48,2,40,CP.g2);pRect(g,px+1,LT-48,1,40,CP.g1)});
+  pRect(g,x0+2,LT-56,x1-x0-4,11,CP.out);for(let i=0;i<x1-x0-6;i+=3)for(let j=0;j<3;j++)pRect(g,x0+3+i,LT-55+j*3,3,3,((i/3|0)+j)%2?'#ffffff':'#1d1634');pRect(g,x0+2,LT-57,x1-x0-4,1,CP.s0);
+  placa(g,cx,LT-72,'KART',CP.red2);
+  [[x0-12],[x1+12],[x1+24]].forEach(([x],k)=>{for(let i=0;i<3-(k>1?1:0);i++){pOval(g,x,LT-4-i*6,6,3,CP.out);pOval(g,x,LT-4-i*6,4,1,'#3a3550');pRect(g,x-4,LT-5-i*6,9,1,'#55516c')}pRect(g,x-5,LT-(k>1?16:22),11,2,CP.s0)});
+  // kartzinho azul parado na pista
+  const kx=x0+24,ky=LT-2;pRect(g,kx,ky-7,24,5,CP.out);pRect(g,kx+1,ky-6,22,3,CP.blu1);pRect(g,kx+1,ky-6,22,1,CP.blu0);pRect(g,kx+8,ky-11,6,5,CP.out);pRect(g,kx+9,ky-10,4,4,'#3a3550');
+  pRect(g,kx+20,ky-10,2,4,CP.out);pRect(g,kx-2,ky-6,3,2,CP.g2);[kx+4,kx+19].forEach(x=>{pOval(g,x,ky-1,3,3,CP.out);pPix(g,x,ky-1,CP.g1)});
+  MW_FX.bandeiras.push({x:x0,y:LT-70,h:10,c:[CP.blu1,CP.pk2]},{x:x1-2,y:LT-70,h:10,c:[CP.y1,CP.red1]});
+  monteNeve(g,1702,LT+1,24,7,21)}
 
 // ---------- neve da frente ----------
 function camadaFrente(){const w=Math.ceil(W+WW*1.15)+40,[c,g]=mkC(w,24);const R=rng(77);
