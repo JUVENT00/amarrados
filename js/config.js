@@ -8,8 +8,8 @@ const OPC={vol:.8,mus:.6,sfx:.9,graf:'alto',vib:1,faixa:'vila'};
 try{Object.assign(OPC,JSON.parse(localStorage.getItem('amarrados-opc')||'{}'))}catch(e){}
 function salvaOpc(){try{localStorage.setItem('amarrados-opc',JSON.stringify(OPC))}catch(e){}}
 const LEVE=()=>OPC.graf==='leve';
-// F = quantos pontinhos tem cada pixel do jogo. ALTO usa 2 (os bichos ficam com o dobro de detalhe), LEVE usa 1.
-F=LEVE()?1:2;
+// F = quantos pontinhos tem cada pixel do jogo (1: um pixel do jogo = um quadradinho; ficou preparado pra 2)
+F=1;
 // a tela do jogo tem uns 180px de altura (deitado). Cada pixel vira um quadradinho inteiro no celular (nada borrado).
 function dims(){const dpr=window.devicePixelRatio||1,dw=Math.round(innerWidth*dpr),dh=Math.round(innerHeight*dpr),land=innerWidth>innerHeight;
   let s=Math.max(1,Math.floor((land?dh:dw)/180));if(F===2)s=Math.max(2,s-(s%2));PXS=s;W=Math.floor(dw/s);H=Math.floor(dh/s);

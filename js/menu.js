@@ -50,7 +50,7 @@ function renderOpc(){
 function mudaOpc(k,v){
   if(k==='clima'){clima=v;try{localStorage.setItem('amarrados-clima2',clima)}catch(e){}MW=null}
   else if(k==='vib')OPC.vib=+v;
-  else if(k==='graf'){OPC.graf=v;F=LEVE()?1:2;fit();rebuildSprites(true);if(typeof PBG!=='undefined')PBG=null;MW=null}
+  else if(k==='graf'){OPC.graf=v;MW=null}
   salvaOpc();renderOpc()}
 // barrinhas de volume: toca ou arrasta o dedo
 document.querySelectorAll('#sOpc .bar').forEach(b=>{let arr=false;

@@ -69,3 +69,15 @@ function pGradV(g,x,y,w,h,stops){ // stops: [[t,cor],...] — faixas com dither 
     const [t0,a]=stops[k],[t1,b]=stops[k+1],u=Math.max(0,Math.min(1,(t-t0)/(t1-t0||1)));
     // 4 níveis de mistura por faixa
     const lv=Math.floor(u*5)/5;pDither(g,x,y+j,w,1,a,b,lv)}}
+
+// ---- rampa de 5 tons a partir de uma cor (sombra puxa pro roxo, luz puxa pro amarelo) ----
+function hsl(h){const[r,g,b]=hexRGB(h).map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let H=0,S=0;
+  if(mx!==mn){const d=mx-mn;S=l>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;H*=60}return[H,S,l]}
+function hslHex(H,S,L){H=((H%360)+360)%360;S=Math.max(0,Math.min(1,S));L=Math.max(0,Math.min(1,L));const c=(1-Math.abs(2*L-1))*S,x=c*(1-Math.abs((H/60)%2-1)),m=L-c/2;
+  const[r,g,b]=H<60?[c,x,0]:H<120?[x,c,0]:H<180?[0,c,x]:H<240?[0,x,c]:H<300?[x,0,c]:[c,0,x];return rgbHex([r+m,g+m,b+m].map(v=>Math.round(v*255)))}
+function puxa(h,alvo,q){let d=((alvo-h+540)%360)-180;return h+Math.sign(d)*Math.min(Math.abs(d),q)}
+const RAMPAS={};
+function rampa(hex){if(RAMPAS[hex])return RAMPAS[hex];let[H,S,L]=hsl(hex);const cinza=S<.12;
+  const sh=(dl,q,ds)=>cinza?hslHex(250,.28,L+dl):hslHex(puxa(H,260,q),S+ds,L+dl),li=(dl,q)=>cinza?hslHex(H,S,L+dl):hslHex(puxa(H,60,q),S-.04,L+dl);
+  const r=[li(.24,12),li(.12,6),hex,sh(-.15,14,.04),sh(-.28,24,.06)];return RAMPAS[hex]={r,o:hslHex(cinza?250:puxa(H,260,30),cinza?.3:Math.min(.7,S),Math.max(.08,L-.5))}}
+
