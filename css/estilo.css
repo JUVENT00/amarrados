@@ -131,3 +131,8 @@ button[disabled]{opacity:.5}
 #gctl.gelo #gB{right:auto;left:16px;width:130px;height:110px}
 #gctl.danca #gSetas{display:flex}
 #gctl.kart #gPad,#gctl.kart #gA{display:flex}
+#gJoy{position:absolute;left:18px;bottom:max(22px,env(safe-area-inset-bottom));width:140px;height:140px;border-radius:50%;background:#1b123355;border:4px solid #ffffff66;pointer-events:auto;touch-action:none}
+#gJoyK{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#ffffffdd;border:4px solid #1b1233;pointer-events:none}
+#gLook{position:absolute;right:0;top:0;bottom:0;width:58%;pointer-events:auto;touch-action:none}
+#gctl.fps #gJoy,#gctl.fps #gLook{display:block}#gctl.fps #gA,#gctl.fps #gB{display:flex}
+#gctl.fps #gB{right:150px;width:96px;height:74px}

@@ -1,7 +1,7 @@
 // ===== MUNDO: vila de neve em pixel art, vista de lado =====
 // Anda pros lados e pra frente/trás numa faixa de chão. Cada lugar tem sua casinha; chega na porta e toca ENTRAR.
 // Fundo em camadas que andam em velocidades diferentes (montanhas longe, pinheiros, vila, neve na frente).
-const WW=1720;
+const WW=1920;
 const STATIONS=[
   {id:'climb',nome:'AMARRADOS',sub:'subam a montanha amarrados',ok:true,x:168},
   {id:'loja',nome:'LOJINHA',sub:'roupinhas grátis',ok:true,x:338},
@@ -10,7 +10,8 @@ const STATIONS=[
   {id:'race',nome:'CORRIDA NO GELO',sub:'patina até a chegada',ok:true,x:1085},
   {id:'dance',nome:'PISTA DE DANÇA',sub:'acerta as setas no ritmo',ok:true,x:1255},
   {id:'car',nome:'CORRIDA DE CARRO',sub:'desvia e pega os peixes',ok:true,x:1418},
-  {id:'kart',nome:'KART',sub:'3 voltas, derrapa pra ganhar turbo',ok:true,x:1612}];
+  {id:'kart',nome:'KART',sub:'3 voltas, derrapa pra ganhar turbo',ok:true,x:1612},
+  {id:'fps',nome:'GUERRA DE URSINHO',sub:'primeira pessoa: taca ursinho nos bichos',ok:true,x:1812}];
 const SPAWN=520;
 let hubNear=null,MW=null;
 const HP=[{x:SPAWN-14,y:0,z:0,vz:0,face:1,mv:0,t:0},{x:SPAWN+14,y:0,z:0,vz:0,face:-1,mv:0,t:0}]; // 0 azul, 1 rosa
@@ -66,9 +67,9 @@ function camadaVila(ck){const LT=laneTop(),[c,g]=mkC(WW,H);LUZES=[];MW_FX={fumac
   for(let i=0;i<70;i++){const x=R()*WW|0,y=LT+8+R()*(H-LT-14)|0;pPix(g,x,y,CP.s3);pPix(g,x+2,y+1,CP.s3)} // pegadas
   for(let i=0;i<26;i++){const x=R()*WW|0,y=LT+4+R()*(H-LT-8)|0;pRect(g,x,y,1,2,CP.w2);pPix(g,x+1,y-1,CP.w1);pPix(g,x-1,y,CP.w3)} // matinhos
   // pinheiros do fundo da vila
-  [24,48,272,404,612,836,1000,1176,1336,1496,10,1508,1540,1700,1712].forEach((x,i)=>pinheiro(g,x,LT-3,26+((x*7)%16),x+5));
-  desMontanha(g,LT,noite);desLoja(g,LT,noite);desPraca(g,LT,noite);desPesca(g,LT,noite);desForte(g,LT,noite);desPista(g,LT,noite);desDisco(g,LT,noite);desGaragem(g,LT,noite);desKart(g,LT,noite);
-  [282,412,606,842,996,1172,1334,1530].forEach(x=>poste(g,x,LT-1));
+  [24,48,272,404,612,836,1000,1176,1336,1496,10,1508,1540,1700,1712,1744,1900,1912].forEach((x,i)=>pinheiro(g,x,LT-3,26+((x*7)%16),x+5));
+  desMontanha(g,LT,noite);desLoja(g,LT,noite);desPraca(g,LT,noite);desPesca(g,LT,noite);desForte(g,LT,noite);desPista(g,LT,noite);desDisco(g,LT,noite);desGaragem(g,LT,noite);desKart(g,LT,noite);desUrso(g,LT,noite);
+  [282,412,606,842,996,1172,1334,1530,1730].forEach(x=>poste(g,x,LT-1));
   let out=c;if(ck!=='dia'){out=tingir(c,noite?'#6a70c4':'#ffd2c4');if(noite){const g2=out.getContext('2d');LUZES.forEach(l=>{if(l.q){pRect(g2,l.q[0],l.q[1],l.q[2],l.q[3],CP.y1);pRect(g2,l.q[0],l.q[1]+l.q[3]-2,l.q[2],2,CP.y2);pPix(g2,l.q[0]+1,l.q[1]+1,CP.y0)}})}}
   return out}
 let MW_FX={fumaca:[],piscas:[],bandeiras:[],brilhos:[],disco:null};
@@ -194,6 +195,22 @@ function desKart(g,LT,noite){const x0=1566,x1=1658,cx=(x0+x1)/2;
   pRect(g,kx+20,ky-10,2,4,CP.out);pRect(g,kx-2,ky-6,3,2,CP.g2);[kx+4,kx+19].forEach(x=>{pOval(g,x,ky-1,3,3,CP.out);pPix(g,x,ky-1,CP.g1)});
   MW_FX.bandeiras.push({x:x0,y:LT-70,h:10,c:[CP.blu1,CP.pk2]},{x:x1-2,y:LT-70,h:10,c:[CP.y1,CP.red1]});
   monteNeve(g,1702,LT+1,24,7,21)}
+
+// GUERRA DE URSINHO: lojinha de brinquedo rosa com um ursão sentado no telhado
+function desUrso(g,LT,noite){const x=1768,w=88,wy=LT-38,cx=x+w/2;
+  paredeTabuas(g,x,wy,w,38,CP.pk0,CP.pk1,CP.pk2);telhado(g,x,wy,w,22,10);
+  porta(g,cx-7,LT-22,14,22,CP.w1,CP.w2,CP.w3);janelaL(g,x+8,LT-28,16,12,noite);janelaL(g,x+w-24,LT-28,16,12,noite);
+  // vitrine com ursinhos
+  [[x+12,LT-20],[x+w-20,LT-20]].forEach(([bx,by])=>{pOval(g,bx,by,3,3,'#5a3018');pOval(g,bx,by,2,2,'#a0642f');pPix(g,bx-1,by-1,'#1d1634');pPix(g,bx+1,by-1,'#1d1634')});
+  // ursão no telhado
+  const ux=cx,uy=wy-20,o='#3a2010',b='#a0642f',m='#ecc58f';
+  [[ux-9,uy-12],[ux+9,uy-12]].forEach(([ex,ey])=>{pOval(g,ex,ey,4,4,o);pOval(g,ex,ey,3,3,b);pOval(g,ex,ey,1,1,m)});
+  pOval(g,ux,uy+6,11,8,o);pOval(g,ux,uy+6,10,7,b);pOval(g,ux,uy+8,6,4,m);
+  pOval(g,ux,uy-6,10,8,o);pOval(g,ux,uy-6,9,7,b);pOval(g,ux-3,uy-9,3,2,'#c8874a');pOval(g,ux,uy-3,4,3,m);pRect(g,ux-1,uy-4,3,2,o);
+  pRect(g,ux-5,uy-8,2,2,o);pRect(g,ux+4,uy-8,2,2,o);pPix(g,ux-5,uy-8,'#ffffff');pPix(g,ux+4,uy-8,'#ffffff');
+  pRect(g,ux-6,uy+1,5,3,'#e8455a');pRect(g,ux+2,uy+1,5,3,'#e8455a');pRect(g,ux-1,uy+1,3,3,'#b8283e');
+  [[ux-12,uy+6],[ux+12,uy+6]].forEach(([ax,ay])=>{pOval(g,ax,ay,3,4,o);pOval(g,ax,ay,2,3,'#7a4a22')});pRect(g,ux-11,uy-14,22,1,CP.s0);
+  placa(g,cx,LT-84,'GUERRA DE URSINHO',CP.pk3);monteNeve(g,1904,LT+1,26,8,31)}
 
 // ---------- neve da frente ----------
 function camadaFrente(){const w=Math.ceil(W+WW*1.15)+40,[c,g]=mkC(w,24);const R=rng(77);

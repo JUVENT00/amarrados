@@ -163,6 +163,65 @@ function petAnimFr(st,t,s){t=Math.abs(t+(s||0)*1.7);switch(st){
   default:return(t%3.4)<.14?6:0}}
 function petSprites(cos){const t=BICHOS[cos.animal]?cos.animal:'pinguim';return Array.from({length:PET_NF},(_,f)=>[petFrame(t,f,cos,0),petFrame(t,f,cos,1)])}
 
+// ---- bicho de FRENTE e de COSTAS (pro jogo em primeira pessoa), mesmo estilo dos de lado ----
+// quadros: 0 parado, 1 andando A, 2 andando B, 3 tonto (levou ursinhada), 4 jogando (braços pra cima)
+const FRENTE_FORM={
+  pinguim:{body:[10.5,18.6,6.6,6.2],head:[10.5,11.4,6.0,5.4],neck:15},
+  pinguina:{body:[10.5,18.6,6.6,6.2],head:[10.5,11.4,6.0,5.4],neck:15},
+  gato:{body:[10.5,20.2,5.6,4.8],head:[10.5,11.8,6.8,5.4],neck:16},
+  coelho:{body:[10.5,20.2,5.6,4.8],head:[10.5,12.6,6.4,5.2],neck:16}};
+function petFrenteGrid(type,f,costas){
+  const F=FRENTE_FORM[type],G=gGrid(FW,FH),pelo=type==='gato'||type==='coelho',up=(f===1||f===2)?1:0;
+  const B=[F.body[0],F.body[1]-up,F.body[2],F.body[3]],Hd=[F.head[0],F.head[1]-up,F.head[2],F.head[3]];
+  for(let y=0;y<FH-2;y++)for(let x=0;x<FW;x++){const b=inOval(x,y,B),h=inOval(x,y,Hd);if(!b&&!h)continue;let c='B';
+    if(!costas){
+      if(!pelo){if(b&&y>=F.neck-up&&inOval(x,y,[10.5,19.2-up,4.6,5.0]))c='w';
+        if(h&&inOval(x,y,[10.5,12.6-up,4.7,3.8]))c='w'}
+      else{if(b&&inOval(x,y,[10.5,20.8-up,3.4,3.6]))c='w';if(h&&inOval(x,y,[10.5,14.4-up+(type==='coelho'?.6:0),3.0,1.8]))c='w'}}
+    G[y][x]=c}
+  // luz de cima-esquerda, sombra embaixo e na direita
+  const S=G.map(r=>r.slice());
+  for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const c=S[y][x];if(c==='.')continue;const upE=gGet(S,x,y-1)==='.',lf=gGet(S,x-1,y)==='.',dn=gGet(S,x,y+1)==='.',rt=gGet(S,x+1,y)==='.';
+    if(c==='B'){if((upE||lf)&&x<11)G[y][x]='L';else if(dn||rt)G[y][x]='D'}if(c==='w'&&(dn||rt))G[y][x]='g'}
+  // orelhas
+  if(type==='gato'){gStamp(G,["o...","oBo.","oyBo","oBBBo"],4,3-up);gStamp(G,["...o",".oBo","oByo","oBBBo"].map(r=>r.padStart(5,'.')),13,3-up)}
+  if(type==='coelho'){[[5,0],[12,0]].forEach(([ex])=>gStamp(G,[".oo.","oBBo",costas?"oBBo":"oBio",costas?"oBBo":"oBio",costas?"oBBo":"oBio","oBBo",".oBo"],ex,0-up))}
+  gOutline(G,'o');
+  // pés (andando: um pé sobe)
+  const pe=pelo?['oBBo','oDDo']:['oyyyo','oYYYo'],ly=FH-2-(f===1?1:0),ry=FH-2-(f===2?1:0);
+  gStamp(G,pe,pelo?6:5,ly);gStamp(G,pe,pelo?12:12,ry);
+  // braços / asinhas dos lados
+  const asaE=f===4?["oo.","oDo","oDDo",".oDo"]:f===3?["..o","oDDo","oDDo",".oo."]:["..oo",".oDo","oDDo","oDo.","oo.."];
+  const asaD=asaE.map(r=>r.split('').reverse().join(''));
+  const ay=f===4?F.neck-5-up:F.neck+1-up;
+  gStamp(G,asaE,pelo?3:1,ay);gStamp(G,asaD,pelo?15:17,ay);
+  if(!costas){
+    // olhos (tonto = olho fechado de tontura), bico ou nariz, bochecha
+    const ey=(pelo?10:10)-up+(type==='coelho'?1:0);
+    const ex1=pelo?7:7,ex2=pelo?13:13;if(f===3){gStamp(G,["k.k",".k.","k.k"],ex1-1+(pelo?0:1),ey);gStamp(G,["k.k",".k.","k.k"],ex2-1+(pelo?0:-1),ey)}else{gStamp(G,["ek","kk","kk"],pelo?ex1:8,ey);gStamp(G,["ek","kk","kk"],pelo?ex2:12,ey)}
+    if(!pelo)gStamp(G,["oyyo",".oo."],9,13-up);
+    if(type==='gato'){gStamp(G,["yy"],10,13-up);gStamp(G,["k..k",".kk."],9,15-up);gStamp(G,["t.t"],9,7-up);gStamp(G,["t"],10,6-up)}
+    if(type==='coelho'){gStamp(G,["yy"],10,15-up)}
+    gStamp(G,["p"],pelo?5:6,ey+3);gStamp(G,["p"],pelo?16:15,ey+3);
+    if(type==='pinguina'){gStamp(G,["k"],7,ey-1);gStamp(G,["k"],14,ey-1)}
+  }else{
+    if(type==='gato')gStamp(G,["..oo",".oBBo",".oBo.",".oBo.","oBo..","oDo..","oDo.."],9,F.neck-2-up);
+    if(type==='coelho')gStamp(G,[".oo.","oLLo","oBBo",".oo."],9,19-up);
+    if(type==='gato'){gStamp(G,["t.t","...","t.t"],8,7-up)}
+  }
+  if(type==='pinguim')gStamp(G,["o..o",".oo."],9,4-up);
+  if(type==='pinguina')gStamp(G,[".oo.oo.","oqqoqqo","oqQoQqo",".oo.oo."],costas?4:11,3-up);
+  // cachecol no pescoço
+  const ny=F.neck-up;for(let x=0;x<FW;x++){if(G[ny][x]!=='.'&&G[ny][x]!=='o')G[ny][x]=x%3===0?'S':'s';if(G[ny+1][x]!=='.'&&G[ny+1][x]!=='o')G[ny+1][x]='S'}
+  gStamp(G,["sS","sS",".s"],costas?5:15,ny+2);
+  return G}
+function petFrente(type,f,cos,costas){const G=petFrenteGrid(type,f,costas),st=tons(cos.scarf||'#ffd23f'),H=gGrid(FW,FH),F=FRENTE_FORM[type],up=(f===1||f===2)?1:0;
+  const pal={...PET_PAL[type],o:PET_OUT,k:PET_OUT,e:'#ffffff',S:st.d,s:st.m,q:'#ff4f6d',Q:'#c22a48'};
+  const hp=HATPX[cos.hat];if(hp){const base={pinguim:6,pinguina:6,gato:7,coelho:8}[type];gStamp(H,hp.r,Math.round(F.head[0]-5),base-hp.b-up)}
+  const c=gCanvas(G,pal,false);c.getContext('2d').drawImage(gCanvas(H,HAT_COL,false),0,0);return c}
+// todas as vistas de um bicho: FRENTE[quadro], COSTAS[quadro]
+function petVistas(cos){const t=BICHOS[cos.animal]?cos.animal:'pinguim';return{frente:[0,1,2,3,4].map(f=>petFrente(t,f,cos,false)),costas:[0,1,2,3,4].map(f=>petFrente(t,f,cos,true))}}
+
 // ícone pro botão de escolher bicho
 function bichoIcon(t){return petFrame(t,0,{scarf:t==='pinguina'?'#5fe3c6':'#ffd23f'},0)}
 
