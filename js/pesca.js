@@ -7,8 +7,7 @@ const mkFisher=()=>({st:'idle',t:0,score:0,lbl:'',lt:0,lastFish:null,pop:0});
 function pickFish(){let r=Math.random()*100;for(const f of FISHES){if((r-=f.w)<0)return f}return FISHES[0]}
 function startFish(){
   scene='fish';PS.on=true;PS.t=60;PS.cd=3.2;PS.over=false;PS.me=mkFisher();PS.ot=mkFisher();PS.cpu=1+Math.random();
-  ['sLoja','sFimP'].forEach(hide);$('hctl').style.display='none';$('ctl').style.display='none';$('hud').style.display='none';
-  $('fctl').style.display='block';
+  semControles();$('fctl').style.display='block';
 }
 function fishTap(){unlock();const f=PS.me;if(!PS.on||PS.cd>0||PS.over)return;
   if(f.st==='idle'){f.st='wait';f.t=1.2+Math.random()*3.3;SFX.grip();fsSend()}
@@ -32,9 +31,7 @@ function fishTick(dt){
   drawFish();
 }
 function fishEnd(){if(scene!=='fish')return;const a=PS.me.score,b=PS.ot.score;
-  $('fpT').textContent=a>b?'VOCÊ GANHOU!':a<b?'A DUPLA GANHOU!':'EMPATOU!';
-  $('fpS').innerHTML='Você: '+a+' pontos<br>Dupla: '+b+' pontos';
-  $('fpA').style.display=mode==='guest'?'none':'block';show('sFimP');SFX.win()}
+  fimMini('fish',a>b?'VOCÊ GANHOU!':a<b?'A DUPLA GANHOU!':'EMPATOU!','Você: '+a+' pontos<br>Dupla: '+b+' pontos',a>=b)}
 
 // ---- desenho em pixel art ----
 let PBG=null;
@@ -68,9 +65,9 @@ function drawFish(){
     pOval(g,hx,hy,15,6,CP.s1);pOval(g,hx,hy,14,5,CP.s0);pOval(g,hx,hy+1,12,4,CP.i4);pOval(g,hx,hy+1,10,3,'#123a6a');
     const wv=Math.floor(tNow*3)%3;pRect(g,hx-7+wv*3,hy,4,1,CP.i3);pRect(g,hx+1-wv*2,hy+2,3,1,CP.i3);
     // bicho em pé na beirada, olhando pro buraco
-    const px2=hx-dir*24,fr=f.st==='bite'?4:f.st==='got'?3:((tNow+k)%3.2<.14?6:0),spr=SPRITES[idx][fr][dir>0?0:1];
+    const px2=hx-dir*24,fr=petAnimFr(f.st==='bite'?'grab':f.st==='got'?'happy':'idle',tNow,k),spr=SPRITES[idx][fr][dir>0?0:1];
     g.globalAlpha=.28;pOval(g,px2,hy+5,7,2,'#1d1634');g.globalAlpha=1;
-    const hop=f.st==='got'?Math.round(Math.abs(Math.sin(tNow*10))*3):0;g.drawImage(spr,px2-Math.floor(FW/2),hy+5-FH+1-hop);
+    g.drawImage(spr,px2-Math.floor(FW/2),hy+5-FH+1,FW,FH);
     // vara e linha
     const rx=px2+dir*5,ry=hy-6,tipx=hx-dir*6,tipy=hy-22-(f.st==='bite'?Math.round(Math.sin(tNow*30)*2):0);
     pLine(g,rx,ry,tipx,tipy,CP.w3);pPix(g,tipx,tipy,CP.red1);

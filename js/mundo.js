@@ -20,7 +20,6 @@ const CLIMAS={auto:{nome:'AUTO'},dia:{nome:'DIA'},tarde:{nome:'TARDE'},noite:{no
 let clima='auto';try{const c=localStorage.getItem('amarrados-clima2');if(CLIMAS[c])clima=c}catch(e){}
 function climaAgora(){if(clima!=='auto')return clima;const h=new Date().getHours();return h>=6&&h<17?'dia':h>=17&&h<19?'tarde':'noite'}
 function climaTxt(){return 'CLIMA: '+CLIMAS[clima].nome+(clima==='auto'?' ('+CLIMAS[climaAgora()].nome+')':'')}
-function trocarClima(){const ks=Object.keys(CLIMAS);clima=ks[(ks.indexOf(clima)+1)%ks.length];try{localStorage.setItem('amarrados-clima2',clima)}catch(e){}MW=null;$('hClima').textContent=climaTxt()}
 
 const laneTop=()=>W>H?H-46:Math.round(H*.6); // em pé, a vila sobe e os botões ficam no chão de neve
 function mkC(w,h){const c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);const g=c.getContext('2d');g.imageSmoothingEnabled=false;return[c,g]}
@@ -194,12 +193,10 @@ function glowSpr(r,c){const k=r+c;if(MW.glow[k])return MW.glow[k];const s=Math.c
 
 // ---------- entrar / andar ----------
 function enterHub(){
-  scene='hub';['sMenu','sLobby','sJoin','sMsg','sLoja','sFimP'].forEach(hide);
-  $('ctl').style.display='none';$('hud').style.display='none';$('fctl').style.display='none';$('hctl').style.display='block';
+  scene='hub';ALLSCR.forEach(hide);semControles();$('hctl').style.display='block';tocar(OPC.faixa);
   if(!MW||MW.ck!==climaAgora()||MW.W!==W||MW.H!==H)buildMundo();
   const LT=laneTop();HP[0].x=SPAWN-16;HP[1].x=SPAWN+16;HP.forEach((p,i)=>{p.y=LT+20+i*4;p.z=0;p.vz=0;p.face=i?-1:1;p.has=false});
   MW.cam=Math.max(0,Math.min(WW-W,SPAWN-W/2));
-  $('hClima').textContent=climaTxt();
   $('hSt').textContent=mode==='solo'?'MUNDO · SOZINHO':'MUNDO · DUPLA CONECTADA';
 }
 function hubTick(dt){
@@ -225,7 +222,7 @@ function hubTick(dt){
 }
 const HPART=[];
 function gotHub(a){const o=HP[1-myIdx()];o.tx=a[0];o.ty=a[1];o.face=a[2]>0?1:-1;o.tz=a[3];o.mv=a[4];if(!o.has){o.x=o.tx;o.y=o.ty;o.z=o.tz}o.has=true}
-function petQuadro(q){if(q.z>0)return q.vz>0?3:5;if(q.mv){const c=Math.floor(q.t*9)%4;return[1,7,2,8][c]}return(q.t%3.4)<.14?6:0}
+function petQuadro(q){if(q.z>0)return petAnimFr(q.vz>0?'jump':'fall',q.t);if(q.mv)return petAnimFr('walk',q.t);return petAnimFr(q.feliz>0?'happy':'idle',q.t)}
 
 function renderMundo(dt){
   const g=ctx,LT=laneTop(),cam=Math.round(MW.cam),fx=MW.fx,noite=MW.ck==='noite';
@@ -245,7 +242,7 @@ function renderMundo(dt){
   fx.bandeiras.forEach(b=>{const x=b.x-cam;if(x<-20||x>W+10)return;pRect(g,x,b.y,1,b.h+2,CP.g3);const w=Math.floor(tNow*5+b.x)%2;
     b.c.forEach((c,i)=>{pRect(g,x+1,b.y+i*3,7+(w&&i===b.c.length-1?1:0),3,c);pPix(g,x+7+w,b.y+i*3+1,c)})});
   // brilho das luzes à noite
-  if(noite){g.globalCompositeOperation='lighter';MW.luzes.forEach(l=>{const x=l.x-cam;if(x<-l.r||x>W+l.r)return;const s=glowSpr(Math.round(l.r*(1+.04*Math.sin(tNow*4+l.x))),l.c);g.drawImage(s,Math.round(x-s.width/2),Math.round(l.y-s.height/2))});g.globalCompositeOperation='source-over'}
+  if(noite&&!LEVE()){g.globalCompositeOperation='lighter';MW.luzes.forEach(l=>{const x=l.x-cam;if(x<-l.r||x>W+l.r)return;const s=glowSpr(Math.round(l.r*(1+.04*Math.sin(tNow*4+l.x))),l.c);g.drawImage(s,Math.round(x-s.width/2),Math.round(l.y-s.height/2))});g.globalCompositeOperation='source-over'}
   // setinha em cima da porta quando tá perto
   if(hubNear){const x=hubNear.x-cam,y=LT-6-Math.round(Math.abs(Math.sin(tNow*5))*3);pRect(g,x-3,y-4,7,1,'#ffffff');pRect(g,x-2,y-3,5,1,'#ffffff');pRect(g,x-1,y-2,3,1,'#ffffff');pPix(g,x,y-1,'#ffffff')}
   // poeirinha dos passos
@@ -257,9 +254,10 @@ function renderMundo(dt){
     const fr=petQuadro(q),spr=SPRITES[i][fr][q.face>0?0:1],sq=(q.sq||0),sw=Math.round(FW*(1+sq*.3)),sh=Math.round(FH*(1-sq*.3));
     g.drawImage(spr,x-Math.floor(sw/2),y-sh+1-Math.round(q.z),sw,sh);
   });
+  if(scene==='menu')cordaMenu(g,cam);
   // neve da frente e flocos caindo
   g.drawImage(MW.frente,-Math.round(cam*1.15),H-14);
-  SNOW_H.forEach(s=>{s.y+=s.v*dt;s.x+=Math.sin(tNow+s.o)*6*dt;if(s.y>H){s.y=-2;s.x=Math.random()*W}g.fillStyle=noite?'#dfe4ffcc':'#ffffffdd';g.fillRect(Math.round(((s.x-cam*.3)%W+W)%W),Math.round(s.y),s.s,s.s)});
+  SNOW_H.forEach((s,i)=>{if(LEVE()&&i%2)return;s.y+=s.v*dt;s.x+=Math.sin(tNow+s.o)*6*dt;if(s.y>H){s.y=-2;s.x=Math.random()*W}g.fillStyle=noite?'#dfe4ffcc':'#ffffffdd';g.fillRect(Math.round(((s.x-cam*.3)%W+W)%W),Math.round(s.y),s.s,s.s)});
 }
 const SNOW_H=Array.from({length:46},()=>({x:Math.random()*420,y:Math.random()*220,v:9+Math.random()*16,s:Math.random()<.25?2:1,o:Math.random()*6}));
 

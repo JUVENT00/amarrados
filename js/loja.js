@@ -19,11 +19,13 @@ function applyCosAll(){
   COSP[myIdx()]=getMyCos();
   // sozinho: a dupla do computador é o outro pinguim
   if(mode==='solo'||mode==='none'){const m=COSP[0].animal;COSP[1]={...COS_DEF[1],animal:m==='pinguina'?'pinguim':'pinguina',scarf:m==='pinguina'?'#ffd23f':'#5fe3c6'}}
-  rebuildSprites();if(typeof desenhaArte==='function'&&SPRITES[0].length)desenhaArte();
+  rebuildSprites();
 }
 function syncCos(){applyCosAll();if(mode==='host'||mode==='guest')send({t:'cos',c:getMyCos()})}
 function gotCos(c){const i=1-myIdx();COSP[i]={...COS_DEF[i],...c};if(!BICHOS[COSP[i].animal])COSP[i].animal=COS_DEF[i].animal;rebuildSprites()}
-function rebuildSprites(){[0,1].forEach(i=>{SPRITES[i]=petSprites(COSP[i])})}
+// só refaz os desenhos de quem mudou de roupa (fazer os 27 quadros custa um tiquinho no celular fraco)
+const SPRK=['',''];
+function rebuildSprites(forca){[0,1].forEach(i=>{const k=JSON.stringify(COSP[i])+F;if(forca||SPRK[i]!==k||!SPRITES[i].length){SPRITES[i]=petSprites(COSP[i]);SPRK[i]=k}})}
 
 const TRAIL_COL={estrelas:['#ffd23f','#fff3a0'],coracoes:['#ff6fae','#e8455a'],neve:['#ffffff','#dfe8ff'],arcoiris:['#e8455a','#ff8a2a','#ffd23f','#2fb37a','#3f74e6','#7a4fd6'],fogo:['#ff8a2a','#e8455a','#ffd23f']};
 function trailCol(i){const t=TRAIL_COL[COSP[i].trail];return t?t[Math.random()*t.length|0]:null}
@@ -31,17 +33,17 @@ function trailCol(i){const t=TRAIL_COL[COSP[i].trail];return t?t[Math.random()*t
 let lojaTab='hat',LP=null;
 // prévia: o bicho grandão num pedestal, piscando e pulando de leve, com a corda e o efeito escolhidos
 function lojaPreview(){
-  const cvs=$('ljCv'),g=cvs.getContext('2d');g.imageSmoothingEnabled=false;
-  if(!LP)LP={on:false,parts:[]};LP.c=getMyCos();LP.spr=petSprites(LP.c);
+  const cvs=$('ljCv'),g=cvs.getContext('2d');g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
+  if(!LP)LP={on:false,parts:[]};LP.c=getMyCos();
   if(LP.on)return;LP.on=true;
   const loop=()=>{if(!$('sLoja').classList.contains('show')){LP.on=false;return}requestAnimationFrame(loop);
-    const t=performance.now()/1000,w=cvs.width,h=cvs.height;
+    const t=performance.now()/1000,w=cvs.width/2,h=cvs.height/2;
     pGradV(g,0,0,w,h,[[0,'#3a2a7c'],[.7,'#6a4ab8'],[1,'#8a64d0']]);
     for(let i=0;i<14;i++){const x=(i*37+t*6)%w|0,y=(i*23+t*10)%h|0;pPix(g,x,y,'#ffffff88')}
     // pedestal
     pOval(g,w/2,h-6,17,4,'#b8862e');pOval(g,w/2,h-7,17,4,CP.y1);pOval(g,w/2,h-8,14,2,CP.y0);
-    const hop=Math.max(0,Math.sin(t*2.4))*3,fr=(t%3)<.15?6:(hop>.5?3:0),sp=LP.spr[fr][0];
-    g.drawImage(sp,Math.round(w/2-FW/2),Math.round(h-9-FH-hop)+1);
+    const spr=SPRITES[myIdx()];if(!spr||!spr.length)return;const sp=spr[petAnimFr((t%4.2)<.9?'happy':'idle',t)][0];
+    g.drawImage(sp,Math.round(w/2-FW/2),h-9-FH+1,FW,FH);
     // corda
     for(let x=2;x<12;x++){const y=Math.round(h-20+Math.sin(x/3+t*2)*1.5);pPix(g,x,y+1,'#6b3a1f');pPix(g,x,y,LP.c.rope)}
     // efeito

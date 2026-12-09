@@ -5,7 +5,7 @@ const STARS=Array.from({length:34},(_,i)=>({x:(i*53)%320,y:(i*97)%200,p:i*.7}));
 const SNOW=Array.from({length:40},()=>({x:Math.random()*W,y:Math.random()*H,v:8+Math.random()*14,s:Math.random()<.3?2:1,o:Math.random()*6}));
 let tNow=0;
 const PEIXE=pxSprite(["....oooo..","oo.oyyyyo.","oyoyyyyyko","oyyyyywyyo","oyoyYYYyyo","oo.oYYYYo.","....oooo.."],{o:'#9a3a14',y:'#ffc23a',Y:'#f08a1c',k:'#1d1634',w:'#ffffff'});
-function frameOf(p){if(p.anch)return 4;if(!p.ground&&!p.rg)return p.vy<0?3:5;if(Math.abs(p.vx)>10)return[1,7,2,8][Math.floor(tNow*10)%4];return(tNow+p.i*1.7)%3.4<.14?6:0}
+function frameOf(p){const st=p.anch?'grab':(!p.ground&&!p.rg)?(p.vy<0?'jump':'fall'):Math.abs(p.vx)>10?'walk':(p.feliz>0?'happy':'idle');return petAnimFr(st,tNow,p.i)}
 function render(dt){
   tNow+=dt;
   const maxCam=ROWS*T-H,prog=Math.max(0,Math.min(1,1-camY/maxCam)),cy=Math.round(camY);
