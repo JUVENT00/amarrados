@@ -13,7 +13,11 @@ let HB=null,hubNear=null;
 // ilha 3D pronta (models/ilha-neve.glb): carrega uma vez, só no visual 3D ALTO
 let ILHA_G=null,ILHA_ST='';
 function addIlha(sc,src){const o=src.clone(true);const b=new THREE.Box3().setFromObject(o);const sz=b.getSize(new THREE.Vector3());const s=54/Math.max(sz.x,sz.z,.001);o.scale.setScalar(s);
-  const b2=new THREE.Box3().setFromObject(o);const c=b2.getCenter(new THREE.Vector3());o.position.set(-c.x,-b2.max.y,-c.z);
+  o.updateMatrixWorld(true);const b2=new THREE.Box3().setFromObject(o);const c=b2.getCenter(new THREE.Vector3());
+  // chão = altura onde tem mais vértices (a superfície de neve), não o topo da torre
+  let gy=b2.max.y;{const hist=new Map(),bw=.05;o.traverse(m=>{if(m.isMesh){const pa=m.geometry.attributes.position,mw=m.matrixWorld.elements;for(let i=0;i<pa.count;i+=3){const y=mw[1]*pa.getX(i)+mw[5]*pa.getY(i)+mw[9]*pa.getZ(i)+mw[13],k=Math.round(y/bw);hist.set(k,(hist.get(k)||0)+1)}}});
+    let best=0;hist.forEach((v,k)=>{if(v>best){best=v;gy=k*bw}})}
+  o.position.set(-c.x,-gy,-c.z);
   o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});sc.add(o);return o}
 if(typeof GLTFLoader!=='undefined'&&typeof DRACOLoader!=='undefined'&&vis===0){const dr=new DRACOLoader();dr.setDecoderPath('vendor/draco/');const gl=new GLTFLoader();gl.setDRACOLoader(dr);const st=t=>{ILHA_ST=t;const el=document.getElementById('hSt');if(el)el.textContent=(el.dataset.base||'')+' · '+t};st('ILHA: BAIXANDO...');gl.load('models/ilha-neve.glb',g=>{ILHA_G=g.scene;st('ILHA: OK');if(HB){HB.procIsl.forEach(o=>o.visible=false);addIlha(HB.sc,ILHA_G)}},x=>{if(x.total)st('ILHA: '+Math.round(x.loaded/x.total*100)+'%')},e=>{st('ILHA: ERRO '+(e&&e.message||e));console.warn('ilha 3D não carregou',e)})}
 // clima do mundo (cada celular escolhe o seu)
