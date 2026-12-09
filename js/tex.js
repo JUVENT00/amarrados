@@ -45,7 +45,7 @@ const TEX={
 // fotos reais (ambientCG, CC0) por cima das texturas desenhadas, quando carregarem
 function photo(key,rx,ry){const k='f:'+key+':'+rx+':'+ry;if(TXC[k])return TXC[k];
   const t=new THREE.TextureLoader().load(FOTOS[key]);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);
-  t.magFilter=THREE.NearestFilter;t.minFilter=THREE.LinearMipmapLinearFilter;TXC[k]=t;return t}
+  t.anisotropy=4;TXC[k]=t;return t}
 if(typeof FOTOS!=='undefined'){const P={rock:'pedra',snow:'neve',wood:'madeira',ice:'gelo',bark:'casca',mtn:'pedra'};
   for(const k in P){const key=P[k];TEX[k]=(rx=1,ry=1)=>photo(key,rx,ry)}}
 function organic(geo,amp,freq=1.3,seed=1){

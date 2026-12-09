@@ -6,7 +6,7 @@ let Q3=2.6,R3=null,use3d=false;
 const VIS_TXT=['3D ALTO','3D LEVE','2D LEVE'];
 
 function setVisual(){
-  lite=vis===2;Q3=vis===0?2.6:1.5;
+  lite=vis===2;
   if(!lite&&!R3){R3=init3d();if(R3&&window.applyCosAll)applyCosAll()}
   use3d=!lite&&!!R3;
   if(R3){const hi=vis===0;R3.rd.shadowMap.type=hi?THREE.PCFSoftShadowMap:THREE.BasicShadowMap;R3.sun.shadow.mapSize.set(hi?1024:512,hi?1024:512);
@@ -16,19 +16,20 @@ function setVisual(){
   $('mLite').textContent='VISUAL: '+(use3d?VIS_TXT[vis]:'2D LEVE');
 }
 
-function resize3d(){if(!R3)return;R3.rd.setSize(Math.round(W*Q3),Math.round(H*Q3),false);R3.cam.aspect=W/H;R3.cam.updateProjectionMatrix()}
+function q3(){const s=Math.min(innerWidth/W,innerHeight/H);return vis===0?s*Math.min(devicePixelRatio||1,1.5):Math.max(1.5,s*.6)}
+function resize3d(){if(!R3)return;Q3=q3();R3.rd.setSize(Math.round(W*Q3),Math.round(H*Q3),false);R3.cam.aspect=W/H;R3.cam.updateProjectionMatrix()}
 
 function pxTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
   const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;t.encoding=THREE.sRGBEncoding;return t}
 
 function makePenguin(body,scarf){
-  const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.65,metalness:0});
-  const bodyMat=M(body),scarfMat=M(scarf);bodyMat.map=TEX.feather(2,2);scarfMat.map=TEX.feather(3,1);
+  const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.38,metalness:0});
+  const bodyMat=M(body),scarfMat=M(scarf);
   const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
   const sph=new THREE.SphereGeometry(1,18,14);
   const add=(geo,mat,x,y,z,sx=1,sy=1,sz=1,par=inner)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;par.add(m);return m};
   add(sph,bodyMat,0,.46,0,.4,.46,.38);
-  {const bm=M(0xf6f2ff);bm.map=TEX.feather(2,2);add(sph,bm,0,.42,.16,.32,.36,.26)}
+  add(sph,M(0xf6f2ff),0,.42,.16,.32,.36,.26);
   add(sph,bodyMat,0,.8,-.02,.27,.18,.25);
   const eyes=[-1,1].map(s=>{const e=add(sph,M(0x14102a),s*.13,.66,.31,.055,.065,.04);add(sph,M(0xffffff),s*.12+.015,.685,.345,.015,.015,.01);return e});
   add(sph,M(0xff8fb0),-.22,.56,.27,.05,.03,.02);add(sph,M(0xff8fb0),.22,.56,.27,.05,.03,.02);
@@ -46,7 +47,7 @@ function makePenguin(body,scarf){
 function init3d(){
   if(!window.THREE)return null;
   try{
-    const rd=new THREE.WebGLRenderer({canvas:$('g3'),antialias:false,powerPreference:'default'});
+    const rd=new THREE.WebGLRenderer({canvas:$('g3'),antialias:true,powerPreference:'default'});
     if(THREE.ColorManagement)THREE.ColorManagement.legacyMode=false;
     rd.setPixelRatio(1);rd.outputEncoding=THREE.sRGBEncoding;
     rd.shadowMap.enabled=true;rd.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -134,7 +135,7 @@ function init3d(){
     const parts=new THREE.InstancedMesh(new THREE.BoxGeometry(.12,.12,.12),new THREE.MeshBasicMaterial({color:0xffffff}),PMAX);parts.count=0;sc.add(parts);
     parts.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(PMAX*3),3);
 
-    rd.setSize(Math.round(W*Q3),Math.round(H*Q3),false);
+    Q3=q3();rd.setSize(Math.round(W*Q3),Math.round(H*Q3),false);
     return{rd,sc,cam,sun,mg,sky,starM,moon,snow,np,nv,peng,marker,rope,fish,spr,flags,top,parts,clouds,yc0:null,shake:0};
   }catch(e){console.warn('3D indisponível',e);return null}
 }
