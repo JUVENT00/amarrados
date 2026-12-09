@@ -30,7 +30,8 @@ function render(dt){
   for(let i=0;i<=n;i++){const t=i/n,u=1-t,x=u*u*ax+2*u*t*mx+t*t*bx,y=u*u*ay+2*u*t*my+t*t*by;ctx.fillStyle='#6b3a1f';ctx.fillRect(Math.round(x),Math.round(y)+1,1,1);ctx.fillStyle=(i%4<2)?'#d9965a':'#b8743d';ctx.fillRect(Math.round(x),Math.round(y),1,1)}
   // pinguins
   const me=mode==='host'?0:mode==='guest'?1:mode==='solo'?act:-1;
-  PL.forEach(p=>{const x=Math.round(p.x+4-6),y=Math.round(p.y+p.h-12-cy);ctx.drawImage(SPRITES[p.i][frameOf(p)][p.face>0?0:1],x,y);
+  PART.forEach(q=>{ctx.globalAlpha=Math.min(1,q.l/q.ml*1.5);ctx.fillStyle=q.c;const s=q.s>1?2:1;ctx.fillRect(Math.round(q.x),Math.round(q.y-cy),s,s)});ctx.globalAlpha=1;
+  PL.forEach(p=>{const sq=(p.sq||0)*1.2-(p.st||0),w=Math.round(12*(1+sq*.5)),h=Math.round(12*(1-sq*.5)),x=Math.round(p.x+4-w/2),y=Math.round(p.y+p.h-h-cy);ctx.drawImage(SPRITES[p.i][frameOf(p)][p.face>0?0:1],x,y,w,h);
     if(p.i===me&&Math.floor(tNow*3)%2){ctx.fillStyle='#fff';ctx.fillRect(x+4,y-5,5,1);ctx.fillRect(x+5,y-4,3,1);ctx.fillRect(x+6,y-3,1,1)}});
   ctx.restore();
   // neve

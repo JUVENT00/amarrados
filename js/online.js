@@ -14,21 +14,33 @@ function hostRoom(){
   peer=new Peer(PFX+code,PCFG);
   peer.on('open',()=>{$('lCode').textContent=code;$('lSt').textContent='Manda o código pra ela e espera ela entrar'});
   peer.on('error',e=>{if(e.type==='unavailable-id'){try{peer.destroy()}catch(_){}hostRoom()}else{$('lSt').classList.remove('dots');$('lSt').textContent=errTxt(e)}});
-  peer.on('connection',c=>{if(conn&&conn.open){c.close();return}conn=c;
-    c.on('open',()=>{startGame('host');send({t:'hello',f:FISH.map(f=>f.got?1:0),cp})});
-    c.on('data',onData);c.on('close',lost)});
+  peer.on('connection',hostConn);
+}
+const PUB=PFX+'publica-1';
+function hostConn(c){if(conn&&conn.open){c.close();return}conn=c;
+  c.on('open',()=>{startGame('host');send({t:'hello',f:FISH.map(f=>f.got?1:0),cp})});
+  c.on('data',onData);c.on('close',lost)}
+// Sala do jogo: sem código. Quem chega primeiro abre a sala (azul), quem chega depois entra (rosa).
+function publicRoom(){
+  if(!window.Peer){$('lSt').textContent='O jogo não carregou a parte do online. Fecha e abre de novo';return}
+  cleanNet();$('lCode').textContent='SALA';$('lCopy').style.display='none';$('lSt').classList.add('dots');$('lSt').textContent='Entrando na sala do jogo';
+  peer=new Peer(PUB,PCFG);
+  peer.on('open',()=>{$('lSt').textContent='Sala aberta! Agora ela toca em SALA DO JOGO'});
+  peer.on('connection',hostConn);
+  peer.on('error',e=>{if(e.type==='unavailable-id'){try{peer.destroy()}catch(_){}peer=null;$('lSt').textContent='Achei a sala! Entrando';joinId(PUB,'lSt')}else{$('lSt').classList.remove('dots');$('lSt').textContent=errTxt(e)}});
 }
 function joinRoom(){
   const code=$('jCode').value.trim().toUpperCase();
   if(code.length!==4){$('jSt').textContent='O código tem 4 letras';return}
   if(!window.Peer){$('jSt').textContent='O jogo não carregou a parte do online. Fecha e abre de novo';return}
-  cleanNet();$('jSt').textContent='Procurando a sala...';
+  cleanNet();$('jSt').textContent='Procurando a sala...';joinId(PFX+code,'jSt')}
+function joinId(id,st){
   peer=new Peer(PFX+'g-'+code4()+code4(),PCFG); // id próprio: não depende de pedir id pro servidor (falhava em alguns navegadores)
-  peer.on('open',()=>{$('jSt').textContent='Achando o azul...';conn=peer.connect(PFX+code,{reliable:true});
+  peer.on('open',()=>{$(st).textContent='Achando o azul...';conn=peer.connect(id,{reliable:true});
     conn.on('open',()=>{clearTimeout(joinTO);startGame('guest')});
     conn.on('data',onData);conn.on('close',lost)});
-  peer.on('error',e=>{if(e.type==='unavailable-id'){joinRoom();return}$('jSt').textContent=errTxt(e)});
-  joinTO=setTimeout(()=>{if(mode!=='guest')$('jSt').textContent='Não conectou. A internet de um de vocês pode estar bloqueando: tenta um no Wi-Fi e o outro no 4G, ou os dois no mesmo Wi-Fi'},20000);
+  peer.on('error',e=>{if(e.type==='unavailable-id'){try{peer.destroy()}catch(_){}joinId(id,st);return}if(id===PUB&&e.type==='peer-unavailable'){publicRoom();return}$(st).textContent=errTxt(e)});
+  clearTimeout(joinTO);joinTO=setTimeout(()=>{if(mode!=='guest')$(st).textContent='Não conectou. A internet de um de vocês pode estar bloqueando: tenta um no Wi-Fi e o outro no 4G, ou os dois no mesmo Wi-Fi'},20000);
 }
 function onData(d){
   if(!d||!d.t)return;

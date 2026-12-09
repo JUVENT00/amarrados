@@ -12,10 +12,11 @@ Jogo 2D co-op em pixel art: dois pinguins (azul e rosa) presos por uma corda sub
 - `js/som.js`: sons por WebAudio.
 - `js/controles.js`: toque e teclado. O pulo usa contador `jc` pra não perder toque rápido.
 - `vendor/`: Three.js e PeerJS guardados dentro do projeto (não depende de CDN).
-- `js/online.js`: PeerJS (sala com código de 4 letras). Cada jogador simula o **próprio** pinguim e manda posição a 30Hz; o outro é interpolado.
+- `js/online.js`: PeerJS (SALA DO JOGO sem código, com id fixo: quem chega primeiro abre e é o azul; ou sala com código de 4 letras). Cada jogador simula o **próprio** pinguim e manda posição a 30Hz; o outro é interpolado.
 - `js/telas.js`: menu, vitória, botões das telas.
+- `js/fx.js`: partículas e animações (poeira ao cair, brilho do peixe, confete na bandeira, amassadinho ao pousar). Usado pelos dois visuais.
 - `js/render.js`: visual **2D leve** (pixel art em canvas). Também tem `zoneTick()` (banner das zonas, flash).
-- `js/render3d.js`: visual **3D (2.5D)** com Three.js r149: modelos 3D, câmera de lado seguindo os pinguins, resolução baixa pixelada (`Q3`). A física continua 2D; o 3D só desenha. O botão do menu troca entre 3D e 2D leve (`lite`).
+- `js/render3d.js`: visual **3D (2.5D)** com Three.js r149: modelos 3D, câmera de lado seguindo os pinguins, resolução baixa pixelada (`Q3`). A física continua 2D; o 3D só desenha. Mapa aberto: sem paredes desenhadas (o limite dos lados é invisível), chão de neve com pinheiros, nuvens e montanhas. Botão VISUAL alterna `vis`: 0 = 3D ALTO, 1 = 3D LEVE, 2 = 2D LEVE.
 - `manifest.webmanifest`, `sw.js`, `icones/`: deixam o jogo instalável como app (pelo link do GitHub Pages).
 - `js/main.js`: inicia e roda o loop (passo fixo 1/60).
 

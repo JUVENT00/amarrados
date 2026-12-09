@@ -7,7 +7,7 @@ function loop(now){
   requestAnimationFrame(loop);
   const dt=Math.min(.1,(now-last)/1000);last=now;
   if(mode!=='none'){acc+=dt;while(acc>=1/60){sim(1/60);acc-=1/60}if(mode!=='solo'&&fn%2===0)sendState()}fn++;
-  cam(dt);const hr=use3d?render3d(dt):render(dt);
+  fxTick(dt);cam(dt);const hr=use3d?render3d(dt):render(dt);
   if(mode!=='none'&&fn%6===0){$('hH').textContent=Math.max(0,hr)+"m";$('hT').textContent=fmt(Math.floor(timer));$('hF').textContent=FISH.filter(f=>f.got).length+'/'+FISH.length}
 }
 requestAnimationFrame(loop);

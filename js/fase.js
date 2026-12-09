@@ -32,7 +32,7 @@ function gen(){
     P.push(pl);cur=pl;lastDir=dir;h=nh;
   }
   SUMMIT_H=h+3;ROWS=SUMMIT_H+12;
-  MAP=[];for(let r=0;r<ROWS;r++){const row=new Array(COLS).fill('.');row[0]=row[COLS-1]='#';MAP.push(row)}
+  MAP=[];for(let r=0;r<ROWS;r++){const row=new Array(COLS).fill('.');MAP.push(row)}
   MAP[ROWS-1].fill('#');
   const set=(hh,x,c)=>{MAP[ROWS-1-hh][x]=c};
   FISH=[];CPS=[{x:5*T,y:(ROWS-1)*T}];SPR=[];

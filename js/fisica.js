@@ -108,4 +108,4 @@ function sim(dt){
   contacts(A);contacts(B);
   if(mode!=='guest'&&onTop(A)&&onTop(B)){won=true;evt('win',0,Math.floor(timer));showWin(Math.floor(timer))}
 }
-function resetGame(){FISH.forEach(f=>f.got=false);cp=0;timer=0;won=false;flash=0;shownZone=0;act=0;respawn();camY=camBottom}
+function resetGame(){if(window.fxReset)setTimeout(fxReset,0);FISH.forEach(f=>f.got=false);cp=0;timer=0;won=false;flash=0;shownZone=0;act=0;respawn();camY=camBottom}

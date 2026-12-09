@@ -27,13 +27,14 @@ input{font-family:inherit;font-size:24px;width:200px;text-align:center;letter-sp
 .dots::after{content:'';animation:d 1.2s infinite steps(4)}
 @keyframes d{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
 #ctl{position:fixed;inset:0;display:none;z-index:4;pointer-events:none}
-#dpad{position:absolute;left:12px;bottom:max(18px,env(safe-area-inset-bottom));width:168px;height:80px;display:flex;gap:8px;pointer-events:auto;touch-action:none}
+#dpad{position:absolute;left:12px;bottom:max(18px,env(safe-area-inset-bottom));width:204px;height:100px;display:flex;gap:10px;pointer-events:auto;touch-action:none}
 #dpad div{flex:1;display:flex;align-items:center;justify-content:center;opacity:.92}
 .act{position:absolute;pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;opacity:.92}
-.act small{font-size:6px}
-#bJ{right:14px;bottom:max(18px,env(safe-area-inset-bottom));width:84px;height:84px}
-#bG{right:106px;bottom:max(18px,env(safe-area-inset-bottom));width:76px;height:76px}
-#bSw{right:14px;bottom:116px;width:64px;height:58px;display:none}
+.act small{font-size:8px}
+#bJ{right:16px;bottom:max(18px,env(safe-area-inset-bottom));width:116px;height:116px}
+#bG{right:22px;bottom:max(146px,calc(env(safe-area-inset-bottom) + 128px));width:104px;height:96px}
+#bSw{right:136px;bottom:max(150px,calc(env(safe-area-inset-bottom) + 132px));width:84px;height:72px;display:none}
 #bMenu{position:absolute;top:max(48px,calc(env(safe-area-inset-top) + 38px));right:12px;pointer-events:auto;font-size:7px;padding:8px 10px}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}
-@media (orientation:landscape) and (max-height:520px){.scr{gap:7px;padding:10px;overflow-y:auto}.big{padding:9px 10px;font-size:10px}.logo{font-size:18px}#art,.help{display:none}.code{font-size:26px;margin:2px 0}#bSw{bottom:auto;top:max(90px,calc(env(safe-area-inset-top) + 80px))}}
+@media (orientation:landscape) and (max-height:520px){.scr{gap:7px;padding:10px;overflow-y:auto}.big{padding:9px 10px;font-size:10px}.logo{font-size:18px}#art,.help{display:none}.code{font-size:26px;margin:2px 0}#bSw{bottom:auto;right:16px;top:max(90px,calc(env(safe-area-inset-top) + 80px))}}
+@media (orientation:landscape){#dpad{width:240px;height:108px}#bG{right:146px;bottom:max(18px,env(safe-area-inset-bottom));width:106px;height:106px}#bSw{bottom:auto;right:16px;top:max(90px,calc(env(safe-area-inset-top) + 80px))}}
