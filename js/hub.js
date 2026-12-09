@@ -32,7 +32,14 @@ function vivo(m,sat=1.35,con=1.08){m.onBeforeCompile=sh=>{sh.fragmentShader=sh.f
   {vec3 c=diffuseColor.rgb;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,${sat.toFixed(2)});c=(c-.5)*${con.toFixed(2)}+.5;diffuseColor.rgb=clamp(c,0.,1.);}`)};m.needsUpdate=true;return m}
 // textura nítida de longe e de lado (filtro anisotrópico) e sem lascas: cor viva mas sem exagero
 function ilhaMat(src){const t=src.map;if(t&&R3){t.anisotropy=Math.min(8,R3.rd.capabilities.getMaxAnisotropy());t.needsUpdate=true}
-  const m=new THREE.MeshLambertMaterial({map:t,color:0xeef2fa,side:THREE.DoubleSide});return vivo(m,1.2,1.06)}
+  // ilha repintada com cores limpas; luz em faixas de desenho animado
+  const m=new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide});
+  // trilhas e praça (mais baixas que a neve) ganham um lilás-azulado, pra ilha não ficar toda branca
+  m.onBeforeCompile=sh=>{
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vWy;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWy=(modelMatrix*vec4(transformed,1.)).y;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWy;').replace('#include <map_fragment>',
+      '#include <map_fragment>\n{float low=1.-smoothstep(-.62,-.28,vWy);float snowy=smoothstep(.35,.6,min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.68,.72,1.),low*snowy);}')};
+  return m}
 function addIlha(sc){const mt=ILHA_G.userData.mat;if(mt.map&&R3&&mt.map.anisotropy<2){mt.map.anisotropy=Math.min(8,R3.rd.capabilities.getMaxAnisotropy());mt.map.needsUpdate=true}const o=ILHA_G.clone(true);o.traverse(m=>{if(m.isMesh){m.material=ILHA_G.userData.mat;m.receiveShadow=vis===0;m.castShadow=false}});sc.add(o);return o}
 function hubStatus(t){const el=$('hSt');if(el)el.textContent=(el.dataset.base||'MUNDO')+(t?' · '+t:'')}
 if(vis<2&&typeof GLTFLoader!=='undefined'){
