@@ -10,6 +10,9 @@ Vila de neve dos bichos com minigames e lojinha, tudo em pixel art 2D. Joga sozi
 - 4 bichos: pinguim, pinguina, gato e coelho.
 - Online com a dupla pela SALA DO JOGO (sem código) ou por sala com código de 4 letras.
 
+## Outro jogo na mesma casa
+**SOPRO** (pasta `sopro/`): jogo 3D calmo em que você é o vento, na semana da criação. https://juvent00.github.io/amarrados/sopro/
+
 ## Pra quem vai mexer no código
 - `LEIA-ME-CLAUDE.html`: história do projeto, como o Juvent gosta de trabalhar, como testar e publicar, e o que está em andamento.
 - `CLAUDE.md`: mapa de cada arquivo.

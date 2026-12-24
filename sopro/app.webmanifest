@@ -1,0 +1,1 @@
+{"name":"Sopro","short_name":"Sopro","description":"Você é o vento.","start_url":"./","scope":"./","display":"fullscreen","orientation":"landscape","background_color":"#000000","theme_color":"#000000","lang":"pt-BR","icons":[{"src":"icone.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icone.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}

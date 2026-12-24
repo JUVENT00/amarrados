@@ -43,6 +43,8 @@ Vila dos bichos com minigames, tudo em **pixel art 2D**. Começou como AMARRADOS
 
 Os scripts são clássicos (não módulos) e compartilham variáveis globais, então a **ordem no index.html importa**.
 
+- `sopro/`: **outro jogo do Juvent** (SOPRO, 3D em Three.js, dez/2026), guardado aqui só pra usar o mesmo GitHub Pages: https://juvent00.github.io/amarrados/sopro/. Não faz parte do PENGU e as regras deste arquivo (pixel art, sem 3D, sem biblioteca nova) **não valem lá dentro**. O mapa dele é o `sopro/LEIA-ME.md`. O `sw.js` da raiz também passa pelos arquivos dele (rede primeiro, então não atrapalha).
+
 ## Ideias pra depois
 - GUERRA DE NEVE em primeira pessoa (motor do `fps.js`), descida de trenó, esconde-esconde, labirinto de gelo, boliche, tiro ao alvo.
 - Mais roupinhas na lojinha, conquistas, ranking dos minigames salvo no celular.
